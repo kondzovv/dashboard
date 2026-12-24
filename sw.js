@@ -1,5 +1,5 @@
 // Minimal service worker for PWA installability + basic offline shell
-const CACHE = 'dashboard-v10';
+const CACHE = 'dashboard-v11';
 const ASSETS = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', (e) => {
@@ -26,6 +26,8 @@ self.addEventListener('fetch', (e) => {
     return; // pass-through
   }
   if (e.request.method !== 'GET') return;
+  // The new app in /app/ has its own service worker.
+  if (url.pathname.includes('/app/')) return;
 
   e.respondWith(
     caches.match(e.request).then((cached) => {

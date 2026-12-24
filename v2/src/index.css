@@ -1,0 +1,73 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/geist';
+@import '@fontsource-variable/geist-mono';
+
+@theme {
+  --font-sans: 'Geist Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'Geist Mono Variable', ui-monospace, monospace;
+
+  --color-canvas: #f3f1ea;
+  --color-ink: #1e1e1c;
+  --color-ink-2: #2b2b28;
+  --color-mute: #8b887f;
+  --color-soft: #b9b5aa;
+  --color-line: rgb(30 30 28 / 0.08);
+  --color-sun: #f3cf52;
+  --color-sun-deep: #e2b72c;
+  --color-sun-soft: #fbeeb8;
+  --color-mint: #6fbf8e;
+  --color-rose: #e2735f;
+
+  --radius-card: 1.75rem;
+  --shadow-card: 0 1px 0 rgb(255 255 255 / 0.9) inset, 0 18px 40px -24px rgb(92 78 30 / 0.22);
+  --shadow-pop: 0 30px 60px -20px rgb(60 50 20 / 0.35);
+
+  --animate-shimmer: shimmer 1.6s linear infinite;
+  @keyframes shimmer { from { background-position: -200% 0; } to { background-position: 200% 0; } }
+}
+
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  min-height: 100dvh;
+  font-family: var(--font-sans);
+  color: var(--color-ink);
+  background-color: var(--color-canvas);
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+/* Warm glow backdrop, fixed so it never repaints while scrolling. */
+body::before {
+  content: '';
+  position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(60% 55% at 100% 0%, rgb(248 222 128 / 0.55), transparent 70%),
+    radial-gradient(45% 50% at 0% 100%, rgb(246 226 150 / 0.45), transparent 70%),
+    radial-gradient(40% 40% at 70% 100%, rgb(250 236 186 / 0.5), transparent 70%),
+    linear-gradient(115deg, #eceae4 0%, #f2f0e9 45%, #f6f0dc 100%);
+}
+
+.glass {
+  background: rgb(255 255 255 / 0.62);
+  backdrop-filter: blur(18px) saturate(1.2);
+  -webkit-backdrop-filter: blur(18px) saturate(1.2);
+  border: 1px solid rgb(255 255 255 / 0.75);
+  box-shadow: var(--shadow-card);
+}
+.stripes {
+  background-image: repeating-linear-gradient(-55deg, rgb(30 30 28 / 0.13) 0 1.5px, transparent 1.5px 7px);
+}
+.num { font-variant-numeric: tabular-nums; letter-spacing: -0.04em; }
+.no-scrollbar { scrollbar-width: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.thin-scroll { scrollbar-width: thin; scrollbar-color: rgb(30 30 28 / 0.15) transparent; }
+
+@layer base {
+  input, textarea, select, button { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  :focus-visible { outline: 2px solid var(--color-ink); outline-offset: 2px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}

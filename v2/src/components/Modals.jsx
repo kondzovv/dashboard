@@ -1,0 +1,370 @@
+import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
+import { Camera, Trash, Plus } from '@phosphor-icons/react';
+import { useStore, logout } from '../lib/store';
+import { timer, useTimer } from '../lib/timer';
+import { sfx } from '../lib/sfx';
+import { Modal, Button, Field, Chips, inputCls } from './ui';
+import {
+  uid, ymd, TASK_TYPES, allSources, addEarning, fmtMoney, sumMonth, MONTHS_GEN,
+} from '../lib/logic';
+
+const Ctx = createContext(null);
+export const useModals = () => useContext(Ctx);
+
+export const CATEGORY_COLORS = ['#1e1e1c', '#e2b72c', '#6fbf8e', '#e2735f', '#6c8fd6', '#b07cc6', '#d9925b', '#8b887f'];
+
+export function ModalsProvider({ children }) {
+  const [m, setM] = useState(null); // {kind, payload}
+  const open = useCallback((kind, payload = null) => setM({ kind, payload }), []);
+  const close = useCallback(() => setM(null), []);
+  const p = { payload: m?.payload, close };
+  return (
+    <Ctx.Provider value={{ open, close }}>
+      {children}
+      <TaskModal open={m?.kind === 'task'} {...p} />
+      <EarningModal open={m?.kind === 'earning'} {...p} />
+      <EventModal open={m?.kind === 'event'} {...p} />
+      <HabitModal open={m?.kind === 'habit'} {...p} />
+      <GoalModal open={m?.kind === 'goal'} {...p} />
+      <FocusModal open={m?.kind === 'focus'} {...p} />
+      <ShopModal open={m?.kind === 'shop'} {...p} />
+      <ProfileModal open={m?.kind === 'profile'} {...p} />
+      <SettingsModal open={m?.kind === 'settings'} {...p} />
+      <TimerWatcher />
+    </Ctx.Provider>
+  );
+}
+
+/** Reset form state every time a modal opens. */
+function useForm(open, init) {
+  const [f, setF] = useState(init);
+  const initRef = useRef(init); initRef.current = init;
+  useEffect(() => { if (open) setF(initRef.current()); }, [open]);
+  const set = (k) => (v) => setF((x) => ({ ...x, [k]: v?.target ? v.target.value : v }));
+  return [f, set, setF];
+}
+
+// ---------------------------------------------------------------------------
+function TaskModal({ open, payload, close }) {
+  const { state, mutate } = useStore();
+  const edit = payload?.id ? payload : null;
+  const [f, set, setF] = useForm(open, () => ({
+    title: edit?.title || '', categoryId: edit?.categoryId || state.categories[0]?.id || '',
+    reward: edit?.coinReward ?? 20, type: edit?.type || 'oneoff', newCat: '', newColor: CATEGORY_COLORS[1], addingCat: false, err: '',
+  }));
+  const save = () => {
+    if (!f.title.trim()) return setF({ ...f, err: 'Wpisz nazwę zadania' });
+    mutate((s) => {
+      let catId = f.categoryId;
+      if (f.addingCat && f.newCat.trim()) {
+        catId = uid(); s.categories.push({ id: catId, name: f.newCat.trim(), color: f.newColor, emoji: '' });
+      }
+      if (edit) Object.assign(s.tasks.find((t) => t.id === edit.id), { title: f.title.trim(), categoryId: catId, coinReward: +f.reward || 0, type: f.type });
+      else s.tasks.push({ id: uid(), title: f.title.trim(), categoryId: catId, coinReward: +f.reward || 0, type: f.type, createdAt: new Date().toISOString(), completed: false, lastCompletedAt: null });
+    });
+    sfx.tick(state); close();
+  };
+  const del = () => { mutate((s) => { s.tasks = s.tasks.filter((t) => t.id !== edit.id); }); close(); };
+  return (
+    <Modal open={open} onClose={close} title={edit ? 'Edytuj zadanie' : 'Nowe zadanie'}
+      footer={<>{edit && <Button variant="danger" onClick={del}><Trash size={16} /> Usuń</Button>}<Button onClick={save}>{edit ? 'Zapisz' : 'Dodaj'}</Button></>}>
+      <Field label="Nazwa" error={f.err}>
+        <input autoFocus className={inputCls} value={f.title} onChange={set('title')} onKeyDown={(e) => e.key === 'Enter' && save()} placeholder="np. Trening nóg" />
+      </Field>
+      <Field label="Kategoria">
+        <div className="flex flex-wrap gap-1.5">
+          {state.categories.map((c) => (
+            <button key={c.id} type="button" onClick={() => setF({ ...f, categoryId: c.id, addingCat: false })}
+              className={`flex h-8 items-center gap-2 rounded-full px-3 text-[13px] transition ${f.categoryId === c.id && !f.addingCat ? 'bg-ink text-white' : 'bg-white/70 hover:bg-white'}`}>
+              <span className="size-2 rounded-full" style={{ background: c.color }} />{c.name}
+            </button>
+          ))}
+          <button type="button" onClick={() => setF({ ...f, addingCat: !f.addingCat })}
+            className={`flex h-8 items-center gap-1 rounded-full px-3 text-[13px] ${f.addingCat ? 'bg-sun' : 'border border-dashed border-ink/25 hover:bg-white/60'}`}>
+            <Plus size={12} /> Nowa
+          </button>
+        </div>
+        {f.addingCat && (
+          <div className="flex flex-col gap-2 rounded-2xl bg-white/60 p-3">
+            <input className={inputCls} placeholder="Nazwa kategorii" value={f.newCat} onChange={set('newCat')} />
+            <div className="flex gap-2">
+              {CATEGORY_COLORS.map((c) => (
+                <button key={c} type="button" aria-label={c} onClick={() => setF({ ...f, newColor: c })}
+                  className={`size-6 rounded-full transition ${f.newColor === c ? 'ring-2 ring-ink ring-offset-2 ring-offset-white' : ''}`} style={{ background: c }} />
+              ))}
+            </div>
+          </div>
+        )}
+      </Field>
+      <Field label="Nagroda (monety)">
+        <div className="flex items-center gap-2">
+          <Chips options={['5', '10', '20', '30', '50', '100']} value={String(f.reward)} onChange={(v) => setF({ ...f, reward: +v })} />
+          <input className={`${inputCls} !h-8 !w-20 !rounded-full !px-3 text-[13px]`} inputMode="numeric" value={f.reward} onChange={(e) => setF({ ...f, reward: e.target.value.replace(/\D/g, '') })} />
+        </div>
+      </Field>
+      <Field label="Powtarzanie">
+        <Chips options={Object.entries(TASK_TYPES).map(([value, label]) => ({ value, label }))} value={f.type} onChange={set('type')} />
+      </Field>
+    </Modal>
+  );
+}
+
+// ---------------------------------------------------------------------------
+function EarningModal({ open, close }) {
+  const { state, mutate, pushToast } = useStore();
+  const [f, set, setF] = useForm(open, () => ({ amount: '', note: '', source: 'Praca', date: ymd(), newSrc: '', adding: false, err: '' }));
+  const save = () => {
+    const amount = parseFloat(String(f.amount).replace(',', '.'));
+    if (!(amount > 0)) return setF({ ...f, err: 'Podaj kwotę większą od zera' });
+    let goalHit = false;
+    mutate((s) => {
+      let src = f.source;
+      if (f.adding && f.newSrc.trim()) {
+        src = f.newSrc.trim();
+        if (!allSources(s).includes(src)) s.moneySources.push({ name: src, emoji: '' });
+      }
+      goalHit = addEarning(s, { amount, note: f.note.trim(), source: src, date: f.date }).goalHit;
+    });
+    if (goalHit) { sfx.done(state); pushToast('Cel miesiąca osiągnięty', 'Tak trzymaj — kolejny miesiąc zaliczony', 'gold'); }
+    else { sfx.coin(state); pushToast(`+${fmtMoney(amount)}`, f.note || f.source); }
+    close();
+  };
+  return (
+    <Modal open={open} onClose={close} title="Dodaj zarobek" footer={<Button onClick={save}>Dodaj</Button>}>
+      <Field label="Kwota (zł)" error={f.err}>
+        <input autoFocus className={`${inputCls} !h-14 text-2xl font-light num`} inputMode="decimal" placeholder="0" value={f.amount} onChange={(e) => setF({ ...f, amount: e.target.value.replace(/[^\d.,]/g, '') })} />
+      </Field>
+      <Field label="Za co" hint="Opcjonalnie">
+        <input className={inputCls} placeholder="np. Projekt logo" value={f.note} onChange={set('note')} />
+      </Field>
+      <Field label="Źródło">
+        <div className="flex flex-wrap gap-1.5">
+          <Chips options={allSources(state)} value={f.adding ? null : f.source} onChange={(v) => setF({ ...f, source: v, adding: false })} />
+          <button type="button" onClick={() => setF({ ...f, adding: !f.adding })}
+            className={`flex h-8 items-center gap-1 rounded-full px-3 text-[13px] ${f.adding ? 'bg-sun' : 'border border-dashed border-ink/25 hover:bg-white/60'}`}>
+            <Plus size={12} /> Nowe
+          </button>
+        </div>
+        {f.adding && <input className={inputCls} placeholder="Nazwa nowego źródła" value={f.newSrc} onChange={set('newSrc')} />}
+      </Field>
+      <Field label="Data">
+        <input type="date" className={inputCls} value={f.date} onChange={set('date')} />
+      </Field>
+    </Modal>
+  );
+}
+
+// ---------------------------------------------------------------------------
+function EventModal({ open, payload, close }) {
+  const { mutate } = useStore();
+  const edit = payload?.id ? payload : null;
+  const [f, set, setF] = useForm(open, () => {
+    const start = edit?.start || payload?.start || `${String(Math.min(22, new Date().getHours() + 1)).padStart(2, '0')}:00`;
+    const [h, mi] = start.split(':').map(Number);
+    return { title: edit?.title || '', note: edit?.note || '', date: edit?.date || payload?.date || ymd(), start, end: edit?.end || `${String(Math.min(23, h + 1)).padStart(2, '0')}:${String(mi).padStart(2, '0')}`, err: '' };
+  });
+  const save = () => {
+    if (!f.title.trim()) return setF({ ...f, err: 'Wpisz nazwę' });
+    if (f.end <= f.start) return setF({ ...f, err: 'Koniec musi być po początku' });
+    const ev = { title: f.title.trim(), note: f.note.trim(), date: f.date, start: f.start, end: f.end };
+    mutate((s) => {
+      if (edit) Object.assign(s.events.find((e) => e.id === edit.id), ev);
+      else s.events.push({ id: uid(), ...ev });
+    });
+    close();
+  };
+  const del = () => { mutate((s) => { s.events = s.events.filter((e) => e.id !== edit.id); }); close(); };
+  return (
+    <Modal open={open} onClose={close} title={edit ? 'Wydarzenie' : 'Nowe wydarzenie'}
+      footer={<>{edit && <Button variant="danger" onClick={del}><Trash size={16} /> Usuń</Button>}<Button onClick={save}>{edit ? 'Zapisz' : 'Dodaj'}</Button></>}>
+      <Field label="Nazwa" error={f.err}><input autoFocus className={inputCls} value={f.title} onChange={set('title')} placeholder="np. Siłownia" /></Field>
+      <Field label="Opis" hint="Opcjonalnie"><input className={inputCls} value={f.note} onChange={set('note')} /></Field>
+      <Field label="Dzień"><input type="date" className={inputCls} value={f.date} onChange={set('date')} /></Field>
+      <div className="grid grid-cols-2 gap-3">
+        <Field label="Od"><input type="time" step="900" className={inputCls} value={f.start} onChange={set('start')} /></Field>
+        <Field label="Do"><input type="time" step="900" className={inputCls} value={f.end} onChange={set('end')} /></Field>
+      </div>
+    </Modal>
+  );
+}
+
+// ---------------------------------------------------------------------------
+function HabitModal({ open, payload, close }) {
+  const { mutate } = useStore();
+  const edit = payload?.id ? payload : null;
+  const [f, set, setF] = useForm(open, () => ({ name: edit?.name || '', err: '' }));
+  const save = () => {
+    if (!f.name.trim()) return setF({ ...f, err: 'Wpisz nazwę nawyku' });
+    mutate((s) => {
+      if (edit) s.habits.find((h) => h.id === edit.id).name = f.name.trim();
+      else s.habits.push({ id: uid(), name: f.name.trim(), log: {}, createdAt: new Date().toISOString() });
+    });
+    close();
+  };
+  const del = () => { mutate((s) => { s.habits = s.habits.filter((h) => h.id !== edit.id); }); close(); };
+  return (
+    <Modal open={open} onClose={close} title={edit ? 'Edytuj nawyk' : 'Nowy nawyk'}
+      footer={<>{edit && <Button variant="danger" onClick={del}><Trash size={16} /> Usuń</Button>}<Button onClick={save}>{edit ? 'Zapisz' : 'Dodaj'}</Button></>}>
+      <Field label="Nawyk" hint="Coś, co chcesz odhaczać codziennie" error={f.err}>
+        <input autoFocus className={inputCls} value={f.name} onChange={set('name')} onKeyDown={(e) => e.key === 'Enter' && save()} placeholder="np. 2 litry wody" />
+      </Field>
+    </Modal>
+  );
+}
+
+// ---------------------------------------------------------------------------
+function GoalModal({ open, close }) {
+  const { state, mutate } = useStore();
+  const [f, , setF] = useForm(open, () => ({ v: state.moneyGoal ? String(state.moneyGoal) : '' }));
+  const now = new Date();
+  const save = (val) => { mutate((s) => { s.moneyGoal = Math.max(0, Math.round(val)); }); close(); };
+  return (
+    <Modal open={open} onClose={close} title="Cel miesięczny"
+      footer={<>{state.moneyGoal > 0 && <Button variant="ghost" onClick={() => save(0)}>Usuń cel</Button>}<Button onClick={() => save(+f.v || 0)}>Zapisz</Button></>}>
+      <p className="text-sm text-mute">Ile chcesz zarobić do końca {MONTHS_GEN[now.getMonth()]}? Teraz masz {fmtMoney(sumMonth(state))}.</p>
+      <Field label="Kwota (zł)">
+        <input autoFocus className={`${inputCls} !h-14 text-2xl font-light num`} inputMode="numeric" value={f.v} onChange={(e) => setF({ v: e.target.value.replace(/\D/g, '') })} />
+      </Field>
+      <Chips options={['500', '1000', '2000', '3000', '5000', '8000']} value={f.v} onChange={(v) => setF({ v })} />
+    </Modal>
+  );
+}
+
+// ---------------------------------------------------------------------------
+function FocusModal({ open, close }) {
+  const t = useTimer();
+  const [f, , setF] = useForm(open, () => ({ v: String(timer.get().duration) }));
+  const save = () => { const n = Math.min(240, Math.max(1, +f.v || 25)); timer.setDuration(n); close(); };
+  return (
+    <Modal open={open} onClose={close} title="Długość sesji focus" footer={<Button onClick={save}>Ustaw</Button>}>
+      {t.running && <p className="rounded-2xl bg-sun-soft px-4 py-3 text-sm">Zmiana długości zatrzyma trwającą sesję.</p>}
+      <Chips options={['15', '25', '45', '50', '60', '90']} value={f.v} onChange={(v) => setF({ v })} />
+      <Field label="Własna (minuty)">
+        <input className={inputCls} inputMode="numeric" value={f.v} onChange={(e) => setF({ v: e.target.value.replace(/\D/g, '') })} />
+      </Field>
+    </Modal>
+  );
+}
+
+/** Always mounted: logs a finished focus round even if you're on another page. */
+function TimerWatcher() {
+  const t = useTimer();
+  const { state, mutate, pushToast } = useStore();
+  const done = useRef(false);
+  useEffect(() => {
+    if (t.running && t.remaining === 0 && !done.current) {
+      done.current = true;
+      const minutes = t.duration;
+      mutate((s) => { s.focusSessions.push({ id: uid(), date: ymd(), minutes, endedAt: new Date().toISOString() }); });
+      timer.reset();
+      sfx.done(state);
+      pushToast('Sesja focus zakończona', `${minutes} min zapisane — zrób przerwę`, 'gold');
+      if ('Notification' in window && Notification.permission === 'granted') new Notification('Sesja focus zakończona', { body: `${minutes} min` });
+    }
+    if (!t.running) done.current = false;
+  }, [t.running, t.remaining, t.duration, mutate, pushToast, state]);
+  return null;
+}
+
+// ---------------------------------------------------------------------------
+function ShopModal({ open, payload, close }) {
+  const { mutate } = useStore();
+  const edit = payload?.id ? payload : null;
+  const [f, set, setF] = useForm(open, () => ({ name: edit?.name || '', description: edit?.description || '', price: edit ? String(edit.price) : '100', err: '' }));
+  const save = () => {
+    if (!f.name.trim()) return setF({ ...f, err: 'Wpisz nazwę nagrody' });
+    const item = { name: f.name.trim(), description: f.description.trim(), price: Math.max(1, +f.price || 1) };
+    mutate((s) => {
+      if (edit) Object.assign(s.shopItems.find((i) => i.id === edit.id), item);
+      else s.shopItems.push({ id: uid(), emoji: '', owned: false, ownedCount: 0, ...item });
+    });
+    close();
+  };
+  const del = () => { mutate((s) => { s.shopItems = s.shopItems.filter((i) => i.id !== edit.id); }); close(); };
+  return (
+    <Modal open={open} onClose={close} title={edit ? 'Edytuj nagrodę' : 'Nowa nagroda'}
+      footer={<>{edit && <Button variant="danger" onClick={del}><Trash size={16} /> Usuń</Button>}<Button onClick={save}>{edit ? 'Zapisz' : 'Dodaj'}</Button></>}>
+      <Field label="Nagroda" error={f.err}><input autoFocus className={inputCls} value={f.name} onChange={set('name')} placeholder="np. Odcinek serialu" /></Field>
+      <Field label="Opis" hint="Opcjonalnie"><input className={inputCls} value={f.description} onChange={set('description')} /></Field>
+      <Field label="Cena (monety)">
+        <div className="flex items-center gap-2">
+          <Chips options={['50', '100', '250', '500', '1000']} value={f.price} onChange={set('price')} />
+          <input className={`${inputCls} !h-8 !w-20 !rounded-full !px-3 text-[13px]`} inputMode="numeric" value={f.price} onChange={(e) => setF({ ...f, price: e.target.value.replace(/\D/g, '') })} />
+        </div>
+      </Field>
+    </Modal>
+  );
+}
+
+// ---------------------------------------------------------------------------
+async function shrinkImage(file, max = 520) {
+  const url = URL.createObjectURL(file);
+  try {
+    const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = url; });
+    const k = Math.min(1, max / Math.max(img.width, img.height));
+    const c = document.createElement('canvas');
+    c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+    return c.toDataURL('image/jpeg', 0.82);
+  } finally { URL.revokeObjectURL(url); }
+}
+
+function ProfileModal({ open, close }) {
+  const { state, mutate, user } = useStore();
+  const [f, set, setF] = useForm(open, () => ({ name: state.profile.name, role: state.profile.role, photo: state.profile.photo, err: '' }));
+  const fileRef = useRef(null);
+  const pick = async (e) => {
+    const file = e.target.files?.[0]; if (!file) return;
+    try { setF({ ...f, photo: await shrinkImage(file), err: '' }); } catch { setF({ ...f, err: 'Nie udało się wczytać zdjęcia' }); }
+  };
+  const save = () => { mutate((s) => { s.profile = { name: f.name.trim(), role: f.role.trim(), photo: f.photo }; }); close(); };
+  return (
+    <Modal open={open} onClose={close} title="Profil" footer={<Button onClick={save}>Zapisz</Button>}>
+      <div className="flex items-center gap-4">
+        <div className="size-20 shrink-0 overflow-hidden rounded-3xl bg-sun-soft">
+          {f.photo && <img src={f.photo} alt="" className="size-full object-cover" />}
+        </div>
+        <div className="flex flex-col gap-2">
+          <Button variant="ghost" className="!h-9" onClick={() => fileRef.current?.click()}><Camera size={16} /> Wybierz zdjęcie</Button>
+          {f.photo && <button className="text-left text-xs text-mute hover:text-rose" onClick={() => setF({ ...f, photo: '' })}>Usuń zdjęcie</button>}
+        </div>
+        <input ref={fileRef} type="file" accept="image/*" hidden onChange={pick} />
+      </div>
+      {f.err && <p className="text-xs text-rose">{f.err}</p>}
+      <Field label="Imię" hint={`Puste = ${user.email.split('@')[0]}`}><input className={inputCls} value={f.name} onChange={set('name')} /></Field>
+      <Field label="Podpis" hint="np. Student · Freelancer"><input className={inputCls} value={f.role} onChange={set('role')} /></Field>
+    </Modal>
+  );
+}
+
+function SettingsModal({ open, close }) {
+  const { state, mutate, user } = useStore();
+  const toggle = (k) => mutate((s) => { s.settings[k] = !s.settings[k]; });
+  const notif = typeof Notification !== 'undefined' ? Notification.permission : 'unsupported';
+  return (
+    <Modal open={open} onClose={close} title="Ustawienia">
+      <Toggle label="Dźwięki" on={state.settings.sound !== false} onClick={() => toggle('sound')} />
+      <Toggle label="Wibracje" on={state.settings.vibrate !== false} onClick={() => toggle('vibrate')} />
+      {notif !== 'unsupported' && (
+        <Toggle label="Powiadomienie po sesji focus" on={notif === 'granted'} onClick={() => notif === 'default' && Notification.requestPermission()} />
+      )}
+      <div className="flex flex-col gap-2 rounded-2xl bg-white/60 p-4 text-sm">
+        <span className="text-mute">Zalogowano jako</span>
+        <span className="truncate">{user.email}</span>
+        <a href="../" className="text-mute underline underline-offset-4 hover:text-ink">Otwórz starą wersję</a>
+      </div>
+      <Button variant="ghost" onClick={logout} className="mb-4">Wyloguj</Button>
+    </Modal>
+  );
+}
+
+function Toggle({ label, on, onClick }) {
+  return (
+    <button type="button" onClick={onClick} className="flex items-center justify-between rounded-2xl bg-white/60 px-4 py-3 text-left text-sm">
+      {label}
+      <span className={`flex h-6 w-11 items-center rounded-full p-0.5 transition ${on ? 'bg-ink' : 'bg-ink/15'}`}>
+        <span className={`size-5 rounded-full bg-white shadow transition ${on ? 'translate-x-5' : ''}`} />
+      </span>
+    </button>
+  );
+}
