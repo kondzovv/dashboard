@@ -66,7 +66,7 @@ export function finishTask({ mutate, state, pushToast }, task, el) {
   if (n >= 2) { fx.combo(el, n); sfx.combo(state, n); } else if (res.reward >= 30) sfx.big(state); else sfx.coin(state);
   if (res.streakUp) setTimeout(() => { fx.ping('[data-streak-target]'); pushToast(`Seria: ${res.streakUp} ${res.streakUp === 1 ? 'dzień' : 'dni'}`, 'Kolejny dzień z rzędu', 'gold'); }, 700);
   if (res.allDone) setTimeout(() => { sfx.done(state); fx.sunrise({ kind: 'day', title: 'Dzień zamknięty', sub: `Wszystkie dzisiejsze zadania zrobione · +${fmtInt(res.dayCoins)} monet dziś`, stat: `+${fmtInt(res.dayCoins)}` }); }, 650);
-  if (res.leveledUp) setTimeout(() => { sfx.levelUp(state); fx.sunrise({ kind: 'level', title: 'Nowy level', sub: 'Każde zadanie przybliża następny', big: res.level, from: res.level - 1 }); }, res.allDone ? 900 : 650);
+  if (res.leveledUp) setTimeout(() => sfx.levelUp(state), 650);
   return res;
 }
 

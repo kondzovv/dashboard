@@ -15,7 +15,26 @@ function tone(freq, dur, type = 'sine', vol = 0.12, at = 0) {
   } catch { /* audio unavailable */ }
 }
 const on = (s) => s?.settings?.sound !== false;
-const buzz = (s, p) => { if (s?.settings?.vibrate !== false && navigator.vibrate) navigator.vibrate(p); };
+// Haptics: Android has navigator.vibrate; iPhone (iOS 18+) has no API, but
+// toggling a hidden native switch gives a real Taptic tick inside a tap.
+let sw = null;
+function iosTick() {
+  if (!sw) {
+    sw = document.createElement('label');
+    sw.setAttribute('aria-hidden', 'true');
+    sw.style.cssText = 'position:fixed;left:-100px;top:0;opacity:0;pointer-events:none';
+    const i = document.createElement('input'); i.type = 'checkbox'; i.setAttribute('switch', ''); i.tabIndex = -1;
+    sw.appendChild(i); document.body.appendChild(sw);
+  }
+  sw.click();
+}
+const buzz = (s, p) => {
+  if (s?.settings?.vibrate === false) return;
+  if (navigator.vibrate) { navigator.vibrate(p); return; }
+  const n = Array.isArray(p) ? Math.min(3, Math.ceil(p.length / 2)) : 1;
+  for (let k = 0; k < n; k++) setTimeout(iosTick, k * 90);
+};
+export const haptic = (s, kind = 'light') => buzz(s, kind === 'heavy' ? [20, 40, 20, 40, 30] : kind === 'success' ? [12, 50, 18] : 8);
 
 export const sfx = {
   tick: (s) => { if (on(s)) tone(800, 0.05, 'sine', 0.06); buzz(s, 8); },
@@ -30,5 +49,9 @@ export const sfx = {
     buzz(s, Array.from({ length: Math.min(n, 5) }, () => 12));
   },
   cash: (s) => { if (on(s)) { tone(1568, 0.06, 'square', 0.04); tone(2093, 0.25, 'sine', 0.1, 0.07); tone(2637, 0.3, 'sine', 0.06, 0.14); } buzz(s, [10, 40, 10]); },
+  // Soft, wooden tap for navigation and toggles.
+  nav: (s) => { if (on(s)) tone(520, 0.035, 'sine', 0.04); buzz(s, 6); },
+  habit: (s, done) => { if (on(s)) { if (done) { tone(988, 0.07, 'triangle', 0.1); tone(1480, 0.12, 'sine', 0.07, 0.05); } else tone(440, 0.06, 'sine', 0.05); } buzz(s, done ? [10, 30, 10] : 6); },
+  flip: (s) => { if (on(s)) { tone(300, 0.08, 'triangle', 0.05); tone(600, 0.1, 'sine', 0.05, 0.06); } buzz(s, 10); },
   error: (s) => { if (on(s)) { tone(220, 0.08, 'square', 0.08); tone(180, 0.12, 'square', 0.08, 0.06); } buzz(s, [10, 30, 10]); },
 };

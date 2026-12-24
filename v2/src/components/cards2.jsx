@@ -37,7 +37,7 @@ export function toggleHabit(mutate, state, id, date = ymd(), el = null) {
     h.log[date] = true;
     return { on: true, name: h.name, streak: habitStreak(h), all: s.habits.length > 1 && s.habits.every((x) => x.log?.[date]) };
   });
-  if (!res?.on) { sfx.tick(state); return; }
+  if (!res?.on) { sfx.habit(state, false); return; }
   fx.burst(el);
   sfx.combo(state, Math.min(6, res.streak));
   if (date !== ymd()) return;

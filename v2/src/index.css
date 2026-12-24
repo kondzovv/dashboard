@@ -205,7 +205,7 @@ body {
 .coin-card { transform-style: preserve-3d; -webkit-tap-highlight-color: transparent; }
 .coin-face { backface-visibility: hidden; -webkit-backface-visibility: hidden; overflow: hidden; isolation: isolate; }
 .coin-front {
-  color: #3a2a05;
+  color: #3a2a05; --coin-sun: #fff3c4;
   background:
     repeating-linear-gradient(100deg, rgb(255 255 255 / 0.07) 0 1px, transparent 1px 3px),
     linear-gradient(135deg, #fcecb0 0%, #f2cd55 26%, #d9a72a 50%, #f7da78 68%, #c38f1b 100%);
@@ -262,3 +262,35 @@ body {
 :root[data-theme='glass'][data-sky='night'] .bg-ink.text-white:not(.lg-dark) { color: #12142a; }
 :root[data-theme='glass'][data-sky='night'] .lg-dark { background: linear-gradient(180deg, rgb(8 10 24 / 0.7), rgb(8 10 24 / 0.6)) !important; color: #fff; }
 :root[data-theme='glass'][data-sky='night'] .lg-dark .bg-ink { background-color: rgb(255 255 255 / 0.1); }
+
+/* Card materials by level. Gold is the base .coin-front. */
+.coin-front.tier-bronze { color: #2e1607; --coin-sun: #ffd9b0;
+  background: repeating-linear-gradient(100deg, rgb(255 255 255 / 0.07) 0 1px, transparent 1px 3px), linear-gradient(135deg, #f6d2ad 0%, #cf9060 28%, #9c5c30 52%, #e3a878 70%, #7c4420 100%);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.6), inset 0 0 0 1px rgb(255 255 255 / 0.25), 0 30px 50px -22px rgb(90 40 10 / 0.55); }
+.coin-front.tier-silver { color: #23262b; --coin-sun: #ffffff;
+  background: repeating-linear-gradient(100deg, rgb(255 255 255 / 0.12) 0 1px, transparent 1px 3px), linear-gradient(135deg, #fafbfc 0%, #cfd3d9 28%, #9aa1ab 52%, #eceef2 70%, #858c97 100%);
+  box-shadow: inset 0 1px 0 #fff, inset 0 0 0 1px rgb(255 255 255 / 0.4), 0 30px 50px -22px rgb(40 50 70 / 0.5); }
+.coin-front.tier-platinum { color: #24223a; --coin-sun: #fff6cf;
+  background: repeating-linear-gradient(100deg, rgb(255 255 255 / 0.1) 0 1px, transparent 1px 3px), linear-gradient(135deg, #f8f6ff 0%, #dcd8f2 26%, #b5b6d8 50%, #f1edff 68%, #9fa2c6 100%);
+  box-shadow: inset 0 1px 0 #fff, inset 0 0 0 1px rgb(255 255 255 / 0.4), 0 30px 50px -22px rgb(60 50 120 / 0.55); }
+.coin-front.tier-platinum .coin-holo { opacity: 0.95; mix-blend-mode: soft-light; filter: blur(12px); }
+.coin-front.tier-titanium { color: #f1f1f3; --coin-sun: #f3cf52;
+  background: repeating-linear-gradient(100deg, rgb(255 255 255 / 0.035) 0 1px, transparent 1px 3px), linear-gradient(135deg, #44464e 0%, #1d1e23 40%, #2c2e35 62%, #0e0f12 100%);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.25), inset 0 0 0 1px rgb(255 255 255 / 0.08), 0 30px 50px -22px rgb(0 0 0 / 0.7); }
+.coin-front.tier-titanium .coin-holo { opacity: 0.18; mix-blend-mode: screen; }
+.coin-front.tier-titanium .coin-emboss { text-shadow: 0 -1px 0 rgb(0 0 0 / 0.6), 0 1px 0 rgb(255 255 255 / 0.12); }
+.coin-front.tier-titanium .coin-chip { background: linear-gradient(90deg, transparent 32%, rgb(0 0 0 / 0.3) 32% 34%, transparent 34% 66%, rgb(0 0 0 / 0.3) 66% 68%, transparent 68%), linear-gradient(0deg, transparent 45%, rgb(0 0 0 / 0.3) 45% 55%, transparent 55%), linear-gradient(135deg, #f6dc8a, #c9a13a 55%, #f1d27a); }
+
+/* ---- Focus island -------------------------------------------------------- */
+.island { background: #000; color: #fff; box-shadow: 0 10px 30px -8px rgb(0 0 0 / 0.45), inset 0 0 0 1px rgb(255 255 255 / 0.06); }
+
+/* ---- Wrapped ------------------------------------------------------------- */
+.wr-bg-0 { background: radial-gradient(80% 60% at 20% 10%, #ffc93f, transparent 60%), radial-gradient(70% 60% at 90% 90%, #ff7a59, transparent 60%), #2a1406; }
+.wr-bg-1 { background: radial-gradient(80% 60% at 80% 10%, #f3cf52, transparent 55%), radial-gradient(70% 60% at 10% 90%, #c98a1a, transparent 60%), #1c1406; }
+.wr-bg-2 { background: radial-gradient(80% 60% at 10% 20%, #3fbf86, transparent 60%), radial-gradient(70% 70% at 90% 80%, #1e6e8f, transparent 60%), #06191a; }
+.wr-bg-3 { background: radial-gradient(80% 60% at 70% 15%, #6f9dff, transparent 60%), radial-gradient(70% 60% at 10% 85%, #7b4dff, transparent 60%), #0a0f2a; }
+.wr-bg-4 { background: radial-gradient(80% 60% at 20% 15%, #ff6f9f, transparent 60%), radial-gradient(70% 60% at 90% 85%, #ffb35c, transparent 60%), #2a0a1a; }
+.wr-bg-5 { background: radial-gradient(90% 70% at 50% 0%, #f3cf52, transparent 55%), radial-gradient(70% 60% at 50% 100%, #3a2a8a, transparent 60%), #0b0c1c; }
+
+/* ---- Pull to refresh ----------------------------------------------------- */
+.ptr-sun { background: radial-gradient(circle, #fff6cf 0%, #ffd34d 50%, #f0b52a 75%); }
