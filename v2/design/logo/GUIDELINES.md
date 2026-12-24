@@ -12,7 +12,7 @@
 | `pulpit-lockup.svg` / `-reversed.svg` | znak + napis „Pulpit” (Geist Medium zamieniony na krzywe, tracking −3 %) |
 | `icon-tile.svg`, `apple-touch.svg`, `maskable.svg`, `favicon.svg` | źródła ikon apki (w `v2/public/`) |
 
-Wszystko generuje `build_kit.py` (`python3 build_kit.py <geist.woff2>`, wymaga `fonttools brotli`).
+Wszystko generuje `build_kit.py` (`python3 build_kit.py <geist.woff2>`, wymaga `fonttools brotli`). PNG ikon renderuje `node render_icons.cjs` (Playwright).
 
 ## Kolory
 | | HEX | Użycie |
