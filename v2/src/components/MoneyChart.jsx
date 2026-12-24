@@ -13,7 +13,7 @@ export default function MoneyChart({ data, height = 192, compact = false }) {
 
   if (data.empty) {
     return (
-      <div style={{ height }} className="grid place-items-center rounded-2xl border border-dashed border-ink/15 text-xs text-mute">
+      <div style={{ height }} className="grid place-items-center rounded-[10px] border border-dashed border-ink/15 text-xs text-mute">
         Brak wpisów w tym zakresie
       </div>
     );
@@ -90,7 +90,7 @@ function Labels({ bs, line = false }) {
   if (n <= 3 && !line) {
     return (
       <div className="mt-2 flex gap-1.5">
-        {bs.map((b, i) => <span key={i} className="max-w-[90px] min-w-0 flex-1 truncate text-center text-[10px] text-mute">{b.label}</span>)}
+        {bs.map((b, i) => <span key={i} className="max-w-[90px] min-w-0 flex-1 truncate text-center text-[11px] text-mute">{b.label}</span>)}
       </div>
     );
   }
@@ -98,7 +98,7 @@ function Labels({ bs, line = false }) {
     <div className="relative mt-2 h-3.5">
       {bs.map((b, i) => b.label && (
         <span key={i} style={{ left: `${pos(i)}%` }}
-          className={`num absolute top-0 -translate-x-1/2 whitespace-nowrap text-[10px] ${line && i === 0 ? '!translate-x-0' : ''} ${line && i === n - 1 ? '!-translate-x-full' : ''} ${b.cur ? 'text-ink' : 'text-mute'}`}>{b.label}</span>
+          className={`num absolute top-0 -translate-x-1/2 whitespace-nowrap text-[11px] ${line && i === 0 ? '!translate-x-0' : ''} ${line && i === n - 1 ? '!-translate-x-full' : ''} ${b.cur ? 'text-ink' : 'text-mute'}`}>{b.label}</span>
       ))}
     </div>
   );
@@ -128,8 +128,8 @@ function Donut({ data, compact, fmt }) {
           })}
         </svg>
         <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center">
-          <span className={`num font-light ${compact ? 'text-base' : 'text-2xl'}`}>{fmtShort(act ? act.value : data.total)} zł</span>
-          <span className="max-w-[80%] truncate text-[10px] text-mute">{act ? act.name : 'razem'}</span>
+          <span className={`num font-normal ${compact ? 'text-base' : 'text-2xl'}`}>{fmtShort(act ? act.value : data.total)} zł</span>
+          <span className="max-w-[80%] truncate text-[11px] text-mute">{act ? act.name : 'razem'}</span>
         </div>
       </div>
       <ul className="flex w-full min-w-0 flex-col gap-1.5">

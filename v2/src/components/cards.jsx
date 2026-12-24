@@ -1,16 +1,16 @@
 import { memo } from 'react';
 import { motion } from 'motion/react';
-import { ArrowUpRight, Camera, Play, Pause, ArrowCounterClockwise, Plus, Check, Target, ListChecks } from '@phosphor-icons/react';
+import { ArrowUpRight, Camera, Play, Pause, ArrowCounterClockwise, Plus, Check, Target, ListChecks, SlidersHorizontal } from '@phosphor-icons/react';
 import { useStore } from '../lib/store';
 import { useModals } from './Modals';
 import { useTimer, timer } from '../lib/timer';
 import { sfx } from '../lib/sfx';
-import { Card, CardHead, IconBtn, Empty, spring } from './ui';
+import { Card, CardHead, IconBtn, Empty, Horizon, spring } from './ui';
 import { CountUp, popFrom } from './fx';
 import { finishTask } from './celebrate';
 import {
   fmtInt, fmtShort, fmtMoney, ymd, addDays, weekStart, sumRange, sumMonth, DAY_SHORT, todaysTasks,
-  TASK_TYPES, focusMinutesInRange,
+  TASK_TYPES, focusMinutesInRange, levelProgress,
 } from '../lib/logic';
 
 // ===========================================================================
@@ -20,27 +20,34 @@ export function ProfileCard({ delay }) {
   const p = state.profile;
   const name = p.name || user.email.split('@')[0];
   const initials = name.split(/\s+/).map((w) => w[0]).join('').slice(0, 2).toUpperCase();
+  const lp = levelProgress(state);
   return (
-    <Card delay={delay} className="relative h-full min-h-[300px] overflow-hidden !border-0 p-0">
+    <Card delay={delay} className="relative flex h-full min-h-[300px] flex-col overflow-hidden">
       {p.photo ? (
-        <img src={p.photo} alt="" className="absolute inset-0 size-full object-cover" />
+        <button onClick={() => open('profile')} className="relative h-44 w-full shrink-0 overflow-hidden" aria-label="Edytuj profil">
+          <img src={p.photo} alt="" className="size-full object-cover" />
+        </button>
       ) : (
-        <div className="absolute inset-0 bg-[radial-gradient(120%_90%_at_20%_10%,#f7e6a6_0%,#e9cf7a_40%,#b89a52_100%)]">
-          <span className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-[60%] text-[7rem] leading-none font-light tracking-tighter text-white/80">{initials}</span>
+        <div className="flex items-start justify-between p-5 pb-0">
+          <button onClick={() => open('profile')} aria-label="Edytuj profil"
+            className="font-display grid size-16 place-items-center rounded-xl bg-raised text-[2rem] leading-none text-ink transition-colors duration-150 hover:bg-[#e7dfd2]">{initials}</button>
+          <IconBtn label="Dodaj zdjęcie" onClick={() => open('profile')}><Camera size={16} /></IconBtn>
         </div>
       )}
-      <div className="absolute inset-x-0 bottom-0 h-2/3 bg-gradient-to-t from-[rgb(40_32_14/0.75)] via-[rgb(40_32_14/0.25)] to-transparent" />
-      <IconBtn label="Edytuj profil" onClick={() => open('profile')} className="absolute top-4 right-4 !bg-white/70 backdrop-blur">
-        <Camera size={16} />
-      </IconBtn>
-      <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-3 p-5 text-white">
+      <div className="flex flex-1 flex-col p-5">
         <button onClick={() => open('profile')} className="min-w-0 text-left">
-          <p className="truncate text-lg font-medium tracking-tight">{name}</p>
-          <p className="truncate text-[13px] text-white/75">{p.role || `Level ${state.level} · najlepsza seria ${state.bestStreak || 0} dni`}</p>
+          <p className="truncate text-[17px] font-medium">{name}</p>
+          <p className="mt-0.5 truncate text-[13px] text-sub">{p.role || `Najlepsza seria: ${state.bestStreak || 0} dni`}</p>
         </button>
-        <span className="shrink-0 rounded-full border border-white/50 bg-white/10 px-3.5 py-1.5 text-sm backdrop-blur num">
-          <CountUp value={state.coins} /> mon.
-        </span>
+        <div className="mt-auto border-t border-line pt-4">
+          <div className="flex items-baseline justify-between">
+            <span className="text-[13px] text-sub">Level <span className="text-ink">{state.level}</span></span>
+            <span className="font-mono text-xs text-mute">{fmtInt(lp.inLevel)} / {fmtInt(lp.needed)} XP</span>
+          </div>
+          <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-raised">
+            <motion.div className="h-full rounded-full bg-ink" initial={{ width: 0 }} animate={{ width: `${(lp.inLevel / lp.needed) * 100}%` }} transition={{ ...spring, duration: 0.6 }} />
+          </div>
+        </div>
       </div>
     </Card>
   );
@@ -53,49 +60,41 @@ export function MoneyCard({ delay, go }) {
   const ws = weekStart();
   const days = Array.from({ length: 7 }, (_, i) => {
     const d = ymd(addDays(ws, i));
-    return { d, v: sumRange(state, d, d), today: d === ymd() };
+    return { d, v: sumRange(state, d, d), today: d === ymd(), future: d > ymd() };
   });
   const total = days.reduce((a, x) => a + x.v, 0);
   const max = Math.max(1, ...days.map((x) => x.v));
+  const today = days.find((x) => x.today);
   return (
     <Card delay={delay} className="flex h-full min-h-[300px] flex-col p-5">
       <CardHead title="Kasa">
         <IconBtn label="Dodaj zarobek" onClick={() => open('earning')}><Plus size={16} /></IconBtn>
         <IconBtn label="Przejdź do Kasy" onClick={() => go('kasa')}><ArrowUpRight size={16} /></IconBtn>
       </CardHead>
-      <div className="mt-3 flex items-end gap-2">
-        <span className="num text-[2.6rem] leading-none font-light"><CountUp value={total} format={(v) => fmtInt(v)} /></span>
-        <span className="mb-1 text-[11px] leading-tight text-mute">zł<br />w tym tygodniu</span>
-      </div>
-      <div className="mt-auto grid grid-cols-7 items-end gap-1 pt-4">
-        {days.map((x, i) => {
-          const h = x.v > 0 ? 18 + (x.v / max) * 82 : 0;
-          return (
-            <div key={x.d} className="flex flex-col items-center gap-2">
-              <div className="relative flex h-32 w-full justify-center">
-                {/* dotted rail */}
-                <span className="absolute inset-y-0 w-px bg-[repeating-linear-gradient(to_bottom,rgb(30_30_28/0.16)_0_2px,transparent_2px_6px)]" />
-                {x.v > 0 && (
-                  <motion.span
-                    initial={{ scaleY: 0 }} animate={{ scaleY: 1 }} transition={{ ...spring, delay: 0.15 + i * 0.04 }}
-                    style={{ height: `${h}%`, originY: 1 }}
-                    className={`absolute bottom-0 w-[7px] rounded-full ${x.today ? 'bg-sun' : 'bg-ink'}`}
-                  >
-                    <span className={`absolute -top-1 left-1/2 size-[9px] -translate-x-1/2 rounded-full ring-2 ring-white ${x.today ? 'bg-sun' : 'bg-ink'}`} />
-                  </motion.span>
-                )}
-                {x.today && x.v > 0 && (
-                  <span className="absolute z-[1] -translate-y-full rounded-full bg-sun px-2 py-0.5 text-[10px] font-medium whitespace-nowrap num" style={{ bottom: `calc(${h}% + 10px)` }}>
-                    {fmtShort(x.v)} zł
-                  </span>
-                )}
-              </div>
-              <span className={`text-[11px] ${x.today ? 'font-medium text-ink' : 'text-mute'}`}>{DAY_SHORT[i][0]}</span>
+      <p className="num mt-4 text-[2rem] leading-none"><CountUp value={total} format={(v) => fmtInt(v)} /> <span className="text-base text-mute">zł</span></p>
+      <p className="mt-1.5 text-[13px] text-sub">W tym tygodniu{today?.v ? <> · dziś <span className="text-ink">{fmtMoney(today.v)}</span></> : ''}</p>
+      <div className="mt-auto pt-6">
+        <div className="relative grid h-28 grid-cols-7 items-end gap-2 border-b border-line">
+          {days.map((x, i) => (
+            <div key={x.d} className="flex h-full items-end justify-center" title={`${DAY_SHORT[i]}: ${fmtMoney(x.v)}`}>
+              {x.v > 0 && (
+                <motion.span initial={{ scaleY: 0 }} animate={{ scaleY: 1 }} transition={{ ...spring, delay: 0.1 + i * 0.04 }}
+                  style={{ height: `${Math.max(6, (x.v / max) * 100)}%`, originY: 1 }}
+                  className={`w-full max-w-4 rounded-t-[4px] ${x.today ? 'bg-sun-deep' : 'bg-ink/80'}`} />
+              )}
             </div>
-          );
-        })}
+          ))}
+        </div>
+        <div className="mt-2 grid grid-cols-7 gap-2">
+          {days.map((x, i) => (
+            <span key={x.d} className={`flex flex-col items-center gap-1 font-mono text-[11px] ${x.today ? 'text-ink' : x.future ? 'text-soft' : 'text-mute'}`}>
+              {DAY_SHORT[i]}
+              {x.today && <Horizon size={12} />}
+            </span>
+          ))}
+        </div>
       </div>
-      {total === 0 && <p className="mt-2 text-center text-xs text-mute">Brak zarobków w tym tygodniu — dodaj pierwszy przyciskiem +</p>}
+      {total === 0 && <p className="mt-3 text-[13px] text-mute">Brak zarobków w tym tygodniu</p>}
     </Card>
   );
 }
@@ -110,11 +109,11 @@ const FocusRing = memo(function FocusRing({ pct }) {
     <svg data-focus-ring viewBox="0 0 200 200" className="size-full -rotate-90">
       {TICKS.map((i) => {
         const a = (i / 60) * Math.PI * 2;
-        const r1 = 90, r2 = i % 5 === 0 ? 84 : 86;
-        return <line key={i} x1={100 + r1 * Math.cos(a)} y1={100 + r1 * Math.sin(a)} x2={100 + r2 * Math.cos(a)} y2={100 + r2 * Math.sin(a)} stroke="rgb(30 30 28 / 0.18)" strokeWidth="1" />;
+        const r1 = 92, r2 = i % 5 === 0 ? 85 : 88;
+        return <line key={i} x1={100 + r1 * Math.cos(a)} y1={100 + r1 * Math.sin(a)} x2={100 + r2 * Math.cos(a)} y2={100 + r2 * Math.sin(a)} stroke="rgb(31 27 22 / 0.2)" strokeWidth="1" />;
       })}
-      <circle cx="100" cy="100" r={R} fill="none" stroke="rgb(30 30 28 / 0.06)" strokeWidth="14" />
-      <circle cx="100" cy="100" r={R} fill="none" stroke="var(--color-sun)" strokeWidth="14" strokeLinecap="round"
+      <circle cx="100" cy="100" r={R} fill="none" stroke="var(--color-raised)" strokeWidth="6" />
+      <circle cx="100" cy="100" r={R} fill="none" stroke="var(--color-ink)" strokeWidth="6" strokeLinecap="round"
         strokeDasharray={C} strokeDashoffset={C * (1 - pct)} style={{ transition: 'stroke-dashoffset 1s linear' }} />
     </svg>
   );
@@ -134,23 +133,23 @@ export function FocusCard({ delay }) {
   return (
     <Card delay={delay} className="flex h-full min-h-[300px] flex-col p-5">
       <CardHead title="Focus">
-        <IconBtn label="Długość sesji" onClick={() => open('focus')}><ArrowUpRight size={16} /></IconBtn>
+        <IconBtn label="Długość sesji" onClick={() => open('focus')}><SlidersHorizontal size={16} /></IconBtn>
       </CardHead>
-      <div className="relative mx-auto my-2 aspect-square w-full max-w-[190px]">
+      <div className="relative mx-auto my-3 aspect-square w-full max-w-[184px]">
         <FocusRing pct={pct} />
         <div className="absolute inset-0 flex flex-col items-center justify-center">
-          <span className="num text-[2.3rem] leading-none font-light">{mm}:{ss}</span>
-          <span className="mt-1 text-[11px] text-mute">{t.running ? 'Skupienie' : fresh ? `Sesja ${t.duration} min` : 'Pauza'}</span>
+          <span className="num text-[2.5rem] leading-none">{mm}:{ss}</span>
+          <span className="mt-1.5 text-xs text-mute">{t.running ? 'Skupienie' : fresh ? `Sesja ${t.duration} min` : 'Pauza'}</span>
         </div>
       </div>
-      <div className="mt-auto flex items-center justify-between">
-        <div className="flex gap-1.5">
-          <IconBtn label={t.running ? 'Pauza' : 'Start'} onClick={() => { sfx.tick(state); t.running ? timer.pause() : timer.start(); }}>
-            {t.running ? <Pause size={15} weight="fill" /> : <Play size={15} weight="fill" />}
+      <div className="mt-auto flex items-center justify-between gap-3">
+        <div className="flex gap-2">
+          <IconBtn dark label={t.running ? 'Pauza' : 'Start'} onClick={() => { sfx.tick(state); t.running ? timer.pause() : timer.start(); }}>
+            {t.running ? <Pause size={16} weight="fill" /> : <Play size={16} weight="fill" />}
           </IconBtn>
-          {!fresh && <IconBtn label="Od nowa" onClick={() => timer.reset()}><ArrowCounterClockwise size={15} /></IconBtn>}
+          {!fresh && <IconBtn label="Od nowa" onClick={() => timer.reset()}><ArrowCounterClockwise size={16} /></IconBtn>}
         </div>
-        <span className="rounded-full bg-ink px-3.5 py-2 text-xs text-white num">{Math.floor(weekMin / 60)} h {weekMin % 60} min · tydz.</span>
+        <span className="text-right text-xs leading-4 text-mute">W tym tygodniu<br /><span className="font-mono text-ink">{Math.floor(weekMin / 60)} h {weekMin % 60} min</span></span>
       </div>
     </Card>
   );
@@ -167,37 +166,30 @@ export function GoalCard({ delay }) {
   const pace = goal * (now.getDate() / dim);
   const pct = goal ? Math.min(100, (earned / goal) * 100) : 0;
   const pacePct = goal ? Math.min(100, (pace / goal) * 100) : 0;
-  const behind = Math.max(0, pacePct - pct);
-  const rest = Math.max(0, 100 - pct - behind);
-  const segs = [
-    { w: pct, label: fmtShort(earned), cls: 'bg-sun', text: 'Zarobione' },
-    { w: behind, label: behind > 0 ? fmtShort(pace - earned) : '', cls: 'bg-ink', text: '' },
-    { w: rest, label: fmtShort(Math.max(0, goal - Math.max(earned, pace))), cls: 'bg-ink/15', text: '' },
-  ].filter((s) => s.w > 0.5);
-
+  const done = goal > 0 && earned >= goal;
   return (
     <Card delay={delay} className="p-5">
       <div className="flex items-start justify-between">
-        <h2 className="text-[1.05rem] font-medium tracking-tight">Cel miesiąca</h2>
-        {goal > 0 && <span className="num text-[2rem] leading-none font-light">{Math.round((earned / goal) * 100)}%</span>}
+        <h2 className="text-[15px] font-medium">Cel miesiąca</h2>
+        {goal > 0 && <span className="num flex items-center gap-2 text-[2rem] leading-none">{done && <Horizon size={22} />}{Math.round((earned / goal) * 100)}%</span>}
       </div>
       {goal > 0 ? (
-        <button onClick={() => open('goal')} className="mt-4 block w-full text-left">
-          <div className="flex gap-1">
-            {segs.map((s, i) => (
-              <div key={i} style={{ flexGrow: s.w, flexBasis: 0 }} className="flex min-w-[28px] flex-col gap-1.5">
-                <span className="border-l border-ink/30 pl-1.5 text-[11px] leading-none text-ink/70 num">{s.label}</span>
-                <motion.span initial={{ scaleX: 0 }} animate={{ scaleX: 1 }} transition={{ ...spring, delay: 0.2 + i * 0.08 }} style={{ originX: 0 }}
-                  className={`flex h-9 items-center rounded-xl px-2.5 text-xs ${s.cls}`}>{s.text && s.w > 22 ? s.text : ''}</motion.span>
-              </div>
-            ))}
+        <button onClick={() => open('goal')} className="mt-5 block w-full text-left">
+          <div className="relative h-2 rounded-full bg-raised">
+            <motion.div className={`absolute inset-y-0 left-0 rounded-full ${done ? 'bg-sun-deep' : 'bg-ink'}`}
+              initial={{ width: 0 }} animate={{ width: `${pct}%` }} transition={{ ...spring, duration: 0.7 }} />
+            {!done && <span title="Tempo na dziś" className="absolute -top-1 -bottom-1 w-0.5 rounded-full bg-sun-deep" style={{ left: `calc(${pacePct}% - 1px)` }} />}
           </div>
-          <p className="mt-2.5 text-xs text-mute">
-            {earned >= goal ? `Cel ${fmtMoney(goal)} zaliczony` : behind > 0 ? `Do tempa brakuje ${fmtMoney(pace - earned)} · cel ${fmtMoney(goal)}` : `Przed tempem · cel ${fmtMoney(goal)}`}
+          <div className="mt-3 flex items-baseline justify-between gap-3 font-mono text-xs">
+            <span className="text-ink">{fmtMoney(earned)}</span>
+            <span className="text-mute">z {fmtMoney(goal)}</span>
+          </div>
+          <p className="mt-2 text-[13px] text-sub">
+            {done ? 'Cel zaliczony' : earned >= pace ? `Przed tempem o ${fmtMoney(earned - pace)}` : `Do tempa brakuje ${fmtMoney(pace - earned)}`}
           </p>
         </button>
       ) : (
-        <button onClick={() => open('goal')} className="mt-4 flex h-12 w-full items-center justify-center gap-2 rounded-2xl border border-dashed border-ink/25 text-sm text-ink/70 transition hover:bg-white/60">
+        <button onClick={() => open('goal')} className="mt-4 flex h-12 w-full items-center justify-center gap-2 rounded-[10px] border border-dashed border-ink/20 text-sm text-sub transition-colors duration-150 hover:bg-raised">
           <Target size={16} /> Ustaw cel miesięczny
         </button>
       )}
@@ -217,43 +209,42 @@ export function TodayTasksCard({ delay = 0, className = '', go }) {
 
   return (
     <motion.section
-      initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ ...spring, delay }}
-      className={`flex flex-col rounded-[var(--radius-card)] bg-ink p-5 text-white shadow-[var(--shadow-pop)] ${className}`}
+      initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ ...spring, delay: Math.min(delay, 0.2) }}
+      className={`flex flex-col rounded-[var(--radius-card)] bg-ink p-5 text-white shadow-[var(--shadow-card)] ${className}`}
     >
       <div className="flex items-center justify-between">
-        <button onClick={() => go?.('zadania')} className="text-[1.05rem] font-medium tracking-tight hover:text-white/80">Zadania dziś</button>
+        <button onClick={() => go?.('zadania')} className="text-[15px] font-medium transition-colors duration-150 hover:text-white/70">Zadania dziś</button>
         <div className="flex items-center gap-3">
-          <span className="num text-[2rem] leading-none font-light">{done}/{list.length}</span>
-          <button aria-label="Dodaj zadanie" onClick={() => open('task')} className="grid size-9 place-items-center rounded-full bg-white/10 transition hover:bg-white/20 active:scale-95"><Plus size={16} /></button>
+          <span className="num text-[2rem] leading-none">{done}<span className="text-white/35">/{list.length}</span></span>
+          <button aria-label="Dodaj zadanie" onClick={() => open('task')} className="grid size-9 place-items-center rounded-[10px] bg-white/10 transition-[background-color,transform] duration-150 hover:bg-white/15 active:scale-[0.97]"><Plus size={16} /></button>
         </div>
       </div>
-      <div className="thin-scroll -mx-2 mt-4 flex max-h-[380px] flex-col gap-1 overflow-y-auto px-2 [scrollbar-color:rgb(255_255_255/0.2)_transparent]">
+      <div className="thin-scroll -mx-2 mt-4 flex max-h-[392px] flex-col overflow-y-auto px-2 [scrollbar-color:rgb(255_255_255/0.2)_transparent]">
         {list.length === 0 && (
           <div className="flex flex-col items-center gap-2 py-8 text-center">
-            <span className="grid size-11 place-items-center rounded-full bg-white/10"><ListChecks size={20} /></span>
+            <span className="grid size-10 place-items-center rounded-[10px] bg-white/10"><ListChecks size={18} /></span>
             <p className="text-sm">Czysto na dziś</p>
-            <button onClick={() => open('task')} className="text-xs text-white/60 underline underline-offset-4 hover:text-white">Dodaj zadanie</button>
+            <button onClick={() => open('task')} className="text-[13px] text-white/60 underline underline-offset-4 hover:text-white">Dodaj zadanie</button>
           </div>
         )}
         {list.map((t, i) => {
           const c = cat(t.categoryId);
           return (
-            <motion.div layout key={t.id} transition={spring} initial={{ opacity: 0, x: -8 }} animate={{ opacity: 1, x: 0, transition: { ...spring, delay: delay + 0.04 * i } }}
-              className="group flex items-center gap-3 rounded-2xl px-1.5 py-2 transition hover:bg-white/[0.04]">
-              <button onClick={() => open('task', t)} className="grid size-10 shrink-0 place-items-center rounded-full bg-white/[0.08]" aria-label="Edytuj">
-                <span className="size-2.5 rounded-full" style={{ background: c?.color || '#8b887f' }} />
-              </button>
+            <motion.div layout key={t.id} transition={spring} initial={{ opacity: 0 }} animate={{ opacity: 1, transition: { ...spring, delay: Math.min(0.24, 0.04 * i) } }}
+              className="group flex h-14 items-center gap-3 border-b border-white/[0.07] px-2 last:border-0">
+              <span className="size-2 shrink-0 rounded-full" style={{ background: c?.color || '#7b7266' }} aria-hidden="true" />
               <button onClick={() => open('task', t)} className="min-w-0 flex-1 text-left">
                 <p className={`relative w-fit max-w-full truncate text-sm transition-colors duration-500 ${t.completed ? 'text-white/40' : ''}`}>
                   {t.title}
                   {t.completed && <motion.span aria-hidden="true" className="absolute top-1/2 left-0 h-px w-full origin-left bg-white/50" initial={{ scaleX: 0 }} animate={{ scaleX: 1 }} transition={{ duration: 0.45, ease: [0.65, 0, 0.35, 1] }} />}
                 </p>
-                <p className="truncate text-[11px] text-white/45">{[c?.name, t.type !== 'oneoff' && TASK_TYPES[t.type], `+${t.coinReward || 0}`].filter(Boolean).join(' · ')}</p>
+                <p className="truncate text-xs text-white/45">{[c?.name, t.type !== 'oneoff' && TASK_TYPES[t.type]].filter(Boolean).join(' · ')}</p>
               </button>
+              <span className={`font-mono text-xs ${t.completed ? 'text-sun' : 'text-white/40'}`}>+{t.coinReward || 0}</span>
               <button
-                aria-label={t.completed ? 'Zrobione' : 'Oznacz jako zrobione'} disabled={t.completed}
+                aria-label={t.completed ? 'Zrobione' : 'Oznacz jako zrobione'} disabled={t.completed} title={`+${t.coinReward || 0} monet`}
                 onClick={(e) => finish(t, e.currentTarget)}
-                className={`grid size-7 shrink-0 place-items-center rounded-full transition active:scale-90 ${t.completed ? 'bg-sun text-ink' : 'border border-white/25 hover:bg-white/15'}`}
+                className={`grid size-7 shrink-0 place-items-center rounded-full transition-[background-color,transform] duration-150 active:scale-[0.94] ${t.completed ? 'bg-sun text-ink' : 'border border-white/30 hover:bg-white/10'}`}
               >
                 {t.completed && <motion.span initial={{ scale: 0, rotate: -60 }} animate={{ scale: 1, rotate: 0 }} transition={{ type: 'spring', stiffness: 520, damping: 14 }}><Check size={14} weight="bold" /></motion.span>}
               </button>

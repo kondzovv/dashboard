@@ -29,7 +29,7 @@ function DayBars({ days, unit, accent = 'bg-sun' }) {
           </button>
         ))}
       </div>
-      <div className="mt-2 flex justify-between text-[10px] text-mute num">
+      <div className="mt-2 flex justify-between text-[11px] text-mute num">
         <span>{shortDate(days[0].k)}</span><span>{shortDate(days[7].k)}</span><span className="text-ink">dziś</span>
       </div>
     </div>
@@ -121,7 +121,7 @@ export default function StatsPage() {
         {state.habits.length === 0 ? <p className="mt-4 text-xs text-mute">Dodaj nawyk na pulpicie, żeby zobaczyć mapę.</p> : (
           <div className="mt-5 flex flex-col gap-6 md:flex-row md:items-start md:gap-10">
           <div className="no-scrollbar flex shrink-0 gap-2 overflow-x-auto">
-            <div className="grid grid-rows-7 gap-1.5 text-[10px] text-mute">
+            <div className="grid grid-rows-7 gap-1.5 text-[11px] text-mute">
               {DAY_SHORT.map((d) => <span key={d} className="flex h-7 items-center sm:h-8">{d}</span>)}
             </div>
             <div className="flex gap-1.5">
@@ -161,7 +161,7 @@ export default function StatsPage() {
         <CardHead title="Od początku" />
         <dl className="mt-4 grid grid-cols-2 gap-x-4 gap-y-4">
           {lifetime.map(([k, v]) => (
-            <div key={k}><dt className="text-[11px] text-mute">{k}</dt><dd className="num text-xl font-light">{v}</dd></div>
+            <div key={k}><dt className="text-[11px] text-mute">{k}</dt><dd className="num text-xl font-normal">{v}</dd></div>
           ))}
         </dl>
       </Card>

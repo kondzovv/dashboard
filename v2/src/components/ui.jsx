@@ -1,15 +1,16 @@
 import { useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { X, Sparkle, Check, Warning } from '@phosphor-icons/react';
+import { X, Check, Warning } from '@phosphor-icons/react';
 
-export const spring = { type: 'spring', stiffness: 260, damping: 26 };
+// One easing curve for the whole interface (the celebrations have their own).
+export const spring = { type: 'tween', ease: [0.22, 1, 0.36, 1], duration: 0.4 };
 
 export function Card({ className = '', children, delay = 0, ...rest }) {
   return (
     <motion.section
-      initial={{ opacity: 0, y: 14 }}
+      initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ ...spring, delay }}
+      transition={{ ...spring, delay: Math.min(delay, 0.2) }}
       className={`glass rounded-[var(--radius-card)] ${className}`}
       {...rest}
     >
@@ -21,8 +22,8 @@ export function Card({ className = '', children, delay = 0, ...rest }) {
 export function CardHead({ title, children, className = '' }) {
   return (
     <div className={`flex items-center justify-between gap-3 ${className}`}>
-      <h2 className="text-[1.05rem] font-medium tracking-tight">{title}</h2>
-      <div className="flex items-center gap-1.5">{children}</div>
+      <h2 className="text-[15px] font-medium">{title}</h2>
+      <div className="flex items-center gap-2">{children}</div>
     </div>
   );
 }
@@ -34,8 +35,8 @@ export function IconBtn({ children, onClick, label, dark = false, className = ''
       aria-label={label}
       title={label}
       onClick={onClick}
-      className={`grid size-9 shrink-0 place-items-center rounded-full transition active:scale-95 ${
-        dark ? 'bg-ink text-white hover:bg-ink-2' : 'bg-white/85 text-ink shadow-[0_1px_2px_rgb(0_0_0/0.06)] hover:bg-white'
+      className={`grid size-9 shrink-0 place-items-center rounded-[10px] transition-[background-color,transform] duration-150 active:scale-[0.97] ${
+        dark ? 'bg-ink text-white hover:bg-ink-2' : 'border border-line bg-card text-sub hover:bg-raised hover:text-ink'
       } ${className}`}
     >
       {children}
@@ -47,13 +48,13 @@ export function Button({ children, variant = 'dark', className = '', ...rest }) 
   const v = {
     dark: 'bg-ink text-white hover:bg-ink-2',
     sun: 'bg-sun text-ink hover:bg-sun-deep',
-    ghost: 'bg-white/70 text-ink hover:bg-white border border-line',
-    danger: 'bg-rose/10 text-rose hover:bg-rose/15',
+    ghost: 'bg-card text-ink hover:bg-raised border border-line',
+    danger: 'bg-rose/8 text-rose hover:bg-rose/12',
   }[variant];
   return (
     <button
       type="button"
-      className={`inline-flex h-11 items-center justify-center gap-2 rounded-full px-5 text-sm font-medium transition active:scale-[0.98] disabled:opacity-50 ${v} ${className}`}
+      className={`inline-flex h-11 items-center justify-center gap-2 rounded-[10px] px-5 text-sm font-medium transition-[background-color,transform] duration-150 active:scale-[0.98] disabled:opacity-50 ${v} ${className}`}
       {...rest}
     >
       {children}
@@ -67,7 +68,7 @@ export function Field({ label, hint, error, children, group = false }) {
   const Tag = group ? 'div' : 'label';
   return (
     <Tag className="flex flex-col gap-2" {...(group ? { role: 'group', 'aria-label': label } : {})}>
-      <span className="text-[13px] font-medium text-ink/70">{label}</span>
+      <span className="text-[13px] font-medium text-sub">{label}</span>
       {children}
       {hint && !error && <span className="text-xs text-mute">{hint}</span>}
       {error && <span className="text-xs text-rose">{error}</span>}
@@ -76,11 +77,11 @@ export function Field({ label, hint, error, children, group = false }) {
 }
 
 export const inputCls =
-  'h-11 w-full rounded-2xl border border-line bg-white/80 px-4 text-[15px] outline-none transition placeholder:text-soft focus:border-ink/30 focus:bg-white';
+  'h-11 w-full rounded-[10px] border border-line bg-raised/60 px-4 text-[15px] outline-none transition-[background-color,border-color] duration-150 placeholder:text-soft focus:border-ink/30 focus:bg-card';
 
 export function Chips({ options, value, onChange, className = '' }) {
   return (
-    <div className={`flex flex-wrap gap-1.5 ${className}`}>
+    <div className={`flex flex-wrap gap-2 ${className}`}>
       {options.map((o) => {
         const val = typeof o === 'string' ? o : o.value;
         const lab = typeof o === 'string' ? o : o.label;
@@ -90,8 +91,8 @@ export function Chips({ options, value, onChange, className = '' }) {
             key={val}
             type="button"
             onClick={() => onChange(val)}
-            className={`h-8 rounded-full px-3.5 text-[13px] transition active:scale-95 ${
-              active ? 'bg-ink text-white' : 'bg-white/70 text-ink/75 hover:bg-white'
+            className={`h-8 rounded-lg px-3 text-[13px] transition-[background-color,color,transform] duration-150 active:scale-[0.97] ${
+              active ? 'bg-ink text-white' : 'border border-line bg-card text-sub hover:bg-raised hover:text-ink'
             }`}
           >
             {lab}
@@ -114,20 +115,20 @@ export function Modal({ open, onClose, title, children, footer }) {
     <AnimatePresence>
       {open && (
         <motion.div
-          className="fixed inset-0 z-40 flex items-end justify-center bg-ink/25 backdrop-blur-[3px] sm:items-center sm:p-6"
+          className="fixed inset-0 z-40 flex items-end justify-center bg-ink/30 sm:items-center sm:p-6"
           initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
           onMouseDown={(e) => e.target === e.currentTarget && onClose()}
         >
           <motion.div
             role="dialog" aria-modal="true" aria-label={title}
-            initial={{ y: 40, opacity: 0, scale: 0.98 }}
-            animate={{ y: 0, opacity: 1, scale: 1 }}
-            exit={{ y: 30, opacity: 0, scale: 0.98 }}
+            initial={{ y: 24, opacity: 0 }}
+            animate={{ y: 0, opacity: 1 }}
+            exit={{ y: 16, opacity: 0, transition: { duration: 0.2 } }}
             transition={spring}
-            className="flex max-h-[92dvh] w-full max-w-[460px] flex-col rounded-t-[2rem] bg-[#fbfaf6] shadow-[var(--shadow-pop)] sm:rounded-[2rem]"
+            className="flex max-h-[92dvh] w-full max-w-[460px] flex-col rounded-t-[20px] bg-card pb-[env(safe-area-inset-bottom)] shadow-[var(--shadow-pop)] sm:rounded-[20px] sm:pb-0"
           >
             <div className="flex items-center justify-between px-6 pt-6 pb-2">
-              <h3 className="text-lg font-medium tracking-tight">{title}</h3>
+              <h3 className="text-lg font-medium">{title}</h3>
               <IconBtn label="Zamknij" onClick={onClose}><X size={16} /></IconBtn>
             </div>
             <div className="thin-scroll flex flex-col gap-4 overflow-y-auto px-6 py-3">{children}</div>
@@ -142,9 +143,9 @@ export function Modal({ open, onClose, title, children, footer }) {
 export function Empty({ icon, title, sub, action }) {
   return (
     <div className="flex flex-col items-center justify-center gap-2 px-4 py-6 text-center">
-      {icon && <div className="grid size-11 place-items-center rounded-full bg-white/80 text-ink/60">{icon}</div>}
+      {icon && <div className="grid size-10 place-items-center rounded-[10px] bg-raised text-mute">{icon}</div>}
       <p className="text-sm font-medium">{title}</p>
-      {sub && <p className="max-w-[26ch] text-xs leading-relaxed text-mute">{sub}</p>}
+      {sub && <p className="max-w-[28ch] text-[13px] leading-5 text-mute">{sub}</p>}
       {action}
     </div>
   );
@@ -158,26 +159,26 @@ export function Toasts({ toasts }) {
           <motion.div
             key={t.id}
             layout
-            initial={{ opacity: 0, y: -16, scale: 0.95 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: -10, scale: 0.97 }}
+            initial={{ opacity: 0, y: -12 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -8, transition: { duration: 0.2 } }}
             transition={spring}
-            className={`pointer-events-auto relative flex min-w-[240px] max-w-sm items-center gap-3 overflow-hidden rounded-full py-2 pr-5 pl-2 shadow-[var(--shadow-pop)] ${
-              t.tone === 'gold' ? 'bg-sun text-ink' : t.tone === 'error' ? 'bg-rose text-white' : 'bg-ink text-white'
+            className={`pointer-events-auto relative flex min-w-[240px] max-w-sm items-center gap-3 overflow-hidden rounded-xl py-2 pr-4 pl-2 shadow-[var(--shadow-pop)] ${
+              t.tone === 'error' ? 'bg-rose text-white' : 'bg-ink text-white'
             }`}
           >
             {t.tone === 'gold' && (
-              <motion.span aria-hidden="true" className="pointer-events-none absolute inset-y-0 w-1/3 -skew-x-12 bg-[linear-gradient(90deg,transparent,rgb(255_255_255/0.7),transparent)]"
+              <motion.span aria-hidden="true" className="pointer-events-none absolute inset-y-0 w-1/3 -skew-x-12 bg-[linear-gradient(90deg,transparent,rgb(243_207_82/0.22),transparent)]"
                 initial={{ left: '-40%' }} animate={{ left: '140%' }} transition={{ duration: 1.1, delay: 0.25, ease: [0.45, 0, 0.2, 1] }} />
             )}
             <motion.span
               initial={t.tone === 'gold' ? { rotate: -180, scale: 0.3 } : false} animate={{ rotate: 0, scale: 1 }} transition={{ type: 'spring', stiffness: 380, damping: 14, delay: 0.08 }}
-              className={`relative grid size-8 shrink-0 place-items-center rounded-full ${t.tone === 'gold' ? 'bg-ink text-sun' : 'bg-white/15'}`}>
-              {t.tone === 'gold' ? <Sparkle size={15} weight="fill" /> : t.tone === 'error' ? <Warning size={15} /> : <Check size={15} weight="bold" />}
+              className={`relative grid size-8 shrink-0 place-items-center rounded-lg ${t.tone === 'gold' ? 'bg-sun text-ink' : 'bg-white/10'}`}>
+              {t.tone === 'gold' ? <Horizon size={18} /> : t.tone === 'error' ? <Warning size={16} /> : <Check size={16} weight="bold" />}
             </motion.span>
             <div className="relative min-w-0">
               <p className="truncate text-sm font-medium">{t.title}</p>
-              {t.sub && <p className="truncate text-xs opacity-70">{t.sub}</p>}
+              {t.sub && <p className="truncate text-xs text-white/60">{t.sub}</p>}
             </div>
           </motion.div>
         ))}
@@ -187,5 +188,15 @@ export function Toasts({ toasts }) {
 }
 
 export function Skeleton({ className = '' }) {
-  return <div className={`animate-shimmer rounded-[var(--radius-card)] bg-[linear-gradient(90deg,rgb(255_255_255/0.4),rgb(255_255_255/0.85),rgb(255_255_255/0.4))] bg-[length:200%_100%] ${className}`} />;
+  return <div className={`animate-shimmer rounded-[var(--radius-card)] bg-[linear-gradient(90deg,rgb(239_233_223/0.6),rgb(239_233_223/1),rgb(239_233_223/0.6))] bg-[length:200%_100%] ${className}`} />;
+}
+
+/** The signature: a half sun resting on a horizon line. Marks "today" and "done". */
+export function Horizon({ size = 14, className = '', sun = 'var(--color-sun-deep)', line = 'currentColor' }) {
+  return (
+    <svg width={size} height={size * 0.62} viewBox="0 0 26 16" aria-hidden="true" className={`inline-block shrink-0 ${className}`}>
+      <path d="M5 11a8 8 0 0 1 16 0Z" fill={sun} />
+      <rect x="1" y="12.5" width="24" height="2.2" rx="1.1" fill={line} />
+    </svg>
+  );
 }

@@ -43,7 +43,7 @@ export default function MoneyPage() {
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div>
               <p className="text-sm text-mute">W {MONTHS_LOC[now.getMonth()]}</p>
-              <p className="num mt-1 text-5xl leading-none font-light md:text-6xl"><CountUp value={thisM} /> <span className="text-2xl text-mute">zł</span></p>
+              <p className="num mt-1 text-5xl leading-none font-normal md:text-6xl"><CountUp value={thisM} /> <span className="text-2xl text-mute">zł</span></p>
               <p className="mt-2 text-xs text-mute">
                 {trend == null ? 'Brak danych z zeszłego miesiąca' : <><span className={trend >= 0 ? 'text-mint' : 'text-rose'}>{trend >= 0 ? '+' : ''}{Math.round(trend)}%</span> vs {MONTHS[new Date(now.getFullYear(), now.getMonth() - 1, 1).getMonth()].toLowerCase()} ({fmtMoney(lastM)})</>}
               </p>
@@ -62,11 +62,11 @@ export default function MoneyPage() {
 
         <section>
           <div className="mb-3 flex items-end justify-between px-1">
-            <h2 className="text-[1.05rem] font-medium tracking-tight">Twoje wykresy</h2>
-            <button onClick={() => open('chart')} className="flex h-8 items-center gap-1.5 rounded-full bg-white/70 px-3 text-[13px] hover:bg-white"><Plus size={12} /> Dodaj wykres</button>
+            <h2 className="text-[15px] font-medium">Twoje wykresy</h2>
+            <button onClick={() => open('chart')} className="flex h-8 items-center gap-1.5 rounded-lg border border-line bg-card px-3 text-[13px] text-sub transition-colors duration-150 hover:bg-raised hover:text-ink"><Plus size={16} /> Dodaj wykres</button>
           </div>
           {state.moneyCharts.length === 0 ? (
-            <button onClick={() => open('chart')} className="flex h-28 w-full items-center justify-center gap-2 rounded-[var(--radius-card)] border border-dashed border-ink/20 text-sm text-ink/60 transition hover:bg-white/50">
+            <button onClick={() => open('chart')} className="flex h-28 w-full items-center justify-center gap-2 rounded-[var(--radius-card)] border border-dashed border-ink/20 text-sm text-ink/60 transition hover:bg-raised">
               <Plus size={14} /> Dodaj mini-wykres: dowolny zakres, suma, źródła lub liczba wpisów
             </button>
           ) : (
@@ -79,9 +79,9 @@ export default function MoneyPage() {
         </section>
 
         <Card className="p-5 sm:p-6" delay={0.06}>
-          <h2 className="text-[1.05rem] font-medium tracking-tight">Historia</h2>
+          <h2 className="text-[15px] font-medium">Historia</h2>
           {history.length === 0 ? (
-            <Empty icon={<Wallet size={18} />} title="Brak zarobków" sub="Dodaj pierwszy — wykres zacznie się wypełniać." />
+            <Empty icon={<Wallet size={18} />} title="Brak zarobków" sub="Dodaj pierwszy, a wykres zacznie się wypełniać" />
           ) : history.map(([k, list]) => (
             <div key={k} className="mt-4">
               <div className="flex justify-between border-b border-line pb-2 text-xs text-mute">
@@ -89,7 +89,7 @@ export default function MoneyPage() {
               </div>
               {list.map((e) => (
                 <div key={e.id} className="group flex items-center gap-1 border-b border-line last:border-0">
-                  <button onClick={() => open('earning', e)} className="flex min-w-0 flex-1 items-center gap-3 rounded-xl py-2.5 text-left transition hover:bg-white/50">
+                  <button onClick={() => open('earning', e)} className="flex min-w-0 flex-1 items-center gap-3 rounded-xl py-2.5 text-left transition hover:bg-raised">
                     <span className="w-12 shrink-0 text-xs text-mute num">{e.date.slice(8)}.{e.date.slice(5, 7)}</span>
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-sm">{e.note || e.source}</span>
@@ -109,7 +109,7 @@ export default function MoneyPage() {
       <aside className="flex flex-col gap-4">
         <GoalCard delay={0.04} />
         <Card className="p-5" delay={0.08}>
-          <h2 className="text-[1.05rem] font-medium tracking-tight">Źródła w tym miesiącu</h2>
+          <h2 className="text-[15px] font-medium">Źródła w tym miesiącu</h2>
           {bySource.length === 0 ? <p className="mt-3 text-xs text-mute">Jeszcze nic w tym miesiącu.</p> : (
             <div className="mt-4 flex flex-col gap-3">
               {bySource.map(([name, v], i) => (
@@ -128,7 +128,7 @@ export default function MoneyPage() {
         <Card className="p-5" delay={0.16}>
           <dl className="grid grid-cols-2 gap-4">
             {[['Łącznie', fmtShort(total) + ' zł'], ['Wpisów', fmtInt(state.earnings.length)], ['Zaliczone cele', state.goalsHitTotal || 0], ['Średnio / wpis', state.earnings.length ? fmtShort(total / state.earnings.length) + ' zł' : '—']].map(([k, v]) => (
-              <div key={k}><dt className="text-[11px] text-mute">{k}</dt><dd className="num text-2xl font-light">{v}</dd></div>
+              <div key={k}><dt className="text-[11px] text-mute">{k}</dt><dd className="num text-2xl font-normal">{v}</dd></div>
             ))}
           </dl>
         </Card>
@@ -146,7 +146,7 @@ function MiniChart({ cfg }) {
       <div className="mb-3 flex items-start justify-between gap-2">
         <div className="min-w-0">
           <p className="truncate text-sm font-medium">{cfg.title || autoChartTitle(cfg)}</p>
-          <p className="num text-2xl font-light">{cfg.metric === 'count' ? `${data.count}` : fmtMoney(data.total)}</p>
+          <p className="num text-2xl font-normal">{cfg.metric === 'count' ? `${data.count}` : fmtMoney(data.total)}</p>
         </div>
         <button aria-label="Usuń wykres" onClick={() => mutate((s) => { s.moneyCharts = s.moneyCharts.filter((c) => c.id !== cfg.id); })}
           className="grid size-8 shrink-0 place-items-center rounded-full text-ink/35 transition hover:bg-rose/10 hover:text-rose sm:opacity-0 sm:group-hover:opacity-100"><X size={14} /></button>
@@ -169,7 +169,7 @@ function SourcesCard() {
   };
   return (
     <Card className="p-5" delay={0.12}>
-      <h2 className="text-[1.05rem] font-medium tracking-tight">Twoje źródła</h2>
+      <h2 className="text-[15px] font-medium">Twoje źródła</h2>
       <p className="mt-1 text-xs text-mute">Wbudowane: {SOURCE_PRESETS.join(', ')}.</p>
       <div className="mt-3 flex flex-col gap-1.5">
         {custom.map((s) => (

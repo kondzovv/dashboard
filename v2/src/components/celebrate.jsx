@@ -64,7 +64,7 @@ export function finishTask({ mutate, state, pushToast }, task, el) {
   fx.burst(el);
   fx.coins(el, res.reward);
   if (n >= 2) { fx.combo(el, n); sfx.combo(state, n); } else if (res.reward >= 30) sfx.big(state); else sfx.coin(state);
-  if (res.streakUp) setTimeout(() => { fx.ping('[data-streak-target]'); pushToast(`Seria: ${res.streakUp} ${res.streakUp === 1 ? 'dzień' : 'dni'}`, 'Ogień podtrzymany', 'gold'); }, 700);
+  if (res.streakUp) setTimeout(() => { fx.ping('[data-streak-target]'); pushToast(`Seria: ${res.streakUp} ${res.streakUp === 1 ? 'dzień' : 'dni'}`, 'Kolejny dzień z rzędu', 'gold'); }, 700);
   if (res.allDone) setTimeout(() => { sfx.done(state); fx.sunrise({ kind: 'day', title: 'Dzień zamknięty', sub: `Wszystkie dzisiejsze zadania zrobione · +${fmtInt(res.dayCoins)} monet dziś`, stat: `+${fmtInt(res.dayCoins)}` }); }, 650);
   if (res.leveledUp) setTimeout(() => { sfx.levelUp(state); fx.sunrise({ kind: 'level', title: 'Nowy level', sub: 'Każde zadanie przybliża następny', big: res.level, from: res.level - 1 }); }, res.allDone ? 900 : 650);
   return res;
@@ -173,8 +173,8 @@ function Combo({ x, y, n }) {
     <motion.div className="absolute" style={{ left: x, top: y - 46 }}
       initial={{ opacity: 0, scale: 0.4, rotate: -14, y: 10 }} animate={{ opacity: [0, 1, 1, 0], scale: [0.4, 1.25, 1, 0.9], rotate: [-14, 6, -4, -4], y: [10, 0, -6, -26] }}
       transition={{ duration: 1.35, times: [0, 0.2, 0.7, 1] }}>
-      <span className={`block -translate-x-1/2 rounded-full px-3 py-1 text-[13px] font-semibold tracking-wide whitespace-nowrap shadow-[var(--shadow-pop)] ${hot ? 'bg-ink text-sun' : 'bg-sun text-ink'}`}>
-        COMBO ×{n}{hot ? ' — w ogniu' : ''}
+      <span className={`block -translate-x-1/2 rounded-lg px-2.5 py-1 font-mono text-[13px] font-medium whitespace-nowrap shadow-[var(--shadow-pop)] ${hot ? 'bg-ink text-sun' : 'bg-sun text-ink'}`}>
+        Combo ×{n}
       </span>
     </motion.div>
   );
@@ -186,9 +186,9 @@ function Cash({ amount }) {
   return (
     <motion.div className="absolute inset-x-0 bottom-[22%] flex justify-center"
       initial={{ opacity: 0, y: 40 }} animate={{ opacity: [0, 1, 1, 0], y: [40, 0, 0, -30] }} transition={{ duration: 1.8, times: [0, 0.15, 0.75, 1] }}>
-      <div className="flex items-center gap-3 rounded-full bg-ink py-2.5 pr-6 pl-3 text-white shadow-[var(--shadow-pop)]">
+      <div className="flex items-center gap-3 rounded-2xl bg-ink py-2.5 pr-5 pl-3 text-white shadow-[var(--shadow-pop)]">
         <CoinMark size={30} />
-        <span className="num flex overflow-hidden text-3xl font-light">
+        <span className="num flex overflow-hidden text-3xl font-normal">
           {digits.split('').map((ch, i) => (
             <motion.span key={i} initial={{ y: '110%' }} animate={{ y: '0%' }} transition={{ type: 'spring', stiffness: 300, damping: 22, delay: 0.08 + i * 0.045 }}
               className={ch === '+' ? 'text-sun' : ''}>{ch === ' ' ? '\u00a0' : ch}</motion.span>
@@ -219,10 +219,8 @@ function Sunrise({ kind, title, sub, big, from, stat, onDone, confetti }) {
   const rays = Array.from({ length: 18 }, (_, i) => i * 20);
   return (
     <motion.div role="status" aria-live="polite" onClick={onDone}
-      className="fixed inset-0 z-[65] flex cursor-pointer flex-col items-center justify-center overflow-hidden bg-canvas/80 backdrop-blur-md"
+      className="fixed inset-0 z-[65] flex cursor-pointer flex-col items-center justify-center overflow-hidden bg-canvas/95"
       initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: { duration: 0.35 } }}>
-      {/* sky glow */}
-      <motion.div className="absolute inset-x-0 top-[18%] mx-auto size-[70vmin] rounded-full bg-sun/40 blur-[90px]" initial={{ scale: 0.3, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ duration: 1.2, delay: 0.3 }} />
 
       <div className="relative" style={{ width: R * 3, height: R * 1.5 }}>
         {/* rays */}
@@ -237,8 +235,8 @@ function Sunrise({ kind, title, sub, big, from, stat, onDone, confetti }) {
           <motion.div className="absolute left-1/2 grid -translate-x-1/2 place-items-center rounded-full"
             style={{ width: R * 2, height: R * 2, top: R * 1.5 - R, background: `radial-gradient(circle at 50% 35%, ${SUN}, ${SUN_DEEP})` }}
             initial={{ y: R * 1.15 }} animate={{ y: 0 }} transition={{ type: 'spring', stiffness: 70, damping: 14, delay: 0.35 }}>
-            {big != null && <span ref={numRef} className="num -mt-[38%] text-[88px] leading-none font-light text-ink">{from ?? big}</span>}
-            {big == null && stat && <span className="num -mt-[42%] text-5xl font-light text-ink">{stat}</span>}
+            {big != null && <span ref={numRef} className="num -mt-[38%] text-[88px] leading-none font-normal text-ink">{from ?? big}</span>}
+            {big == null && stat && <span className="num -mt-[42%] text-5xl font-normal text-ink">{stat}</span>}
           </motion.div>
         </div>
         {/* horizon + desk lines (the logo's lower half) */}
@@ -250,13 +248,13 @@ function Sunrise({ kind, title, sub, big, from, stat, onDone, confetti }) {
       </div>
 
       <div className="relative mt-24 px-6 text-center">
-        <h2 className="flex justify-center overflow-hidden text-[clamp(2.4rem,7vw,4.5rem)] leading-none font-light tracking-tight">
+        <h2 className="font-display flex justify-center overflow-hidden pb-1 text-[clamp(2.75rem,8vw,5rem)] leading-none">
           {title.split('').map((ch, i) => (
             <motion.span key={i} initial={{ y: '105%' }} animate={{ y: '0%' }} transition={{ type: 'spring', stiffness: 260, damping: 24, delay: 0.85 + i * 0.03 }}>{ch === ' ' ? '\u00a0' : ch}</motion.span>
           ))}
         </h2>
-        {sub && <motion.p className="mt-3 text-sm text-ink/60" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 1.3 }}>{sub}</motion.p>}
-        <motion.p className="mt-8 text-[11px] tracking-[0.18em] text-ink/35 uppercase" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1.8 }}>stuknij, żeby zamknąć</motion.p>
+        {sub && <motion.p className="mt-3 text-[15px] text-sub" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 1.3 }}>{sub}</motion.p>}
+        <motion.p className="mt-8 text-[13px] text-mute" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1.8 }}>Stuknij, żeby zamknąć</motion.p>
       </div>
     </motion.div>
   );
