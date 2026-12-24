@@ -8,6 +8,7 @@ import { Modal, Button, Field, Chips, inputCls } from './ui';
 import {
   uid, ymd, TASK_TYPES, allSources, addEarning, fmtMoney, sumMonth, MONTHS_GEN,
 } from '../lib/logic';
+import { MONEY_RANGES, METRICS, autoChartTitle } from '../lib/money';
 
 const Ctx = createContext(null);
 export const useModals = () => useContext(Ctx);
@@ -24,6 +25,7 @@ export function ModalsProvider({ children }) {
       {children}
       <TaskModal open={m?.kind === 'task'} {...p} />
       <EarningModal open={m?.kind === 'earning'} {...p} />
+      <ChartModal open={m?.kind === 'chart'} {...p} />
       <EventModal open={m?.kind === 'event'} {...p} />
       <HabitModal open={m?.kind === 'habit'} {...p} />
       <GoalModal open={m?.kind === 'goal'} {...p} />
@@ -72,7 +74,7 @@ function TaskModal({ open, payload, close }) {
       <Field label="Nazwa" error={f.err}>
         <input autoFocus className={inputCls} value={f.title} onChange={set('title')} onKeyDown={(e) => e.key === 'Enter' && save()} placeholder="np. Trening nóg" />
       </Field>
-      <Field label="Kategoria">
+      <Field group label="Kategoria">
         <div className="flex flex-wrap gap-1.5">
           {state.categories.map((c) => (
             <button key={c.id} type="button" onClick={() => setF({ ...f, categoryId: c.id, addingCat: false })}
@@ -97,13 +99,13 @@ function TaskModal({ open, payload, close }) {
           </div>
         )}
       </Field>
-      <Field label="Nagroda (monety)">
+      <Field group label="Nagroda (monety)">
         <div className="flex items-center gap-2">
           <Chips options={['5', '10', '20', '30', '50', '100']} value={String(f.reward)} onChange={(v) => setF({ ...f, reward: +v })} />
-          <input className={`${inputCls} !h-8 !w-20 !rounded-full !px-3 text-[13px]`} inputMode="numeric" value={f.reward} onChange={(e) => setF({ ...f, reward: e.target.value.replace(/\D/g, '') })} />
+          <input aria-label="Własna nagroda" className={`${inputCls} !h-8 !w-20 !rounded-full !px-3 text-[13px]`} inputMode="numeric" value={f.reward} onChange={(e) => setF({ ...f, reward: e.target.value.replace(/\D/g, '') })} />
         </div>
       </Field>
-      <Field label="Powtarzanie">
+      <Field group label="Powtarzanie">
         <Chips options={Object.entries(TASK_TYPES).map(([value, label]) => ({ value, label }))} value={f.type} onChange={set('type')} />
       </Field>
     </Modal>
@@ -111,9 +113,12 @@ function TaskModal({ open, payload, close }) {
 }
 
 // ---------------------------------------------------------------------------
-function EarningModal({ open, close }) {
+function EarningModal({ open, payload, close }) {
   const { state, mutate, pushToast } = useStore();
-  const [f, set, setF] = useForm(open, () => ({ amount: '', note: '', source: 'Praca', date: ymd(), newSrc: '', adding: false, err: '' }));
+  const edit = payload?.id ? payload : null;
+  const [f, set, setF] = useForm(open, () => edit
+    ? { amount: String(edit.amount), note: edit.note || '', source: edit.source || 'Inne', date: edit.date, newSrc: '', adding: false, err: '' }
+    : { amount: '', note: '', source: 'Praca', date: ymd(), newSrc: '', adding: false, err: '' });
   const save = () => {
     const amount = parseFloat(String(f.amount).replace(',', '.'));
     if (!(amount > 0)) return setF({ ...f, err: 'Podaj kwotę większą od zera' });
@@ -124,21 +129,27 @@ function EarningModal({ open, close }) {
         src = f.newSrc.trim();
         if (!allSources(s).includes(src)) s.moneySources.push({ name: src, emoji: '' });
       }
-      goalHit = addEarning(s, { amount, note: f.note.trim(), source: src, date: f.date }).goalHit;
+      if (edit) {
+        const e = s.earnings.find((x) => x.id === edit.id);
+        if (e) Object.assign(e, { amount, note: f.note.trim(), source: src, date: f.date });
+      } else goalHit = addEarning(s, { amount, note: f.note.trim(), source: src, date: f.date }).goalHit;
     });
-    if (goalHit) { sfx.done(state); pushToast('Cel miesiąca osiągnięty', 'Tak trzymaj — kolejny miesiąc zaliczony', 'gold'); }
+    if (edit) pushToast('Zapisano zmiany', `${fmtMoney(amount)} · ${f.note || f.source}`);
+    else if (goalHit) { sfx.done(state); pushToast('Cel miesiąca osiągnięty', 'Tak trzymaj — kolejny miesiąc zaliczony', 'gold'); }
     else { sfx.coin(state); pushToast(`+${fmtMoney(amount)}`, f.note || f.source); }
     close();
   };
+  const remove = () => { mutate((s) => { s.earnings = s.earnings.filter((x) => x.id !== edit.id); }); pushToast('Usunięto wpis', fmtMoney(edit.amount)); close(); };
   return (
-    <Modal open={open} onClose={close} title="Dodaj zarobek" footer={<Button onClick={save}>Dodaj</Button>}>
+    <Modal open={open} onClose={close} title={edit ? 'Edytuj zarobek' : 'Dodaj zarobek'}
+      footer={<>{edit && <Button variant="danger" onClick={remove} className="mr-auto"><Trash size={14} /> Usuń</Button>}<Button onClick={save}>{edit ? 'Zapisz' : 'Dodaj'}</Button></>}>
       <Field label="Kwota (zł)" error={f.err}>
-        <input autoFocus className={`${inputCls} !h-14 text-2xl font-light num`} inputMode="decimal" placeholder="0" value={f.amount} onChange={(e) => setF({ ...f, amount: e.target.value.replace(/[^\d.,]/g, '') })} />
+        <input autoFocus={!edit} className={`${inputCls} !h-14 text-2xl font-light num`} inputMode="decimal" placeholder="0" value={f.amount} onChange={(e) => setF({ ...f, amount: e.target.value.replace(/[^\d.,]/g, '') })} />
       </Field>
       <Field label="Za co" hint="Opcjonalnie">
         <input className={inputCls} placeholder="np. Projekt logo" value={f.note} onChange={set('note')} />
       </Field>
-      <Field label="Źródło">
+      <Field group label="Źródło">
         <div className="flex flex-wrap gap-1.5">
           <Chips options={allSources(state)} value={f.adding ? null : f.source} onChange={(v) => setF({ ...f, source: v, adding: false })} />
           <button type="button" onClick={() => setF({ ...f, adding: !f.adding })}
@@ -150,6 +161,35 @@ function EarningModal({ open, close }) {
       </Field>
       <Field label="Data">
         <input type="date" className={inputCls} value={f.date} onChange={set('date')} />
+      </Field>
+    </Modal>
+  );
+}
+
+// ---------------------------------------------------------------------------
+function ChartModal({ open, close }) {
+  const { state, mutate } = useStore();
+  const [f, set, setF] = useForm(open, () => ({ range: 'thisMonth', metric: 'sum', source: '', title: '' }));
+  const srcs = allSources(state);
+  const save = () => {
+    mutate((s) => { s.moneyCharts.push({ id: uid(), range: f.range, metric: f.metric, source: f.metric === 'source' ? '' : f.source, title: f.title.trim() }); });
+    close();
+  };
+  return (
+    <Modal open={open} onClose={close} title="Nowy wykres" footer={<Button onClick={save}>Dodaj wykres</Button>}>
+      <Field group label="Zakres">
+        <Chips options={MONEY_RANGES.map((r) => ({ value: r.id, label: r.label }))} value={f.range} onChange={(v) => setF({ ...f, range: v })} />
+      </Field>
+      <Field group label="Co pokazać">
+        <Chips options={METRICS} value={f.metric} onChange={(v) => setF({ ...f, metric: v })} />
+      </Field>
+      {f.metric !== 'source' && (
+        <Field group label="Źródło" hint="Opcjonalnie — tylko jedno źródło">
+          <Chips options={[{ value: '', label: 'Wszystkie' }, ...srcs]} value={f.source} onChange={(v) => setF({ ...f, source: v })} />
+        </Field>
+      )}
+      <Field label="Nazwa" hint="Opcjonalnie">
+        <input className={inputCls} placeholder={autoChartTitle(f)} value={f.title} onChange={set('title')} />
       </Field>
     </Modal>
   );
@@ -287,10 +327,10 @@ function ShopModal({ open, payload, close }) {
       footer={<>{edit && <Button variant="danger" onClick={del}><Trash size={16} /> Usuń</Button>}<Button onClick={save}>{edit ? 'Zapisz' : 'Dodaj'}</Button></>}>
       <Field label="Nagroda" error={f.err}><input autoFocus className={inputCls} value={f.name} onChange={set('name')} placeholder="np. Odcinek serialu" /></Field>
       <Field label="Opis" hint="Opcjonalnie"><input className={inputCls} value={f.description} onChange={set('description')} /></Field>
-      <Field label="Cena (monety)">
+      <Field group label="Cena (monety)">
         <div className="flex items-center gap-2">
           <Chips options={['50', '100', '250', '500', '1000']} value={f.price} onChange={set('price')} />
-          <input className={`${inputCls} !h-8 !w-20 !rounded-full !px-3 text-[13px]`} inputMode="numeric" value={f.price} onChange={(e) => setF({ ...f, price: e.target.value.replace(/\D/g, '') })} />
+          <input aria-label="Własna cena" className={`${inputCls} !h-8 !w-20 !rounded-full !px-3 text-[13px]`} inputMode="numeric" value={f.price} onChange={(e) => setF({ ...f, price: e.target.value.replace(/\D/g, '') })} />
         </div>
       </Field>
     </Modal>

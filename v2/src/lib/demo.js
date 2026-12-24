@@ -48,6 +48,8 @@ export function demoState() {
     achievements: { first_task: { unlockedAt: '2026-01-02' }, tasks_10: { unlockedAt: '2026-01-09' }, tasks_50: { unlockedAt: '2026-03-01' }, tasks_100: { unlockedAt: '2026-06-01' }, coins_100: { unlockedAt: '2026-01-05' }, coins_1k: { unlockedAt: '2026-02-11' }, streak_3: { unlockedAt: '2026-01-04' }, streak_7: { unlockedAt: '2026-01-10' }, level_5: { unlockedAt: '2026-03-03' }, level_10: { unlockedAt: '2026-11-20' }, first_buy: { unlockedAt: '2026-01-15' }, spent_500: { unlockedAt: '2026-02-01' }, cash_first: { unlockedAt: '2026-01-12' }, cash_1k: { unlockedAt: '2026-01-12' }, cash_10k: { unlockedAt: '2026-06-12' }, goal_first: { unlockedAt: '2026-08-30' } },
     earnings,
     moneyGoal: 4000, goalsHitTotal: 3,
+    moneyCharts: [{ id: 'c1', range: 'thisYear', metric: 'source', source: '', title: '' }, { id: 'c2', range: 'last3Months', metric: 'sum', source: 'Freelance', title: '' }],
+    moneySources: [{ name: 'YouTube', emoji: '' }],
     profile: { name: 'Alex', role: '', photo: '' },
     focusSessions: [{ id: 'f1', date: w(0), minutes: 50 }, { id: 'f2', date: w(1), minutes: 90 }, { id: 'f3', date: w(2), minutes: 45 }, { id: 'f4', date: w(3), minutes: 120 }],
     events: [
