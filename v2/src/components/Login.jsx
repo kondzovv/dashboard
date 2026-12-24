@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { motion } from 'motion/react';
 import { login, register } from '../lib/store';
 import { Button, Field, inputCls, spring } from './ui';
+import { Logo, LogoMark } from './Logo';
 
 const ERR = {
   'auth/invalid-email': 'Nieprawidłowy email',
@@ -32,7 +33,7 @@ export default function Login() {
   return (
     <div className="grid min-h-[100dvh] grid-cols-1 lg:grid-cols-[1.1fr_1fr]">
       <div className="hidden flex-col justify-between p-12 lg:flex">
-        <span className="w-fit rounded-full border border-ink/25 px-4 py-1.5 text-lg tracking-tight">Pulpit</span>
+        <span className="flex w-fit items-center rounded-full border border-ink/25 py-1.5 pr-4 pl-3 text-lg"><Logo /></span>
         <div className="max-w-md">
           <p className="text-5xl leading-[1.05] font-light tracking-tighter">Zadania, kasa i focus. Jeden ekran, jeden dzień.</p>
           <p className="mt-5 text-mute">To samo konto co w starej wersji — wszystkie Twoje dane są już tutaj.</p>
@@ -49,6 +50,7 @@ export default function Login() {
           initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={spring}
           className="glass flex w-full max-w-sm flex-col gap-4 rounded-[2rem] p-7"
         >
+          <LogoMark size={40} className="mb-1" />
           <div>
             <h1 className="text-2xl font-medium tracking-tight">{mode === 'login' ? 'Zaloguj się' : 'Załóż konto'}</h1>
             <p className="mt-1 text-sm text-mute">Synchronizacja przez Firebase.</p>
