@@ -5,8 +5,10 @@ import { useStore, logout } from './lib/store';
 import { Toasts, Skeleton, IconBtn, Modal, spring } from './components/ui';
 import { ModalsProvider, useModals } from './components/Modals';
 import { CoinPops } from './components/fx';
+import { sfx } from './lib/sfx';
 import { Celebrations } from './components/celebrate';
 import { LiveGlass, Intro } from './components/wow';
+import { FocusIsland, LevelUp, Wrapped, PullToRefresh } from './components/wow2';
 import Login from './components/Login';
 import { Logo } from './components/Logo';
 import Hero from './components/Hero';
@@ -45,6 +47,10 @@ export default function App() {
       <CoinPops />
       <Celebrations />
       <LiveGlass />
+      <FocusIsland />
+      <LevelUp />
+      <Wrapped />
+      <PullToRefresh />
       <Intro name={state.profile?.name?.split(' ')[0] || ''} />
     </ModalsProvider>
   );
@@ -80,7 +86,7 @@ function Shell() {
     window.addEventListener('hashchange', f);
     return () => window.removeEventListener('hashchange', f);
   }, []);
-  const go = (id) => { location.hash = id; setPage(id); setMore(false); window.scrollTo({ top: 0, behavior: 'smooth' }); };
+  const go = (id) => { if (id !== page) sfx.nav(state); location.hash = id; setPage(id); setMore(false); window.scrollTo({ top: 0, behavior: 'smooth' }); };
   const unlocked = ACHIEVEMENTS.filter((a) => state.achievements[a.id]).length;
   const inMore = PAGES.find((p) => p.id === page)?.more;
 

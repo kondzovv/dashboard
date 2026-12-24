@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { motion } from 'motion/react';
+import { Play } from '@phosphor-icons/react';
 import { useStore } from '../lib/store';
 import { Card, CardHead, spring } from '../components/ui';
 import { ymd, addDays, fmtInt, fmtShort, DAY_SHORT, ACHIEVEMENTS, weekStart, habitStreak } from '../lib/logic';
@@ -82,6 +83,14 @@ export default function StatsPage() {
 
   return (
     <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+      <button onClick={() => window.dispatchEvent(new Event('wrapped'))}
+        className="wr-bg-3 relative col-span-full flex min-h-28 items-center justify-between gap-4 overflow-hidden rounded-[var(--radius-card)] p-5 text-left text-white transition-transform duration-200 active:scale-[0.99] sm:p-6">
+        <span>
+          <span className="block text-[13px] text-white/65">Jak w historyjkach</span>
+          <span className="mt-1 block text-2xl font-light tracking-tight sm:text-3xl">Podsumowanie tygodnia</span>
+        </span>
+        <span className="grid size-12 shrink-0 place-items-center rounded-full bg-white/15 backdrop-blur"><Play size={18} weight="fill" /></span>
+      </button>
       <Card className="p-5 sm:p-6">
         <CardHead title="Monety — 14 dni" />
         <div className="mt-4"><DayBars days={coins} unit="monet" /></div>

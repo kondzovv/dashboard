@@ -7,6 +7,7 @@ import { Fire } from '@phosphor-icons/react';
 import { CountUp } from './fx';
 import { Horizon } from './ui';
 import { fmtInt } from '../lib/logic';
+import { sfx } from '../lib/sfx';
 import { INTRO, INTRO_DURATION as INTRO_MS, startIntro } from '../lib/intro';
 
 const reduced = () => typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -174,10 +175,23 @@ export function Intro({ name }) {
 }
 
 // ---------------------------------------------------------------------------
+// Card materials grow with the level.
+export const TIERS = [
+  { id: 'bronze', name: 'Brązowa', from: 1 },
+  { id: 'silver', name: 'Srebrna', from: 5 },
+  { id: 'gold', name: 'Złota', from: 10 },
+  { id: 'platinum', name: 'Platynowa', from: 20 },
+  { id: 'titanium', name: 'Tytanowa', from: 35 },
+];
+export const tierFor = (level) => [...TIERS].reverse().find((t) => level >= t.from) || TIERS[0];
+export const nextTier = (level) => TIERS.find((t) => t.from > level);
+
+// ---------------------------------------------------------------------------
 // Coin card: a gold card with brushed metal, a holographic sheen that moves
 // with the tilt, and stats on the back. Tap flips it.
-export function CoinCard({ coins, streak, level, xp, name, stats, coinRef }) {
+export function CoinCard({ coins, streak, level, xp, name, stats, coinRef, state }) {
   const [flip, setFlip] = useState(false);
+  const tier = tierFor(level);
   const { rx, ry, handlers } = useTilt(12);
   const sx = useTransform(ry, [-12, 12], ['0%', '100%']);
   const sy = useTransform(rx, [12, -12], ['0%', '100%']);
@@ -189,15 +203,15 @@ export function CoinCard({ coins, streak, level, xp, name, stats, coinRef }) {
   return (
     <div ref={coinRef} data-coin-target="" className="coin-card-wrap w-full sm:w-[340px]" style={{ perspective: 1000 }} {...handlers}>
       <motion.button type="button"
-        onClick={() => { askMotion(); setFlip((f) => !f); }}
+        onClick={() => { askMotion(); sfx.flip(state); setFlip((f) => !f); }}
         aria-label={`Karta monet: ${fmtInt(coins)} monet. Stuknij, żeby obrócić`}
         className="coin-card relative block aspect-[1.586] w-full text-left"
         style={{ rotateX: rx, rotateY: rotY, transformStyle: 'preserve-3d', '--sx': sx, '--sy': sy, '--holo': holo }}>
         {/* front */}
-        <div className="coin-face coin-front absolute inset-0 flex flex-col justify-between rounded-[22px] p-5">
+        <div className={`coin-face coin-front tier-${tier.id} absolute inset-0 flex flex-col justify-between rounded-[22px] p-5`}>
           <div className="coin-holo" /><div className="coin-shine" />
           <div className="relative flex items-start justify-between">
-            <span className="flex items-center gap-2 text-[15px] font-medium"><Horizon size={22} sun="#fff3c4" line="#3a2a05" /> Pulpit</span>
+            <span className="leading-tight"><span className="flex items-center gap-2 text-[15px] font-medium"><Horizon size={22} sun="var(--coin-sun)" line="currentColor" /> Pulpit</span><span className="mt-0.5 block text-[11px] opacity-65">Karta {tier.name.toLowerCase()}</span></span>
             <span className="text-right text-xs leading-tight">Level <b className="text-base font-medium">{level}</b><br /><span className="opacity-70 num">{xp}</span></span>
           </div>
           <div className="relative flex items-end justify-between gap-3">

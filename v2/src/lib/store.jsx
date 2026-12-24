@@ -8,7 +8,7 @@ import { updateWidget, restoreWidget } from './widget';
 import { fx } from '../components/celebrate';
 
 // Same Firebase project as the original app — one account, one document per user.
-const firebaseConfig = {
+export const firebaseConfig = {
   apiKey: 'AIzaSyCIaVBigTYEg9EAibSerc2MK2Ev1cfih1o',
   authDomain: 'dashboard-8361e.firebaseapp.com',
   projectId: 'dashboard-8361e',

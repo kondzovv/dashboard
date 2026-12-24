@@ -5,6 +5,7 @@ import { useStore, logout } from '../lib/store';
 import { timer, useTimer } from '../lib/timer';
 import { sfx } from '../lib/sfx';
 import { Modal, Button, Field, Chips, inputCls } from './ui';
+import { scriptableScript } from '../lib/iosWidget';
 import { fx } from './celebrate';
 import {
   uid, ymd, TASK_TYPES, allSources, addEarning, fmtMoney, sumMonth, MONTHS_GEN, awardCoins, focusReward, REPEATS,
@@ -349,7 +350,7 @@ function TimerWatcher() {
       const ring = document.querySelector('[data-focus-ring]');
       if (coins > 0) { fx.burst(ring); fx.coins(ring, coins * 6); }
       fx.sunrise({ kind: 'focus', title: 'Sesja zamknięta', sub: `${minutes} min skupienia${coins ? ` · +${coins} monet i XP` : ''} — zrób przerwę`, stat: `${minutes}′` });
-      if (res?.leveledUp) { sfx.levelUp(state); fx.sunrise({ kind: 'level', title: 'Nowy level', sub: 'Awans za skupienie', big: res.level, from: res.level - 1 }); }
+      if (res?.leveledUp) sfx.levelUp(state);
       if ('Notification' in window && Notification.permission === 'granted') new Notification('Sesja focus zakończona', { body: `${minutes} min` });
     }
     if (!t.running) done.current = false;
@@ -449,6 +450,7 @@ function SettingsModal({ open, close }) {
         <Toggle label="Powiadomienie po sesji focus" on={notif === 'granted'} onClick={() => notif === 'default' && Notification.requestPermission()} />
       )}
       <WidgetSection />
+      <IosWidgetSection />
       <button type="button" onClick={exportJson} className="flex items-center gap-3 rounded-xl border border-line bg-raised/60 px-4 py-3 text-left text-sm transition-colors duration-150 hover:bg-raised">
         <DownloadSimple size={18} className="text-mute" />
         <span className="flex-1">Kopia zapasowa (JSON)<span className="block text-xs text-mute">Pobierz wszystkie dane do pliku</span></span>
@@ -460,6 +462,34 @@ function SettingsModal({ open, close }) {
       </div>
       <Button variant="ghost" onClick={logout} className="mb-4">Wyloguj</Button>
     </Modal>
+  );
+}
+
+function IosWidgetSection() {
+  const { pushToast } = useStore();
+  const [help, setHelp] = useState(false);
+  const copy = async () => {
+    const txt = scriptableScript();
+    try { await navigator.clipboard.writeText(txt); pushToast('Skopiowano skrypt', 'Wklej go w Scriptable jako nowy skrypt'); }
+    catch { downloadText('Pulpit.js', txt, 'text/javascript'); pushToast('Pobrano Pulpit.js', 'Otwórz plik w Scriptable'); }
+  };
+  return (
+    <div className="flex flex-col gap-3 rounded-xl border border-line bg-raised/60 p-4 text-sm">
+      <div className="flex items-center justify-between gap-3">
+        <span>Widżet na iPhone<span className="block text-xs text-mute">Ekran blokady i ekran początkowy, przez apkę Scriptable</span></span>
+        <Button variant="ghost" className="!h-9 shrink-0" onClick={copy}>Kopiuj skrypt</Button>
+      </div>
+      <button type="button" onClick={() => setHelp(!help)} className="text-left text-xs text-sub underline underline-offset-4">{help ? 'Ukryj instrukcję' : 'Jak to ustawić'}</button>
+      {help && (
+        <ol className="flex list-decimal flex-col gap-1.5 pl-4 text-xs text-sub">
+          <li>Zainstaluj darmową apkę Scriptable z App Store.</li>
+          <li>Stuknij „Kopiuj skrypt”, w Scriptable stuknij „+”, wklej i nazwij skrypt „Pulpit”.</li>
+          <li>Uruchom go raz (▶) i zaloguj się tym samym e-mailem i hasłem co tutaj. Dane zostają w pęku kluczy iPhone’a.</li>
+          <li>Ekran blokady: przytrzymaj go → Dostosuj → Ekran blokady → Dodaj widżety → Scriptable. Stuknij widżet i wybierz skrypt „Pulpit”.</li>
+          <li>Ekran początkowy: przytrzymaj puste miejsce → „+” → Scriptable → mały, średni lub duży, potem wybierz skrypt „Pulpit”.</li>
+        </ol>
+      )}
+    </div>
   );
 }
 
