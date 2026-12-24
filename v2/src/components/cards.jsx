@@ -8,6 +8,7 @@ import { sfx } from '../lib/sfx';
 import { Card, CardHead, IconBtn, Empty, Horizon, spring } from './ui';
 import { CountUp, popFrom } from './fx';
 import { finishTask } from './celebrate';
+import { introDelay } from '../lib/intro';
 import {
   fmtInt, fmtShort, fmtMoney, ymd, addDays, weekStart, sumRange, sumMonth, DAY_SHORT, todaysTasks,
   TASK_TYPES, focusMinutesInRange, levelProgress,
@@ -209,7 +210,8 @@ export function TodayTasksCard({ delay = 0, className = '', go }) {
 
   return (
     <motion.section
-      initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ ...spring, delay: Math.min(delay, 0.2) }}
+      initial={introDelay() ? { opacity: 0, y: 36, scale: 0.96 } : { opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0, scale: 1 }}
+      transition={introDelay() ? { duration: 0.8, ease: [0.16, 1, 0.3, 1], delay: introDelay() + delay * 1.6 } : { ...spring, delay: Math.min(delay, 0.2) }}
       className={`lg-dark flex flex-col rounded-[var(--radius-card)] bg-ink p-5 text-white shadow-[var(--shadow-card)] ${className}`}
     >
       <div className="flex items-center justify-between">

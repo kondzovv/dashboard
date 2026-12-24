@@ -1,16 +1,29 @@
 import { useEffect } from 'react';
-import { motion, AnimatePresence } from 'motion/react';
+import { motion, AnimatePresence, useSpring } from 'motion/react';
+import { introDelay } from '../lib/intro';
 import { X, Check, Warning } from '@phosphor-icons/react';
 
 // One easing curve for the whole interface (the celebrations have their own).
 export const spring = { type: 'tween', ease: [0.22, 1, 0.36, 1], duration: 0.4 };
 
 export function Card({ className = '', children, delay = 0, ...rest }) {
+  const rx = useSpring(0, { stiffness: 220, damping: 22 });
+  const ry = useSpring(0, { stiffness: 220, damping: 22 });
+  const intro = introDelay();
+  const tilt = (e) => {
+    if (e.pointerType !== 'mouse' || document.documentElement.dataset.theme !== 'glass') return;
+    const r = e.currentTarget.getBoundingClientRect();
+    const amp = Math.min(3, 900 / r.width);
+    ry.set(((e.clientX - r.left) / r.width - 0.5) * 2 * amp);
+    rx.set(-((e.clientY - r.top) / r.height - 0.5) * 2 * amp);
+  };
   return (
     <motion.section
-      initial={{ opacity: 0, y: 8 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ ...spring, delay: Math.min(delay, 0.2) }}
+      initial={intro ? { opacity: 0, y: 36, scale: 0.96 } : { opacity: 0, y: 8 }}
+      animate={{ opacity: 1, y: 0, scale: 1 }}
+      transition={intro ? { duration: 0.8, ease: [0.16, 1, 0.3, 1], delay: intro + delay * 1.6 } : { ...spring, delay: Math.min(delay, 0.2) }}
+      onPointerMove={tilt} onPointerLeave={() => { rx.set(0); ry.set(0); }}
+      style={{ rotateX: rx, rotateY: ry, transformPerspective: 1400 }}
       className={`glass rounded-[var(--radius-card)] ${className}`}
       {...rest}
     >

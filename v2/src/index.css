@@ -90,17 +90,21 @@ body {
   --lg-blur: blur(28px) saturate(185%);
 }
 
-/* Wallpaper: a warm sunrise mesh that slowly drifts, the thing the glass bends. */
-:root[data-theme='glass'] body { background: #eef0f5; }
+/* Wallpaper: a mesh in the colours of the current sky, slowly drifting. */
+:root[data-theme='glass'] { --s1:#ffc93f; --s2:#ff8a63; --s3:#6f9dff; --s4:#8fd6ad; --s5:#ffe7f0; --s0:#f3efe9; }
+:root[data-theme='glass'][data-sky='day'] { --s1:#ffe08a; --s2:#9fd0ff; --s3:#5f9dff; --s4:#9fe0c4; --s5:#ffffff; --s0:#e9f1fb; }
+:root[data-theme='glass'][data-sky='dusk'] { --s1:#ffb35c; --s2:#ff5f8f; --s3:#7b6cff; --s4:#ff8a5c; --s5:#ffd1dc; --s0:#f4e4e6; }
+:root[data-theme='glass'][data-sky='night'] { --s1:#24306e; --s2:#4a2f7e; --s3:#123a6b; --s4:#1d4d63; --s5:#2b2f60; --s0:#0b1024; }
+:root[data-theme='glass'] body { background: var(--s0); transition: background-color 1s; }
 :root[data-theme='glass'] body::before {
-  content: ''; position: fixed; inset: -20vmax; z-index: -1; pointer-events: none;
+  content: ''; position: fixed; inset: -20vmax; z-index: -20; pointer-events: none;
   background:
-    radial-gradient(38vmax 34vmax at 18% 12%, #ffc93f 0%, transparent 62%),
-    radial-gradient(42vmax 36vmax at 86% 8%, #ff8a63 0%, transparent 60%),
-    radial-gradient(46vmax 40vmax at 78% 78%, #6f9dff 0%, transparent 62%),
-    radial-gradient(40vmax 36vmax at 12% 86%, #8fd6ad 0%, transparent 60%),
-    radial-gradient(30vmax 30vmax at 50% 50%, #ffe7f0 0%, transparent 70%),
-    #f3efe9;
+    radial-gradient(38vmax 34vmax at 18% 12%, var(--s1) 0%, transparent 62%),
+    radial-gradient(42vmax 36vmax at 86% 8%, var(--s2) 0%, transparent 60%),
+    radial-gradient(46vmax 40vmax at 78% 78%, var(--s3) 0%, transparent 62%),
+    radial-gradient(40vmax 36vmax at 12% 86%, var(--s4) 0%, transparent 60%),
+    radial-gradient(30vmax 30vmax at 50% 50%, var(--s5) 0%, transparent 70%),
+    var(--s0);
   filter: saturate(115%);
   animation: lg-drift 48s ease-in-out infinite alternate;
 }
@@ -120,8 +124,19 @@ body {
 :root[data-theme='glass'] .glass::after,
 :root[data-theme='glass'] .lg::after {
   content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: -1;
-  background: radial-gradient(120% 60% at 15% 0%, rgb(255 255 255 / 0.55), transparent 55%);
-  opacity: 0.7;
+  background: radial-gradient(90% 70% at var(--mx, 15%) var(--my, 0%), rgb(255 255 255 / 0.6), transparent 60%);
+  opacity: 0.75;
+  transition: opacity 0.3s;
+}
+/* Rim light: a bright edge that gathers where the cursor is. */
+:root[data-theme='glass'] .glass::before,
+:root[data-theme='glass'] .lg::before {
+  content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; padding: 1.5px; z-index: 2;
+  background: radial-gradient(240px circle at var(--mx, 50%) var(--my, 0%), rgb(255 255 255 / 0.95), transparent 70%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  opacity: calc(0.35 + var(--rim, 0) * 0.65);
+  transition: opacity 0.3s;
 }
 /* Tinted dark glass (Zadania dziś). */
 :root[data-theme='glass'] .lg-dark {
@@ -135,12 +150,13 @@ body {
 :root[data-theme='glass'] textarea { border-radius: 18px !important; }
 :root[data-theme='glass'] nav .rounded-lg:not(button) { border-radius: 9999px; }
 :root[data-theme='glass'] .rounded-\[20px\] { border-radius: 32px; }
-:root[data-theme='glass'] .bg-ink:not(.lg-dark) { background-color: rgb(28 24 20 / 0.9); }
+:root[data-theme='glass'] .bg-ink:not(.lg-dark) { background-color: color-mix(in oklab, var(--color-ink) 92%, transparent); }
 
 
 /* Lens: the active tab is a brighter, magnifying droplet of glass. */
 :root[data-theme='glass'] .lg-lens {
-  background: linear-gradient(180deg, rgb(255 255 255 / 0.95), rgb(255 255 255 / 0.6)) !important;
+  background: linear-gradient(180deg, rgb(255 255 255 / 0.85), rgb(255 255 255 / 0.35)) !important;
+  -webkit-backdrop-filter: blur(3px) saturate(240%) brightness(1.08); backdrop-filter: blur(3px) saturate(240%) brightness(1.08);
   box-shadow: inset 0 1px 0 #fff, inset 0 -1px 1px rgb(0 0 0 / 0.04), 0 4px 14px -4px rgb(20 24 40 / 0.28) !important;
   border: 0 !important;
 }
@@ -154,3 +170,95 @@ body {
 
 /* The tab bar floats over everything, so it carries more frost to stay legible. */
 :root[data-theme='glass'] .lg-bar { background: linear-gradient(180deg, rgb(255 255 255 / 0.78), rgb(255 255 255 / 0.6)); }
+
+/* ---- Sky bodies --------------------------------------------------------- */
+.sky { display: none; }
+:root[data-theme='glass'] .sky { display: block; }
+.sky-sun { width: 34vmin; height: 34vmin; translate: -50% -50%; border-radius: 50%; transition: left 60s linear, top 60s linear;
+  background: radial-gradient(circle, #fffbe6 0%, #ffe27a 22%, rgb(255 205 70 / 0.55) 42%, transparent 68%); filter: blur(2px); }
+.sky-sun.dusk { background: radial-gradient(circle, #fff1d6 0%, #ffb15a 24%, rgb(255 110 80 / 0.5) 44%, transparent 70%); }
+.sky-sun.day { background: radial-gradient(circle, #ffffff 0%, #fff3b8 20%, rgb(255 230 140 / 0.45) 42%, transparent 68%); }
+.sky-moon { width: 11vmin; height: 11vmin; border-radius: 50%; translate: -50% -50%;
+  background: radial-gradient(circle at 38% 36%, #fffdf3, #e9e4d4 60%, #cfc8b4);
+  box-shadow: 0 0 60px 18px rgb(220 225 255 / 0.25), inset -8px -6px 0 rgb(0 0 0 / 0.06); }
+.sky-star { opacity: 0.8; animation: twinkle 3.6s ease-in-out infinite; box-shadow: 0 0 4px rgb(255 255 255 / 0.8); }
+@keyframes twinkle { 50% { opacity: 0.2; } }
+
+/* Night: text sitting straight on the sky turns to moonlight. */
+:root[data-theme='glass'][data-sky='night'] .on-sky {
+  --color-ink: #f6f3ec; --color-sub: rgb(246 243 236 / 0.78); --color-mute: rgb(246 243 236 / 0.58); --color-raised: rgb(255 255 255 / 0.16);
+  color: var(--color-ink);
+}
+:root[data-theme='glass'][data-sky='night'] main h3, :root[data-theme='glass'][data-sky='night'] main > div > h2 { color: #f6f3ec; }
+
+/* ---- Intro -------------------------------------------------------------- */
+.intro { background: var(--s0, #f3efe9); cursor: pointer; }
+:root[data-theme='glass'] .intro { background: color-mix(in oklab, var(--s0) 70%, transparent); -webkit-backdrop-filter: blur(30px) saturate(160%); backdrop-filter: blur(30px) saturate(160%); }
+.intro-sun { background: radial-gradient(circle at 50% 50%, #fff6cf 0%, #ffd34d 45%, #f0b52a 70%); box-shadow: 0 0 80px 30px rgb(255 205 70 / 0.45); }
+.intro-line { background: var(--color-ink); }
+.intro-text { color: var(--color-ink); }
+:root[data-sky='night'] .intro-line, :root[data-sky='night'] .intro-text { background-color: transparent; }
+:root[data-theme='glass'][data-sky='night'] .intro-line { background: #f6f3ec; }
+:root[data-theme='glass'][data-sky='night'] .intro-text { color: #f6f3ec; }
+
+/* ---- Coin card ---------------------------------------------------------- */
+.coin-card { transform-style: preserve-3d; -webkit-tap-highlight-color: transparent; }
+.coin-face { backface-visibility: hidden; -webkit-backface-visibility: hidden; overflow: hidden; isolation: isolate; }
+.coin-front {
+  color: #3a2a05;
+  background:
+    repeating-linear-gradient(100deg, rgb(255 255 255 / 0.07) 0 1px, transparent 1px 3px),
+    linear-gradient(135deg, #fcecb0 0%, #f2cd55 26%, #d9a72a 50%, #f7da78 68%, #c38f1b 100%);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.75), inset 0 0 0 1px rgb(255 255 255 / 0.3), 0 30px 50px -22px rgb(120 80 0 / 0.55), 0 8px 16px -8px rgb(120 80 0 / 0.35);
+}
+.coin-back {
+  background:
+    repeating-linear-gradient(100deg, rgb(255 255 255 / 0.03) 0 1px, transparent 1px 3px),
+    linear-gradient(135deg, #3a332b 0%, #1f1b16 55%, #2d2720 100%);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.18), 0 30px 50px -22px rgb(0 0 0 / 0.55);
+}
+.coin-stripe { background: linear-gradient(180deg, #0c0a08, #1b1712); }
+.coin-holo {
+  position: absolute; inset: -40%; z-index: -1; pointer-events: none; mix-blend-mode: soft-light; opacity: 0.8;
+  background: conic-gradient(from calc(var(--holo, 0) * 1deg) at 50% 50%, #ff9ad5, #ffe38a, #8affc7, #8ac8ff, #c79bff, #ff9ad5);
+  filter: blur(18px);
+}
+.coin-shine {
+  position: absolute; inset: 0; z-index: 1; pointer-events: none; mix-blend-mode: overlay;
+  background: radial-gradient(60% 80% at var(--sx, 30%) var(--sy, 20%), rgb(255 255 255 / 0.85), transparent 60%);
+}
+.coin-chip {
+  width: 38px; height: 28px; border-radius: 6px;
+  background:
+    linear-gradient(90deg, transparent 32%, rgb(0 0 0 / 0.18) 32% 34%, transparent 34% 66%, rgb(0 0 0 / 0.18) 66% 68%, transparent 68%),
+    linear-gradient(0deg, transparent 45%, rgb(0 0 0 / 0.18) 45% 55%, transparent 55%),
+    linear-gradient(135deg, #f4efe2, #bdb196 55%, #e7dfc9);
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.12);
+}
+.coin-emboss { text-shadow: 0 1px 0 rgb(255 255 255 / 0.45), 0 -1px 0 rgb(0 0 0 / 0.12); }
+@media (prefers-reduced-motion: reduce) { .sky-star { animation: none; } }
+
+/* ---- Night: the whole desk goes dark glass ------------------------------ */
+:root[data-theme='glass'][data-sky='night'] {
+  --color-canvas: #0b1024;
+  --color-ink: #f4f2ee; --color-ink-2: #ffffff;
+  --color-sub: rgb(244 242 238 / 0.74); --color-mute: rgb(244 242 238 / 0.52); --color-soft: rgb(244 242 238 / 0.3);
+  --color-card: rgb(40 46 90 / 0.5); --color-raised: rgb(255 255 255 / 0.12); --color-line: rgb(255 255 255 / 0.12);
+  --color-sun-soft: rgb(243 207 82 / 0.2);
+  --lg-rim: inset 0 1px 0 rgb(255 255 255 / 0.28), inset 0 -1px 0 rgb(255 255 255 / 0.06), inset 0 0 0 1px rgb(255 255 255 / 0.1);
+  --shadow-card: 0 10px 40px -12px rgb(0 0 0 / 0.5);
+  --shadow-pop: 0 24px 60px -16px rgb(0 0 0 / 0.6);
+  color-scheme: dark;
+}
+:root[data-theme='glass'][data-sky='night'] .glass,
+:root[data-theme='glass'][data-sky='night'] .lg { background: linear-gradient(180deg, rgb(46 52 100 / 0.55), rgb(18 22 48 / 0.45)); }
+:root[data-theme='glass'][data-sky='night'] .lg-bar { background: linear-gradient(180deg, rgb(46 52 100 / 0.8), rgb(18 22 48 / 0.72)); }
+:root[data-theme='glass'][data-sky='night'] .glass::after,
+:root[data-theme='glass'][data-sky='night'] .lg::after { opacity: 0.18; }
+:root[data-theme='glass'][data-sky='night'] .glass::before,
+:root[data-theme='glass'][data-sky='night'] .lg::before { opacity: calc(0.15 + var(--rim, 0) * 0.5); }
+:root[data-theme='glass'][data-sky='night'] .lg-lens { background: linear-gradient(180deg, rgb(255 255 255 / 0.28), rgb(255 255 255 / 0.1)) !important; box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.4), 0 4px 14px -4px rgb(0 0 0 / 0.5) !important; }
+/* Dark-on-light controls flip to light-on-dark. */
+:root[data-theme='glass'][data-sky='night'] .bg-ink.text-white:not(.lg-dark) { color: #12142a; }
+:root[data-theme='glass'][data-sky='night'] .lg-dark { background: linear-gradient(180deg, rgb(8 10 24 / 0.7), rgb(8 10 24 / 0.6)) !important; color: #fff; }
+:root[data-theme='glass'][data-sky='night'] .lg-dark .bg-ink { background-color: rgb(255 255 255 / 0.1); }
