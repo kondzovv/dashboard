@@ -25,7 +25,7 @@ export default function CalendarPage() {
     <div className="grid grid-cols-1 gap-4 lg:grid-cols-[1fr_320px]">
       <WeekCalendar big />
       <Card className="p-5" delay={0.08}>
-        <h2 className="text-[15px] font-medium">Nadchodzące</h2>
+        <h2 className="text-[1.05rem] font-medium tracking-tight">Nadchodzące</h2>
         {upcoming.length === 0 ? (
           <Empty icon={<CalendarBlank size={18} />} title="Nic zaplanowanego" sub="Kliknij w siatkę kalendarza, żeby dodać wydarzenie" />
         ) : (
@@ -43,7 +43,7 @@ export default function CalendarPage() {
         )}
         {dueTasks.length > 0 && (
           <>
-            <h2 className="mt-6 text-[15px] font-medium">Terminy zadań</h2>
+            <h2 className="mt-6 text-[1.05rem] font-medium tracking-tight">Terminy zadań</h2>
             <div className="mt-2 flex flex-col">
               {dueTasks.map((x, i) => (
                 <button key={x.id} onClick={() => open('task', x)} className={`flex items-center gap-3 py-3 text-left ${i ? 'border-t border-line' : ''}`}>

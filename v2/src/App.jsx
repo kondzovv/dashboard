@@ -104,7 +104,7 @@ function Shell() {
           <button onClick={() => go('nagrody')} aria-label={`Osiągnięcia: ${unlocked} z ${ACHIEVEMENTS.length}`} title="Osiągnięcia"
             className="lg flex h-9 items-center gap-2 rounded-[10px] border border-line bg-card px-2.5 text-sub transition-colors duration-150 hover:bg-raised hover:text-ink">
             <Trophy size={16} />
-            <span className="font-mono text-xs"><span className="text-ink">{unlocked}</span><span className="hidden sm:inline">/{ACHIEVEMENTS.length}</span></span>
+            <span className="num text-xs"><span className="text-ink">{unlocked}</span><span className="hidden sm:inline">/{ACHIEVEMENTS.length}</span></span>
           </button>
           <IconBtn label="Wyloguj" onClick={logout} className="!hidden sm:!grid"><SignOut size={16} /></IconBtn>
         </div>

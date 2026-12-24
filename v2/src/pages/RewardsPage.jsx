@@ -35,7 +35,7 @@ export default function RewardsPage() {
                     <button onClick={() => open('shop', it)} aria-label="Edytuj" className="grid size-8 place-items-center rounded-full text-ink/40 hover:bg-white hover:text-ink"><PencilSimple size={14} /></button>
                   </div>
                   <div className="min-h-[44px]">
-                    <p className="text-[15px] font-medium">{it.name}</p>
+                    <p className="text-[1.05rem] font-medium tracking-tight">{it.name}</p>
                     {it.description && <p className="text-xs text-mute">{it.description}</p>}
                   </div>
                   <div className="h-1.5 overflow-hidden rounded-full bg-ink/[0.07]">

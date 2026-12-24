@@ -44,7 +44,7 @@ export function CoinPops() {
             animate={{ opacity: [0, 1, 1, 0], y: -70, scale: 1 }}
             transition={{ duration: 1.05, ease: [0.16, 1, 0.3, 1] }}
             style={{ left: p.x, top: p.y }}
-            className="absolute -translate-x-1/2 rounded-lg bg-sun px-2.5 py-1 font-mono text-sm font-medium text-ink shadow-[var(--shadow-pop)]"
+            className="absolute -translate-x-1/2 rounded-lg bg-sun px-2.5 py-1 num text-sm font-medium text-ink shadow-[var(--shadow-pop)]"
           >
             {p.text}
           </motion.div>

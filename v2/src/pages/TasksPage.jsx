@@ -35,10 +35,10 @@ export default function TasksPage() {
           <p className="mt-0.5 flex items-center gap-2 text-[13px] text-mute">
             {c && <span className="flex items-center gap-1.5"><span className="size-2 rounded-full" style={{ background: c.color }} />{c.name}</span>}
             {t.type !== 'oneoff' && <span>· {TASK_TYPES[t.type]}</span>}
-            {t.dueDate && <span className="font-mono text-xs">· {t.dueDate.slice(8)}.{t.dueDate.slice(5, 7)}{t.dueTime ? ` ${t.dueTime}` : ''}</span>}
+            {t.dueDate && <span className="num text-xs">· {t.dueDate.slice(8)}.{t.dueDate.slice(5, 7)}{t.dueTime ? ` ${t.dueTime}` : ''}</span>}
           </p>
         </div>
-        <span className={`font-mono text-[13px] ${t.completed ? 'text-sun-ink' : 'text-sub'}`}>+{fmtInt(t.coinReward)}</span>
+        <span className={`num text-[13px] ${t.completed ? 'text-sun-ink' : 'text-sub'}`}>+{fmtInt(t.coinReward)}</span>
         <button onClick={() => open('task', t)} aria-label="Edytuj" className="grid size-8 place-items-center rounded-lg text-mute transition-colors duration-150 hover:bg-raised hover:text-ink"><PencilSimple size={16} /></button>
       </motion.div>
     );
@@ -65,7 +65,7 @@ export default function TasksPage() {
             </Card>
             {done.length > 0 && (
               <section>
-                <h3 className="mb-2 px-1 text-[13px] text-sub">Zrobione <span className="font-mono text-xs text-mute">{done.length}</span></h3>
+                <h3 className="mb-2 px-1 text-[13px] text-sub">Zrobione <span className="num text-xs text-mute">{done.length}</span></h3>
                 <Card className="overflow-hidden">
                   <AnimatePresence initial={false}>{done.map(row)}</AnimatePresence>
                 </Card>
@@ -79,7 +79,7 @@ export default function TasksPage() {
         <Button onClick={() => open('task')}><Plus size={16} /> Nowe zadanie</Button>
         <Card className="p-5" delay={0.05}>
           <div className="flex items-center justify-between">
-            <h2 className="text-[15px] font-medium">Kategorie</h2>
+            <h2 className="text-[1.05rem] font-medium tracking-tight">Kategorie</h2>
             <button onClick={() => setManage(!manage)} className="text-[13px] text-sub hover:text-ink">{manage ? 'Gotowe' : 'Edytuj'}</button>
           </div>
           <div className="mt-4 flex flex-col gap-3">
@@ -88,14 +88,14 @@ export default function TasksPage() {
               <div key={c.id} className="flex items-center gap-2.5 text-sm">
                 <span className="size-2 rounded-full" style={{ background: c.color }} />
                 <span className="flex-1 truncate">{c.name}</span>
-                <span className="font-mono text-xs text-mute" title="Zrobione">{state.categoryStats[c.id] || 0}</span>
+                <span className="num text-xs text-mute" title="Zrobione">{state.categoryStats[c.id] || 0}</span>
                 {manage && <button onClick={() => removeCat(c.id)} aria-label="Usuń kategorię" className="grid size-6 place-items-center rounded-md text-rose hover:bg-rose/10"><X size={14} /></button>}
               </div>
             ))}
           </div>
         </Card>
         <Card className="p-5" delay={0.1}>
-          <h2 className="text-[15px] font-medium">Statystyki</h2>
+          <h2 className="text-[1.05rem] font-medium tracking-tight">Statystyki</h2>
           <dl className="mt-4 grid grid-cols-2 gap-4">
             {[['Zrobione łącznie', state.tasksCompleted], ['Najlepsza seria', `${state.bestStreak || 0} dni`], ['Monety zdobyte', fmtInt(state.totalCoinsEarned)], ['Monety wydane', fmtInt(state.totalCoinsSpent)]].map(([k, v]) => (
               <div key={k}><dt className="text-xs text-mute">{k}</dt><dd className="num mt-1 text-2xl">{v}</dd></div>

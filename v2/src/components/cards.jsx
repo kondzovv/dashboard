@@ -30,7 +30,7 @@ export function ProfileCard({ delay }) {
       ) : (
         <div className="flex items-start justify-between p-5 pb-0">
           <button onClick={() => open('profile')} aria-label="Edytuj profil"
-            className="font-display grid size-16 place-items-center rounded-xl bg-raised text-[2rem] leading-none text-ink transition-colors duration-150 hover:bg-[#e7dfd2]">{initials}</button>
+            className="grid size-16 font-light tracking-tight place-items-center rounded-xl bg-raised text-[2rem] leading-none text-ink transition-colors duration-150 hover:bg-[#e7dfd2]">{initials}</button>
           <IconBtn label="Dodaj zdjęcie" onClick={() => open('profile')}><Camera size={16} /></IconBtn>
         </div>
       )}
@@ -42,7 +42,7 @@ export function ProfileCard({ delay }) {
         <div className="mt-auto border-t border-line pt-4">
           <div className="flex items-baseline justify-between">
             <span className="text-[13px] text-sub">Level <span className="text-ink">{state.level}</span></span>
-            <span className="font-mono text-xs text-mute">{fmtInt(lp.inLevel)} / {fmtInt(lp.needed)} XP</span>
+            <span className="num text-xs text-mute">{fmtInt(lp.inLevel)} / {fmtInt(lp.needed)} XP</span>
           </div>
           <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-raised">
             <motion.div className="h-full rounded-full bg-ink" initial={{ width: 0 }} animate={{ width: `${(lp.inLevel / lp.needed) * 100}%` }} transition={{ ...spring, duration: 0.6 }} />
@@ -87,7 +87,7 @@ export function MoneyCard({ delay, go }) {
         </div>
         <div className="mt-2 grid grid-cols-7 gap-2">
           {days.map((x, i) => (
-            <span key={x.d} className={`flex flex-col items-center gap-1 font-mono text-[11px] ${x.today ? 'text-ink' : x.future ? 'text-soft' : 'text-mute'}`}>
+            <span key={x.d} className={`flex flex-col items-center gap-1 num text-[11px] ${x.today ? 'text-ink' : x.future ? 'text-soft' : 'text-mute'}`}>
               {DAY_SHORT[i]}
               {x.today && <Horizon size={12} />}
             </span>
@@ -149,7 +149,7 @@ export function FocusCard({ delay }) {
           </IconBtn>
           {!fresh && <IconBtn label="Od nowa" onClick={() => timer.reset()}><ArrowCounterClockwise size={16} /></IconBtn>}
         </div>
-        <span className="text-right text-xs leading-4 text-mute">W tym tygodniu<br /><span className="font-mono text-ink">{Math.floor(weekMin / 60)} h {weekMin % 60} min</span></span>
+        <span className="text-right text-xs leading-4 text-mute">W tym tygodniu<br /><span className="num text-ink">{Math.floor(weekMin / 60)} h {weekMin % 60} min</span></span>
       </div>
     </Card>
   );
@@ -170,7 +170,7 @@ export function GoalCard({ delay }) {
   return (
     <Card delay={delay} className="p-5">
       <div className="flex items-start justify-between">
-        <h2 className="text-[15px] font-medium">Cel miesiąca</h2>
+        <h2 className="text-[1.05rem] font-medium tracking-tight">Cel miesiąca</h2>
         {goal > 0 && <span className="num flex items-center gap-2 text-[2rem] leading-none">{done && <Horizon size={22} />}{Math.round((earned / goal) * 100)}%</span>}
       </div>
       {goal > 0 ? (
@@ -180,7 +180,7 @@ export function GoalCard({ delay }) {
               initial={{ width: 0 }} animate={{ width: `${pct}%` }} transition={{ ...spring, duration: 0.7 }} />
             {!done && <span title="Tempo na dziś" className="absolute -top-1 -bottom-1 w-0.5 rounded-full bg-sun-deep" style={{ left: `calc(${pacePct}% - 1px)` }} />}
           </div>
-          <div className="mt-3 flex items-baseline justify-between gap-3 font-mono text-xs">
+          <div className="mt-3 flex items-baseline justify-between gap-3 num text-xs">
             <span className="text-ink">{fmtMoney(earned)}</span>
             <span className="text-mute">z {fmtMoney(goal)}</span>
           </div>
@@ -213,7 +213,7 @@ export function TodayTasksCard({ delay = 0, className = '', go }) {
       className={`lg-dark flex flex-col rounded-[var(--radius-card)] bg-ink p-5 text-white shadow-[var(--shadow-card)] ${className}`}
     >
       <div className="flex items-center justify-between">
-        <button onClick={() => go?.('zadania')} className="text-[15px] font-medium transition-colors duration-150 hover:text-white/70">Zadania dziś</button>
+        <button onClick={() => go?.('zadania')} className="text-[1.05rem] font-medium tracking-tight transition-colors duration-150 hover:text-white/70">Zadania dziś</button>
         <div className="flex items-center gap-3">
           <span className="num text-[2rem] leading-none">{done}<span className="text-white/35">/{list.length}</span></span>
           <button aria-label="Dodaj zadanie" onClick={() => open('task')} className="grid size-9 place-items-center rounded-[10px] bg-white/10 transition-[background-color,transform] duration-150 hover:bg-white/15 active:scale-[0.97]"><Plus size={16} /></button>
@@ -240,7 +240,7 @@ export function TodayTasksCard({ delay = 0, className = '', go }) {
                 </p>
                 <p className="truncate text-xs text-white/45">{[c?.name, t.type !== 'oneoff' && TASK_TYPES[t.type]].filter(Boolean).join(' · ')}</p>
               </button>
-              <span className={`font-mono text-xs ${t.completed ? 'text-sun' : 'text-white/40'}`}>+{t.coinReward || 0}</span>
+              <span className={`num text-xs ${t.completed ? 'text-sun' : 'text-white/40'}`}>+{t.coinReward || 0}</span>
               <button
                 aria-label={t.completed ? 'Zrobione' : 'Oznacz jako zrobione'} disabled={t.completed} title={`+${t.coinReward || 0} monet`}
                 onClick={(e) => finish(t, e.currentTarget)}

@@ -79,7 +79,7 @@ export function SideAccordion({ delay, go }) {
                     <span key={d} className={`size-1.5 rounded-full ${h.log?.[d] ? 'bg-ink' : 'bg-raised'}`} />
                   ))}
                 </div>
-                <span title="Seria" className="w-8 text-right font-mono text-xs text-mute">{st > 0 ? `${st} d` : ''}</span>
+                <span title="Seria" className="w-8 text-right num text-xs text-mute">{st > 0 ? `${st} d` : ''}</span>
               </div>
             );
           })}
@@ -99,7 +99,7 @@ export function SideAccordion({ delay, go }) {
               <span className="grid size-9 shrink-0 place-items-center rounded-[10px] bg-raised text-sub"><ShoppingBag size={16} /></span>
               <div className="min-w-0 flex-1">
                 <p className="truncate text-sm">{it.name}</p>
-                <p className="font-mono text-xs text-mute">{fmtInt(it.price)} monet{it.ownedCount ? ` · ${it.ownedCount}×` : ''}</p>
+                <p className="num text-xs text-mute">{fmtInt(it.price)} monet{it.ownedCount ? ` · ${it.ownedCount}×` : ''}</p>
               </div>
               <button onClick={(e) => buyItem(state, mutate, pushToast, it, e.currentTarget)}
                 className={`h-8 rounded-lg px-3 text-[13px] transition-[background-color,transform] duration-150 active:scale-[0.97] ${state.coins >= it.price ? 'bg-ink text-white hover:bg-ink-2' : 'bg-raised text-mute'}`}>Kup</button>
@@ -131,9 +131,9 @@ export function SideAccordion({ delay, go }) {
     <Card delay={delay} className="h-full p-1">
       {sections.map((s, i) => (
         <div key={s.id} className={i ? 'border-t border-line' : ''}>
-          <button onClick={() => setSec(sec === s.id ? null : s.id)} aria-expanded={sec === s.id} className="flex h-12 w-full items-center gap-2 rounded-xl px-4 text-left text-[15px] font-medium transition-colors duration-150 hover:bg-raised/50">
+          <button onClick={() => setSec(sec === s.id ? null : s.id)} aria-expanded={sec === s.id} className="flex h-12 w-full items-center gap-2 rounded-xl px-4 text-left text-[1.05rem] font-medium tracking-tight transition-colors duration-150 hover:bg-raised/50">
             <span className="flex-1">{s.title}</span>
-            {s.meta && <span className="font-mono text-xs font-normal text-mute">{s.meta}</span>}
+            {s.meta && <span className="num text-xs font-normal text-mute">{s.meta}</span>}
             <motion.span animate={{ rotate: sec === s.id ? 180 : 0 }} transition={{ duration: 0.18 }} className="text-mute"><CaretDown size={16} /></motion.span>
           </button>
           <AnimatePresence initial={false}>
@@ -224,7 +224,7 @@ export function WeekCalendar({ delay, big = false, className = '' }) {
           <CaretLeft size={12} /> <span className="hidden sm:inline">{rangeLabel(...prev)}</span>
         </button>
         <button onClick={() => setOffset(0)} className="text-center" title="Wróć do bieżącego tygodnia">
-          <span className="text-[15px] font-medium">{MONTHS[mid.getMonth()]} {mid.getFullYear()}</span>
+          <span className="text-[1.05rem] font-medium tracking-tight">{MONTHS[mid.getMonth()]} {mid.getFullYear()}</span>
           {offset !== 0 && <span className="block text-[11px] text-mute">wróć do dziś</span>}
         </button>
         <div className="flex items-center gap-1.5">
@@ -271,7 +271,7 @@ export function WeekCalendar({ delay, big = false, className = '' }) {
               {/* hour labels + lines */}
               {Array.from({ length: H1 - H0 }, (_, i) => (
                 <div key={i} className="pointer-events-none absolute inset-x-0 flex items-start" style={{ top: i * rowH }}>
-                  <span className="w-[44px] -translate-y-1/2 pr-2 text-right font-mono text-[11px] text-mute">{i ? `${H0 + i}:00` : ''}</span>
+                  <span className="w-[44px] -translate-y-1/2 pr-2 text-right num text-[11px] text-mute">{i ? `${H0 + i}:00` : ''}</span>
                   <span className="mt-0 h-px flex-1 bg-[repeating-linear-gradient(to_right,rgb(30_30_28/0.1)_0_3px,transparent_3px_7px)]" />
                 </div>
               ))}
@@ -307,7 +307,7 @@ export function WeekCalendar({ delay, big = false, className = '' }) {
                           style={pos}
                         >
                           <p className="flex items-center gap-1 truncate text-[11px] leading-tight font-medium">{ev.repeat && ev.repeat !== 'none' && <Repeat size={10} className="shrink-0 opacity-60" />}<span className="truncate">{ev.title}</span></p>
-                          <p className={`truncate font-mono text-[11px] ${dark ? 'text-white/55' : 'text-mute'}`}>{ev.start}–{ev.end}</p>
+                          <p className={`truncate num text-[11px] ${dark ? 'text-white/55' : 'text-mute'}`}>{ev.start}–{ev.end}</p>
                           {ev.note && <p className={`truncate text-[11px] ${dark ? 'text-white/55' : 'text-mute'}`}>{ev.note}</p>}
                         </motion.button>
                       );
