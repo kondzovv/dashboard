@@ -4,6 +4,7 @@ import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWith
 import { getFirestore, doc, getDoc, setDoc, onSnapshot } from 'firebase/firestore';
 import { normalize, clone, resetRecurring, checkStreakReset, unlockAchievements, DEFAULT_STATE } from './logic';
 import { sfx } from './sfx';
+import { updateWidget, restoreWidget } from './widget';
 
 // Same Firebase project as the original app — one account, one document per user.
 const firebaseConfig = {
@@ -71,6 +72,7 @@ export function StoreProvider({ children }) {
         checkStreakReset(s); resetRecurring(s);
         if (!alive) return;
         stateRef.current = s; setState(s);
+        restoreWidget(s);
         if (!snap.exists()) persist(user.uid);
       } catch (e) { console.error(e); setSaveError(true); setState(normalize({})); }
     })();
@@ -78,7 +80,7 @@ export function StoreProvider({ children }) {
     const unsub = onSnapshot(ref, (snap) => {
       if (!snap.exists() || snap.metadata.hasPendingWrites || saveTimer.current || !stateRef.current) return;
       const s = normalize(snap.data()); resetRecurring(s);
-      stateRef.current = s; setState(s);
+      stateRef.current = s; setState(s); updateWidget(s);
     });
     return () => { alive = false; unsub(); };
   }, [user, persist]);
@@ -90,7 +92,7 @@ export function StoreProvider({ children }) {
     const result = fn(draft);
     const fresh = unlockAchievements(draft);
     stateRef.current = draft; setState(draft);
-    persist(user.uid);
+    persist(user.uid); updateWidget(draft);
     fresh.forEach((a, i) => setTimeout(() => { pushToast('Odblokowano: ' + a.name, a.desc, 'gold'); sfx.achievement(draft); }, 700 + i * 900));
     return result;
   }, [user, persist, pushToast]);

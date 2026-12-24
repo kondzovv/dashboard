@@ -36,7 +36,7 @@ export default function Login() {
         <span className="flex w-fit items-center rounded-full border border-ink/25 py-1.5 pr-4 pl-3 text-lg"><Logo /></span>
         <div className="max-w-md">
           <p className="text-5xl leading-[1.05] font-light tracking-tighter">Zadania, kasa i focus. Jeden ekran, jeden dzień.</p>
-          <p className="mt-5 text-mute">To samo konto co w starej wersji — wszystkie Twoje dane są już tutaj.</p>
+          <p className="mt-5 text-mute">Twoje zadania, kasa i focus — zsynchronizowane między telefonem a komputerem.</p>
         </div>
         <div className="flex gap-2">
           <span className="h-10 w-28 rounded-full bg-ink" />

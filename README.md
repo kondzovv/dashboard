@@ -20,9 +20,9 @@ Twoja prywatna gra produktywności. PWA z synchronizacją w chmurze, dostępna t
 - **Widgety na pulpit (Windows)** — dwa osobne widżety (lista to-do + cel miesięczny) w stylu apki, przez Rainmeter (apka eksportuje dane, skiny w `widget/`)
 - **PWA** — dodajesz na pulpit jak normalną apkę
 
-## Nowa wersja: Pulpit (`/app/`)
+## Pulpit (`/app/`) — główna apka
 
-Nowy wygląd w stylu bento (jasny, kremowo-żółty), na **tym samym koncie i tych samych danych** co stara wersja. Adres: `https://TWOJ_USERNAME.github.io/dashboard/app/`.
+Główny adres `https://TWOJ_USERNAME.github.io/dashboard/` przekierowuje do `app/`. Stara wersja jest w `stara/` jako archiwum **tylko do odczytu** (nie zapisuje, żeby nie nadpisać danych). Widget Rainmeter i kopia JSON są w Ustawieniach Pulpitu — ten sam plik `dashboard-widget.txt` i te same skiny co wcześniej.
 
 - Pulpit: profil ze zdjęciem, Kasa (słupki tygodnia), Focus (timer Pomodoro z pierścieniem), cel miesiąca z tempem, ciemna lista zadań na dziś, nawyki / sklep / osiągnięcia, kalendarz tygodnia z wydarzeniami
 - Strony: Zadania, Kasa (12 miesięcy / dni miesiąca, źródła, historia), Kalendarz, Nagrody
