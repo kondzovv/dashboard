@@ -210,7 +210,7 @@ export function TodayTasksCard({ delay = 0, className = '', go }) {
   return (
     <motion.section
       initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ ...spring, delay: Math.min(delay, 0.2) }}
-      className={`flex flex-col rounded-[var(--radius-card)] bg-ink p-5 text-white shadow-[var(--shadow-card)] ${className}`}
+      className={`lg-dark flex flex-col rounded-[var(--radius-card)] bg-ink p-5 text-white shadow-[var(--shadow-card)] ${className}`}
     >
       <div className="flex items-center justify-between">
         <button onClick={() => go?.('zadania')} className="text-[15px] font-medium transition-colors duration-150 hover:text-white/70">Zadania dziś</button>

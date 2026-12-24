@@ -87,22 +87,22 @@ function Shell() {
         <button onClick={() => go('pulpit')} aria-label="Pulpit — strona główna" className="flex h-10 shrink-0 items-center rounded-[10px] pr-2 text-[17px] transition-opacity duration-150 hover:opacity-70">
           <Logo />
         </button>
-        <nav className="no-scrollbar mx-auto hidden min-w-0 items-center gap-0.5 overflow-x-auto rounded-xl border border-line bg-raised/70 p-1 sm:flex" aria-label="Sekcje">
+        <nav className="lg no-scrollbar mx-auto hidden min-w-0 items-center gap-0.5 overflow-x-auto rounded-xl border border-line bg-raised/70 p-1 sm:flex" aria-label="Sekcje">
           {PAGES.map((p) => (
             <button key={p.id} onClick={() => go(p.id)} aria-current={page === p.id ? 'page' : undefined} className="relative h-8 shrink-0 rounded-lg px-3 text-[13px] transition-colors duration-150">
-              {page === p.id && <motion.span layoutId="navpill" transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }} className="absolute inset-0 rounded-lg border border-line bg-card shadow-[var(--shadow-card)]" />}
+              {page === p.id && <motion.span layoutId="navpill" transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }} className="lg-lens absolute inset-0 rounded-lg border border-line bg-card shadow-[var(--shadow-card)]" />}
               <span className={`relative ${page === p.id ? 'font-medium text-ink' : 'text-sub hover:text-ink'}`}>{p.label}</span>
             </button>
           ))}
         </nav>
         <div className="ml-auto flex shrink-0 items-center gap-2 sm:ml-0">
           {saveError && <span title="Błąd zapisu — sprawdź połączenie" className="grid size-9 place-items-center rounded-[10px] bg-rose/10 text-rose"><CloudSlash size={16} /></span>}
-          <button onClick={() => open('settings')} className="hidden h-9 items-center gap-2 rounded-[10px] border border-line bg-card px-3 text-[13px] text-sub transition-colors duration-150 hover:bg-raised hover:text-ink sm:flex">
+          <button onClick={() => open('settings')} className="lg hidden h-9 items-center gap-2 rounded-[10px] border border-line bg-card px-3 text-[13px] text-sub transition-colors duration-150 hover:bg-raised hover:text-ink sm:flex">
             <GearSix size={16} /> Ustawienia
           </button>
           <IconBtn label="Ustawienia" onClick={() => open('settings')} className="sm:!hidden"><GearSix size={16} /></IconBtn>
           <button onClick={() => go('nagrody')} aria-label={`Osiągnięcia: ${unlocked} z ${ACHIEVEMENTS.length}`} title="Osiągnięcia"
-            className="flex h-9 items-center gap-2 rounded-[10px] border border-line bg-card px-2.5 text-sub transition-colors duration-150 hover:bg-raised hover:text-ink">
+            className="lg flex h-9 items-center gap-2 rounded-[10px] border border-line bg-card px-2.5 text-sub transition-colors duration-150 hover:bg-raised hover:text-ink">
             <Trophy size={16} />
             <span className="font-mono text-xs"><span className="text-ink">{unlocked}</span><span className="hidden sm:inline">/{ACHIEVEMENTS.length}</span></span>
           </button>
@@ -154,14 +154,14 @@ function BottomBar({ page, inMore, go, onMore }) {
   const items = [...PAGES.filter((p) => !p.more), { id: '__more', label: 'Więcej', icon: DotsThreeOutline }];
   return (
     <nav aria-label="Sekcje" className="fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-30 sm:hidden">
-      <div className="flex items-center justify-between rounded-2xl border border-line bg-card p-1.5 shadow-[var(--shadow-pop)]">
+      <div className="lg lg-bar flex items-center justify-between rounded-2xl border border-line bg-card p-1.5 shadow-[var(--shadow-pop)] [:root[data-theme=glass]_&]:rounded-full">
         {items.map((p) => {
           const active = p.id === '__more' ? inMore : page === p.id;
           const Icon = p.icon;
           return (
             <button key={p.id} onClick={() => (p.id === '__more' ? onMore() : go(p.id))} aria-current={active ? 'page' : undefined}
               className="relative flex h-12 flex-1 flex-col items-center justify-center gap-0.5 rounded-xl text-[11px] transition-transform duration-150 active:scale-[0.97]">
-              {active && <motion.span layoutId="bottompill" transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }} className="absolute inset-0 rounded-xl bg-raised" />}
+              {active && <motion.span layoutId="bottompill" transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }} className="lg-lens absolute inset-0 rounded-xl bg-raised [:root[data-theme=glass]_&]:rounded-full" />}
               <Icon size={18} weight={active ? 'fill' : 'regular'} className={`relative ${active ? 'text-ink' : 'text-mute'}`} />
               <span className={`relative ${active ? 'font-medium text-ink' : 'text-mute'}`}>{p.label}</span>
             </button>

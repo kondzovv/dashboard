@@ -432,20 +432,25 @@ function SettingsModal({ open, close }) {
   const { state, mutate, user, pushToast } = useStore();
   const toggle = (k) => mutate((s) => { s.settings[k] = !s.settings[k]; });
   const notif = typeof Notification !== 'undefined' ? Notification.permission : 'unsupported';
+  const [theme, setThemeState] = useState(() => document.documentElement.dataset.theme || 'glass');
+  const setTheme = (t) => { setThemeState(t); document.documentElement.dataset.theme = t; localStorage.setItem('pulpit-theme', t); };
   const exportJson = () => {
     downloadText(`pulpit-backup-${ymd()}.json`, JSON.stringify(state, null, 2), 'application/json');
     pushToast('Pobrano kopię', 'Plik JSON z wszystkimi danymi');
   };
   return (
     <Modal open={open} onClose={close} title="Ustawienia">
+      <Field label="Wygląd" group>
+        <Chips value={theme} onChange={setTheme} options={[{ value: 'glass', label: 'Szkło' }, { value: 'paper', label: 'Papier' }]} />
+      </Field>
       <Toggle label="Dźwięki" on={state.settings.sound !== false} onClick={() => toggle('sound')} />
       <Toggle label="Wibracje" on={state.settings.vibrate !== false} onClick={() => toggle('vibrate')} />
       {notif !== 'unsupported' && (
         <Toggle label="Powiadomienie po sesji focus" on={notif === 'granted'} onClick={() => notif === 'default' && Notification.requestPermission()} />
       )}
       <WidgetSection />
-      <button type="button" onClick={exportJson} className="flex items-center gap-3 rounded-2xl bg-white/60 px-4 py-3 text-left text-sm hover:bg-white">
-        <DownloadSimple size={18} className="text-ink/60" />
+      <button type="button" onClick={exportJson} className="flex items-center gap-3 rounded-xl border border-line bg-raised/60 px-4 py-3 text-left text-sm transition-colors duration-150 hover:bg-raised">
+        <DownloadSimple size={18} className="text-mute" />
         <span className="flex-1">Kopia zapasowa (JSON)<span className="block text-xs text-mute">Pobierz wszystkie dane do pliku</span></span>
       </button>
       <div className="flex flex-col gap-2 rounded-2xl bg-white/60 p-4 text-sm">
