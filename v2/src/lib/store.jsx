@@ -5,6 +5,7 @@ import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager
 import { normalize, clone, resetRecurring, checkStreakReset, unlockAchievements, DEFAULT_STATE } from './logic';
 import { sfx } from './sfx';
 import { updateWidget, restoreWidget } from './widget';
+import { fx } from '../components/celebrate';
 
 // Same Firebase project as the original app — one account, one document per user.
 const firebaseConfig = {
@@ -100,7 +101,7 @@ export function StoreProvider({ children }) {
     const fresh = unlockAchievements(draft);
     stateRef.current = draft; setState(draft);
     persist(user.uid); updateWidget(draft);
-    fresh.forEach((a, i) => setTimeout(() => { pushToast('Odblokowano: ' + a.name, a.desc, 'gold'); sfx.achievement(draft); }, 700 + i * 900));
+    fresh.forEach((a, i) => setTimeout(() => { pushToast('Odblokowano: ' + a.name, a.desc, 'gold'); sfx.achievement(draft); fx.confetti(0.35); }, 700 + i * 900));
     return result;
   }, [user, persist, pushToast]);
 

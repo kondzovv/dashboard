@@ -3,10 +3,9 @@ import { motion, AnimatePresence } from 'motion/react';
 import { Plus, Check, PencilSimple, Broom, X, ListChecks } from '@phosphor-icons/react';
 import { useStore } from '../lib/store';
 import { useModals } from '../components/Modals';
-import { sfx } from '../lib/sfx';
 import { Card, Button, Empty, spring } from '../components/ui';
-import { popFrom } from '../components/fx';
-import { completeTask, TASK_TYPES, fmtInt } from '../lib/logic';
+import { finishTask } from '../components/celebrate';
+import { TASK_TYPES, fmtInt } from '../lib/logic';
 
 export default function TasksPage() {
   const { state, mutate, pushToast } = useStore();
@@ -19,13 +18,7 @@ export default function TasksPage() {
   const done = state.tasks.filter((t) => t.completed && inFilter(t));
   const doneOneoff = state.tasks.filter((t) => t.completed && t.type === 'oneoff').length;
 
-  const finish = (task, el) => {
-    const res = mutate((s) => completeTask(s, task.id));
-    if (!res) return;
-    popFrom(el, `+${res.reward}`);
-    res.reward >= 30 ? sfx.big(state) : sfx.coin(state);
-    if (res.leveledUp) { sfx.levelUp(state); pushToast(`Level ${res.level}`, 'Awans! Tak trzymaj', 'gold'); }
-  };
+  const finish = (task, el) => finishTask({ mutate, state, pushToast }, task, el);
   const removeCat = (id) => mutate((s) => { s.categories = s.categories.filter((c) => c.id !== id); });
 
   const row = (t) => {

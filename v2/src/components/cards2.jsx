@@ -6,7 +6,8 @@ import { useModals } from './Modals';
 import { sfx } from '../lib/sfx';
 import { Card, spring } from './ui';
 import { popFrom } from './fx';
-import { ymd, addDays, weekStart, habitStreak, ACHIEVEMENTS, fmtInt, MONTHS, MONTHS_GEN, DAY_SHORT, eventsInRange, layoutDay, completeTask } from '../lib/logic';
+import { finishTask, fx } from './celebrate';
+import { ymd, addDays, weekStart, habitStreak, ACHIEVEMENTS, fmtInt, MONTHS, MONTHS_GEN, DAY_SHORT, eventsInRange, layoutDay } from '../lib/logic';
 
 // ===========================================================================
 export function buyItem(state, mutate, pushToast, item, el) {
@@ -20,17 +21,31 @@ export function buyItem(state, mutate, pushToast, item, el) {
     s.coins -= it.price; s.totalCoinsSpent += it.price; it.ownedCount = (it.ownedCount || 0) + 1;
   });
   popFrom(el, `-${item.price}`);
-  sfx.coin(state);
+  fx.burst(el);
+  sfx.cash(state);
+  if (item.price >= 500) fx.confetti(0.5);
   pushToast(`Kupiono: ${item.name}`, `-${fmtInt(item.price)} monet — zasłużone`, 'gold');
 }
 
-export function toggleHabit(mutate, state, id, date = ymd()) {
-  mutate((s) => {
+const HABIT_MILESTONES = [7, 14, 21, 30, 50, 100, 365];
+
+export function toggleHabit(mutate, state, id, date = ymd(), el = null) {
+  const res = mutate((s) => {
     const h = s.habits.find((x) => x.id === id);
     h.log = h.log || {};
-    if (h.log[date]) delete h.log[date]; else h.log[date] = true;
+    if (h.log[date]) { delete h.log[date]; return { on: false }; }
+    h.log[date] = true;
+    return { on: true, name: h.name, streak: habitStreak(h), all: s.habits.length > 1 && s.habits.every((x) => x.log?.[date]) };
   });
-  sfx.tick(state);
+  if (!res?.on) { sfx.tick(state); return; }
+  fx.burst(el);
+  sfx.combo(state, Math.min(6, res.streak));
+  if (date !== ymd()) return;
+  if (HABIT_MILESTONES.includes(res.streak)) {
+    setTimeout(() => { sfx.done(state); fx.sunrise({ kind: 'habit', title: `${res.streak} dni z rzędu`, sub: res.name, big: res.streak, from: res.streak - 1 }); }, 450);
+  } else if (res.all) {
+    setTimeout(() => { sfx.big(state); fx.confetti(0.7); }, 300);
+  }
 }
 
 export function SideAccordion({ delay, go }) {
@@ -54,7 +69,7 @@ export function SideAccordion({ delay, go }) {
             const st = habitStreak(h);
             return (
               <div key={h.id} className="flex items-center gap-3 rounded-2xl py-1.5">
-                <button onClick={() => toggleHabit(mutate, state, h.id)} aria-label={on ? 'Odznacz' : 'Odhacz'}
+                <button onClick={(e) => toggleHabit(mutate, state, h.id, ymd(), e.currentTarget)} aria-label={on ? 'Odznacz' : 'Odhacz'}
                   className={`grid size-7 shrink-0 place-items-center rounded-full transition active:scale-90 ${on ? 'bg-sun' : 'border border-ink/20 hover:bg-white'}`}>
                   {on && <Check size={13} weight="bold" />}
                 </button>
@@ -180,10 +195,7 @@ export function WeekCalendar({ delay, big = false, className = '' }) {
   }, [state.events, now]); // eslint-disable-line react-hooks/exhaustive-deps
   const toggleTask = (t, el) => {
     if (t.completed) { open('task', t); return; }
-    const res = mutate((s) => completeTask(s, t.id));
-    if (!res) return;
-    popFrom(el, `+${res.reward}`); sfx.coin(state);
-    if (res.leveledUp) { sfx.levelUp(state); pushToast(`Level ${res.level}`, 'Awans! Tak trzymaj', 'gold'); }
+    finishTask({ mutate, state, pushToast }, t, el);
   };
   const allDay = days.map((d) => due.filter((t) => t.dueDate === ymd(d) && !t.dueTime));
   const hasAllDay = allDay.some((l) => l.length);

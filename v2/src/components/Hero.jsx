@@ -1,5 +1,7 @@
+import { useEffect, useRef, useState } from 'react';
+import { useCoinHit } from './celebrate';
 import { motion } from 'motion/react';
-import { Coins, Fire, Lightning } from '@phosphor-icons/react';
+import { Coins, Fire, Lightning, Check } from '@phosphor-icons/react';
 import { useStore } from '../lib/store';
 import { useModals } from './Modals';
 import { spring } from './ui';
@@ -56,9 +58,11 @@ export default function Hero() {
               <motion.span
                 initial={{ opacity: 0, scaleX: 0.6 }} animate={{ opacity: 1, scaleX: 1 }} transition={{ ...spring, delay: 0.05 * i }}
                 style={{ originX: 0 }}
-                className={`flex h-10 items-center rounded-full px-4 text-[13px] num transition group-active:scale-[0.98] ${s.cls}`}
+                className={`relative flex h-10 items-center gap-1.5 overflow-hidden rounded-full px-4 text-[13px] num transition group-active:scale-[0.98] ${s.cls}`}
               >
-                {Math.round(s.pct)}%
+                <Glint pct={s.pct} />
+                <CountUp value={Math.round(s.pct)} format={pctFmt} />
+                {s.pct >= 100 && <motion.span initial={{ scale: 0, rotate: -90 }} animate={{ scale: 1, rotate: 0 }} transition={{ type: 'spring', stiffness: 500, damping: 15 }}><Check size={12} weight="bold" /></motion.span>}
               </motion.span>
             </button>
           ))}
@@ -66,26 +70,44 @@ export default function Hero() {
         {/* phones: compact 2x2 */}
         <div className="mt-5 grid grid-cols-2 gap-2 sm:hidden">
           {segs.map((s) => (
-            <button key={s.label} onClick={s.onClick} className={`flex h-12 items-center justify-between rounded-full px-4 text-[13px] ${s.cls}`}>
+            <button key={s.label} onClick={s.onClick} className={`relative flex h-12 items-center justify-between overflow-hidden rounded-full px-4 text-[13px] ${s.cls}`}>
+              <Glint pct={s.pct} />
               <span className="truncate">{s.label.replace(' — ustaw', '')}</span>
-              <span className="num">{Math.round(s.pct)}%</span>
+              <span className="num flex items-center gap-1"><CountUp value={Math.round(s.pct)} format={pctFmt} />{s.pct >= 100 && <Check size={12} weight="bold" />}</span>
             </button>
           ))}
         </div>
       </div>
 
       <div className="flex items-end justify-between gap-3 sm:justify-start sm:gap-6 lg:gap-10">
-        <BigStat icon={<Coins size={14} />} value={state.coins} label="Monety" />
-        <BigStat icon={<Fire size={14} />} value={state.streak || 0} label={state.streak === 1 ? 'Dzień serii' : 'Dni serii'} />
+        <BigStat target="coin" icon={<Coins size={14} />} value={state.coins} label="Monety" />
+        <BigStat target="streak" icon={<Fire size={14} />} value={state.streak || 0} label={state.streak === 1 ? 'Dzień serii' : 'Dni serii'} />
         <BigStat icon={<Lightning size={14} />} value={state.level} label="Level" sub={`${lp.inLevel}/${lp.needed} XP`} />
       </div>
     </section>
   );
 }
 
-function BigStat({ icon, value, label, sub }) {
+const NO_REF = { current: null };
+const pctFmt = (v) => `${Math.round(v)}%`;
+
+/** A light sweep across a progress pill whenever its value goes up. */
+function Glint({ pct }) {
+  const prev = useRef(pct);
+  const [n, setN] = useState(0);
+  useEffect(() => { if (pct > prev.current + 0.5) setN((x) => x + 1); prev.current = pct; }, [pct]);
+  if (!n) return null;
   return (
-    <div className="flex items-end gap-2.5">
+    <motion.span key={n} aria-hidden="true" className="pointer-events-none absolute inset-y-0 w-1/2 -skew-x-12 bg-[linear-gradient(90deg,transparent,rgb(255_255_255/0.75),transparent)]"
+      initial={{ left: '-60%' }} animate={{ left: '130%' }} transition={{ duration: 0.9, ease: [0.45, 0, 0.2, 1] }} />
+  );
+}
+
+function BigStat({ icon, value, label, sub, target }) {
+  const ref = useRef(null);
+  useCoinHit(target === 'coin' ? ref : NO_REF);
+  return (
+    <div ref={ref} className="flex origin-bottom-left items-end gap-2.5" {...(target ? { [`data-${target}-target`]: '' } : {})}>
       <div className="mb-1 flex flex-col items-center gap-1">
         <span className="grid size-7 place-items-center rounded-full bg-white/80 text-ink/70">{icon}</span>
       </div>

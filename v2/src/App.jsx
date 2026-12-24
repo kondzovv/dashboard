@@ -5,6 +5,7 @@ import { useStore, logout } from './lib/store';
 import { Toasts, Skeleton, IconBtn, Modal, spring } from './components/ui';
 import { ModalsProvider, useModals } from './components/Modals';
 import { CoinPops } from './components/fx';
+import { Celebrations } from './components/celebrate';
 import Login from './components/Login';
 import { Logo } from './components/Logo';
 import Hero from './components/Hero';
@@ -41,6 +42,7 @@ export default function App() {
       <Shell />
       <Toasts toasts={toasts} />
       <CoinPops />
+      <Celebrations />
     </ModalsProvider>
   );
 }
