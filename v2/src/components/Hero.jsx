@@ -47,7 +47,7 @@ export default function Hero() {
         <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={spring} className="text-sm text-sub">{dateLine}</motion.p>
         <motion.h1
           initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={spring}
-          className="font-display mt-2 text-[2.75rem] leading-[1.02] md:text-[4rem]"
+          className="mt-2 text-[2.6rem] leading-none font-light tracking-tighter md:text-[3.25rem]"
         >
           {greeting()}, {name}
         </motion.h1>
@@ -74,7 +74,7 @@ function Meter({ label, pct, onClick }) {
     <button onClick={onClick} className="group flex min-w-0 flex-col gap-2 text-left">
       <span className="flex items-baseline justify-between gap-2">
         <span className="truncate text-[13px] text-sub transition-colors duration-150 group-hover:text-ink">{label}</span>
-        <span className="flex items-center gap-1 font-mono text-xs text-ink">
+        <span className="flex items-center gap-1 num text-xs text-ink">
           {full && <Horizon size={14} />}
           <CountUp value={Math.round(pct)} format={pctFmt} />
         </span>
@@ -109,7 +109,7 @@ function BigStat({ value, label, sub, target }) {
   return (
     <div ref={ref} className="flex origin-bottom-left flex-col-reverse gap-1" {...(target ? { [`data-${target}-target`]: '' } : {})}>
       <dd className="num text-[2.5rem] leading-none sm:text-5xl md:text-[3.5rem]"><CountUp value={value} /></dd>
-      <dt className="text-[13px] whitespace-nowrap text-sub">{label}{sub && <span className="hidden font-mono text-xs text-mute sm:inline"> · {sub}</span>}</dt>
+      <dt className="text-[13px] whitespace-nowrap text-sub">{label}{sub && <span className="hidden num text-xs text-mute sm:inline"> · {sub}</span>}</dt>
     </div>
   );
 }

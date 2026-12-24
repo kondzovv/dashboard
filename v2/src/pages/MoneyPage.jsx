@@ -62,7 +62,7 @@ export default function MoneyPage() {
 
         <section>
           <div className="mb-3 flex items-end justify-between px-1">
-            <h2 className="text-[15px] font-medium">Twoje wykresy</h2>
+            <h2 className="text-[1.05rem] font-medium tracking-tight">Twoje wykresy</h2>
             <button onClick={() => open('chart')} className="flex h-8 items-center gap-1.5 rounded-lg border border-line bg-card px-3 text-[13px] text-sub transition-colors duration-150 hover:bg-raised hover:text-ink"><Plus size={16} /> Dodaj wykres</button>
           </div>
           {state.moneyCharts.length === 0 ? (
@@ -79,7 +79,7 @@ export default function MoneyPage() {
         </section>
 
         <Card className="p-5 sm:p-6" delay={0.06}>
-          <h2 className="text-[15px] font-medium">Historia</h2>
+          <h2 className="text-[1.05rem] font-medium tracking-tight">Historia</h2>
           {history.length === 0 ? (
             <Empty icon={<Wallet size={18} />} title="Brak zarobków" sub="Dodaj pierwszy, a wykres zacznie się wypełniać" />
           ) : history.map(([k, list]) => (
@@ -109,7 +109,7 @@ export default function MoneyPage() {
       <aside className="flex flex-col gap-4">
         <GoalCard delay={0.04} />
         <Card className="p-5" delay={0.08}>
-          <h2 className="text-[15px] font-medium">Źródła w tym miesiącu</h2>
+          <h2 className="text-[1.05rem] font-medium tracking-tight">Źródła w tym miesiącu</h2>
           {bySource.length === 0 ? <p className="mt-3 text-xs text-mute">Jeszcze nic w tym miesiącu.</p> : (
             <div className="mt-4 flex flex-col gap-3">
               {bySource.map(([name, v], i) => (
@@ -169,7 +169,7 @@ function SourcesCard() {
   };
   return (
     <Card className="p-5" delay={0.12}>
-      <h2 className="text-[15px] font-medium">Twoje źródła</h2>
+      <h2 className="text-[1.05rem] font-medium tracking-tight">Twoje źródła</h2>
       <p className="mt-1 text-xs text-mute">Wbudowane: {SOURCE_PRESETS.join(', ')}.</p>
       <div className="mt-3 flex flex-col gap-1.5">
         {custom.map((s) => (

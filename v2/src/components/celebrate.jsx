@@ -173,7 +173,7 @@ function Combo({ x, y, n }) {
     <motion.div className="absolute" style={{ left: x, top: y - 46 }}
       initial={{ opacity: 0, scale: 0.4, rotate: -14, y: 10 }} animate={{ opacity: [0, 1, 1, 0], scale: [0.4, 1.25, 1, 0.9], rotate: [-14, 6, -4, -4], y: [10, 0, -6, -26] }}
       transition={{ duration: 1.35, times: [0, 0.2, 0.7, 1] }}>
-      <span className={`block -translate-x-1/2 rounded-lg px-2.5 py-1 font-mono text-[13px] font-medium whitespace-nowrap shadow-[var(--shadow-pop)] ${hot ? 'bg-ink text-sun' : 'bg-sun text-ink'}`}>
+      <span className={`block -translate-x-1/2 rounded-lg px-2.5 py-1 num text-[13px] font-medium whitespace-nowrap shadow-[var(--shadow-pop)] ${hot ? 'bg-ink text-sun' : 'bg-sun text-ink'}`}>
         Combo ×{n}
       </span>
     </motion.div>
@@ -248,7 +248,7 @@ function Sunrise({ kind, title, sub, big, from, stat, onDone, confetti }) {
       </div>
 
       <div className="relative mt-24 px-6 text-center">
-        <h2 className="font-display flex justify-center overflow-hidden pb-1 text-[clamp(2.75rem,8vw,5rem)] leading-none">
+        <h2 className="flex justify-center overflow-hidden pb-1 text-[clamp(2.4rem,7vw,4.5rem)] leading-none font-light tracking-tight">
           {title.split('').map((ch, i) => (
             <motion.span key={i} initial={{ y: '105%' }} animate={{ y: '0%' }} transition={{ type: 'spring', stiffness: 260, damping: 24, delay: 0.85 + i * 0.03 }}>{ch === ' ' ? '\u00a0' : ch}</motion.span>
           ))}

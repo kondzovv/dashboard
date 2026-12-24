@@ -35,7 +35,7 @@ export default function Login() {
       <div className="hidden flex-col justify-between p-12 lg:flex">
         <span className="flex w-fit items-center text-lg"><Logo /></span>
         <div className="max-w-md">
-          <p className="font-display text-[3.5rem] leading-[1.02]">Zadania, kasa i focus na jednym biurku</p>
+          <p className="text-5xl leading-[1.05] font-light tracking-tighter">Zadania, kasa i focus na jednym biurku</p>
           <p className="mt-5 text-sub">Za każde zadanie i sesję skupienia wpadają monety. Telefon i komputer widzą to samo.</p>
         </div>
         <div className="flex gap-2">
