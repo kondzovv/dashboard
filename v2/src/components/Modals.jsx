@@ -5,8 +5,9 @@ import { useStore, logout } from '../lib/store';
 import { timer, useTimer } from '../lib/timer';
 import { sfx } from '../lib/sfx';
 import { Modal, Button, Field, Chips, inputCls } from './ui';
+import { popFrom } from './fx';
 import {
-  uid, ymd, TASK_TYPES, allSources, addEarning, fmtMoney, sumMonth, MONTHS_GEN,
+  uid, ymd, TASK_TYPES, allSources, addEarning, fmtMoney, sumMonth, MONTHS_GEN, awardCoins, focusReward, REPEATS,
 } from '../lib/logic';
 import { MONEY_RANGES, METRICS, autoChartTitle } from '../lib/money';
 
@@ -53,7 +54,7 @@ function TaskModal({ open, payload, close }) {
   const edit = payload?.id ? payload : null;
   const [f, set, setF] = useForm(open, () => ({
     title: edit?.title || '', categoryId: edit?.categoryId || state.categories[0]?.id || '',
-    reward: edit?.coinReward ?? 20, type: edit?.type || 'oneoff', newCat: '', newColor: CATEGORY_COLORS[1], addingCat: false, err: '',
+    reward: edit?.coinReward ?? 20, type: edit?.type || 'oneoff', dueDate: edit?.dueDate || payload?.dueDate || '', dueTime: edit?.dueTime || '', newCat: '', newColor: CATEGORY_COLORS[1], addingCat: false, err: '',
   }));
   const save = () => {
     if (!f.title.trim()) return setF({ ...f, err: 'Wpisz nazwę zadania' });
@@ -62,8 +63,9 @@ function TaskModal({ open, payload, close }) {
       if (f.addingCat && f.newCat.trim()) {
         catId = uid(); s.categories.push({ id: catId, name: f.newCat.trim(), color: f.newColor, emoji: '' });
       }
-      if (edit) Object.assign(s.tasks.find((t) => t.id === edit.id), { title: f.title.trim(), categoryId: catId, coinReward: +f.reward || 0, type: f.type });
-      else s.tasks.push({ id: uid(), title: f.title.trim(), categoryId: catId, coinReward: +f.reward || 0, type: f.type, createdAt: new Date().toISOString(), completed: false, lastCompletedAt: null });
+      const due = { dueDate: f.dueDate || null, dueTime: f.dueDate && f.dueTime ? f.dueTime : null };
+      if (edit) Object.assign(s.tasks.find((t) => t.id === edit.id), { title: f.title.trim(), categoryId: catId, coinReward: +f.reward || 0, type: f.type, ...due });
+      else s.tasks.push({ id: uid(), title: f.title.trim(), categoryId: catId, coinReward: +f.reward || 0, type: f.type, ...due, createdAt: new Date().toISOString(), completed: false, lastCompletedAt: null });
     });
     sfx.tick(state); close();
   };
@@ -108,6 +110,15 @@ function TaskModal({ open, payload, close }) {
       <Field group label="Powtarzanie">
         <Chips options={Object.entries(TASK_TYPES).map(([value, label]) => ({ value, label }))} value={f.type} onChange={set('type')} />
       </Field>
+      <div className="grid grid-cols-[1fr_auto] items-end gap-3">
+        <Field label="Termin" hint="Opcjonalnie — zadanie pojawi się w kalendarzu">
+          <input type="date" className={inputCls} value={f.dueDate} onChange={set('dueDate')} />
+        </Field>
+        <Field label="Godzina">
+          <input type="time" step="900" disabled={!f.dueDate} className={`${inputCls} w-32 disabled:opacity-40`} value={f.dueTime} onChange={set('dueTime')} />
+        </Field>
+      </div>
+      {f.dueDate && <button type="button" className="-mt-2 self-start text-xs text-mute underline" onClick={() => setF({ ...f, dueDate: '', dueTime: '' })}>Usuń termin</button>}
     </Modal>
   );
 }
@@ -199,28 +210,51 @@ function ChartModal({ open, close }) {
 function EventModal({ open, payload, close }) {
   const { mutate } = useStore();
   const edit = payload?.id ? payload : null;
+  const occ = payload?.occDate; // the clicked day of a repeating series
   const [f, set, setF] = useForm(open, () => {
     const start = edit?.start || payload?.start || `${String(Math.min(22, new Date().getHours() + 1)).padStart(2, '0')}:00`;
     const [h, mi] = start.split(':').map(Number);
-    return { title: edit?.title || '', note: edit?.note || '', date: edit?.date || payload?.date || ymd(), start, end: edit?.end || `${String(Math.min(23, h + 1)).padStart(2, '0')}:${String(mi).padStart(2, '0')}`, err: '' };
+    return { title: edit?.title || '', note: edit?.note || '', date: edit?.date || payload?.date || ymd(), start, end: edit?.end || `${String(Math.min(23, h + 1)).padStart(2, '0')}:${String(mi).padStart(2, '0')}`, repeat: edit?.repeat || 'none', err: '', askDel: false };
   });
+  const repeating = edit && edit.repeat && edit.repeat !== 'none';
   const save = () => {
     if (!f.title.trim()) return setF({ ...f, err: 'Wpisz nazwę' });
     if (f.end <= f.start) return setF({ ...f, err: 'Koniec musi być po początku' });
-    const ev = { title: f.title.trim(), note: f.note.trim(), date: f.date, start: f.start, end: f.end };
+    const ev = { title: f.title.trim(), note: f.note.trim(), date: f.date, start: f.start, end: f.end, repeat: f.repeat };
     mutate((s) => {
       if (edit) Object.assign(s.events.find((e) => e.id === edit.id), ev);
-      else s.events.push({ id: uid(), ...ev });
+      else s.events.push({ id: uid(), skip: [], ...ev });
     });
     close();
   };
-  const del = () => { mutate((s) => { s.events = s.events.filter((e) => e.id !== edit.id); }); close(); };
+  const delAll = () => { mutate((s) => { s.events = s.events.filter((e) => e.id !== edit.id); }); close(); };
+  const delOne = () => {
+    mutate((s) => { const e = s.events.find((x) => x.id === edit.id); e.skip = [...new Set([...(e.skip || []), occ])]; });
+    close();
+  };
+  const occLabel = occ ? `${+occ.slice(8)} ${MONTHS_GEN[+occ.slice(5, 7) - 1]}` : '';
+  const footer = f.askDel ? (
+    <div className="flex !flex-none w-full flex-col gap-2">
+      <p className="text-center text-xs text-mute">To wydarzenie się powtarza. Co usunąć?</p>
+      <div className="flex gap-2 [&>*]:flex-1">
+        <Button variant="ghost" onClick={delOne}>Tylko {occLabel}</Button>
+        <Button variant="danger" onClick={delAll}>Całą serię</Button>
+      </div>
+      <button className="text-xs text-mute underline" onClick={() => setF({ ...f, askDel: false })}>Anuluj</button>
+    </div>
+  ) : (
+    <>{edit && <Button variant="danger" onClick={repeating && occ ? () => setF({ ...f, askDel: true }) : delAll}><Trash size={16} /> Usuń</Button>}<Button onClick={save}>{edit ? 'Zapisz' : 'Dodaj'}</Button></>
+  );
   return (
-    <Modal open={open} onClose={close} title={edit ? 'Wydarzenie' : 'Nowe wydarzenie'}
-      footer={<>{edit && <Button variant="danger" onClick={del}><Trash size={16} /> Usuń</Button>}<Button onClick={save}>{edit ? 'Zapisz' : 'Dodaj'}</Button></>}>
-      <Field label="Nazwa" error={f.err}><input autoFocus className={inputCls} value={f.title} onChange={set('title')} placeholder="np. Siłownia" /></Field>
+    <Modal open={open} onClose={close} title={edit ? 'Wydarzenie' : 'Nowe wydarzenie'} footer={footer}>
+      <Field label="Nazwa" error={f.err}><input autoFocus={!edit} className={inputCls} value={f.title} onChange={set('title')} placeholder="np. Siłownia" /></Field>
       <Field label="Opis" hint="Opcjonalnie"><input className={inputCls} value={f.note} onChange={set('note')} /></Field>
-      <Field label="Dzień"><input type="date" className={inputCls} value={f.date} onChange={set('date')} /></Field>
+      <Field group label="Powtarzanie">
+        <Chips options={REPEATS} value={f.repeat} onChange={(v) => setF({ ...f, repeat: v })} />
+      </Field>
+      <Field label={f.repeat === 'none' ? 'Dzień' : 'Od dnia'} hint={repeating ? 'Zmiany dotyczą całej serii' : undefined}>
+        <input type="date" className={inputCls} value={f.date} onChange={set('date')} />
+      </Field>
       <div className="grid grid-cols-2 gap-3">
         <Field label="Od"><input type="time" step="900" className={inputCls} value={f.start} onChange={set('start')} /></Field>
         <Field label="Do"><input type="time" step="900" className={inputCls} value={f.end} onChange={set('end')} /></Field>
@@ -283,6 +317,7 @@ function FocusModal({ open, close }) {
       <Field label="Własna (minuty)">
         <input className={inputCls} inputMode="numeric" value={f.v} onChange={(e) => setF({ v: e.target.value.replace(/\D/g, '') })} />
       </Field>
+      <p className="text-xs text-mute">Za ukończoną sesję: <span className="text-ink">+{focusReward(+f.v || 0)} monet i XP</span> (1 za każde 5 min).</p>
     </Modal>
   );
 }
@@ -296,10 +331,16 @@ function TimerWatcher() {
     if (t.running && t.remaining === 0 && !done.current) {
       done.current = true;
       const minutes = t.duration;
-      mutate((s) => { s.focusSessions.push({ id: uid(), date: ymd(), minutes, endedAt: new Date().toISOString() }); });
+      const coins = focusReward(minutes);
+      const res = mutate((s) => {
+        s.focusSessions.push({ id: uid(), date: ymd(), minutes, coins, endedAt: new Date().toISOString() });
+        return coins > 0 ? awardCoins(s, coins) : null;
+      });
       timer.reset();
       sfx.done(state);
-      pushToast('Sesja focus zakończona', `${minutes} min zapisane — zrób przerwę`, 'gold');
+      if (coins > 0) popFrom(document.querySelector('[data-focus-ring]'), `+${coins}`);
+      pushToast('Sesja focus zakończona', `${minutes} min${coins ? ` · +${coins} monet i XP` : ''} — zrób przerwę`, 'gold');
+      if (res?.leveledUp) setTimeout(() => { sfx.levelUp(state); pushToast(`Level ${res.level}`, 'Awans za skupienie', 'gold'); }, 900);
       if ('Notification' in window && Notification.permission === 'granted') new Notification('Sesja focus zakończona', { body: `${minutes} min` });
     }
     if (!t.running) done.current = false;

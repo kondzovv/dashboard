@@ -111,14 +111,19 @@ export function completeTask(s, id) {
   const reward = task.coinReward || 0;
   task.completed = true;
   task.lastCompletedAt = new Date().toISOString();
-  s.coins += reward; s.totalCoinsEarned += reward; s.tasksCompleted++; s.xp += reward;
+  s.tasksCompleted++;
   s.categoryStats[task.categoryId] = (s.categoryStats[task.categoryId] || 0) + 1;
+  return { reward, ...awardCoins(s, reward) };
+}
+
+/** Coins + equal XP, daily history, streak and level. Shared by tasks and focus. */
+export function awardCoins(s, n) {
+  s.coins += n; s.totalCoinsEarned += n; s.xp += n;
   const t = todayUTC();
   let h = s.history.find((x) => x.date === t);
   if (!h) { h = { date: t, coins: 0 }; s.history.push(h); }
-  h.coins += reward;
+  h.coins += n;
   if (s.history.length > 30) s.history = s.history.slice(-30);
-  // streak
   if (s.lastActiveDate !== t) {
     const y = new Date(); y.setDate(y.getDate() - 1);
     s.streak = s.lastActiveDate === y.toISOString().slice(0, 10) ? (s.streak || 0) + 1 : 1;
@@ -127,8 +132,11 @@ export function completeTask(s, id) {
   }
   const prev = s.level;
   s.level = levelFromXp(s.xp);
-  return { reward, leveledUp: s.level > prev, level: s.level };
+  return { leveledUp: s.level > prev, level: s.level };
 }
+
+/** 1 coin per 5 full minutes of a finished focus session. */
+export const focusReward = (minutes) => Math.floor(minutes / 5);
 
 // --- money -----------------------------------------------------------------
 export const SOURCE_PRESETS = ['Praca', 'Freelance', 'Korepetycje', 'Sprzedaż', 'Prezent', 'Inwestycje', 'Inne'];
@@ -195,4 +203,61 @@ export function unlockAchievements(s) {
     if (!s.achievements[a.id] && a.check(s)) { s.achievements[a.id] = { unlockedAt: new Date().toISOString() }; fresh.push(a); }
   }
   return fresh;
+}
+
+// --- calendar ---------------------------------------------------------------
+export const REPEATS = [
+  { value: 'none', label: 'Jednorazowo' },
+  { value: 'daily', label: 'Codziennie' },
+  { value: 'weekdays', label: 'Pn–Pt' },
+  { value: 'weekly', label: 'Co tydzień' },
+];
+const dowOf = (ds) => new Date(ds + 'T12:00').getDay(); // 0 = Sunday
+
+/** Does a (possibly repeating) event happen on day `ds`? */
+export function occursOn(ev, ds) {
+  if (ds < ev.date || (ev.skip || []).includes(ds)) return false;
+  switch (ev.repeat) {
+    case 'daily': return true;
+    case 'weekdays': { const d = dowOf(ds); return d >= 1 && d <= 5; }
+    case 'weekly': return dowOf(ds) === dowOf(ev.date);
+    default: return ds === ev.date;
+  }
+}
+
+/** Expand events into concrete occurrences between two 'YYYY-MM-DD' days (inclusive). */
+export function eventsInRange(s, from, to) {
+  const out = [];
+  for (let d = new Date(from + 'T12:00'); ymd(d) <= to; d = addDays(d, 1)) {
+    const ds = ymd(d);
+    for (const ev of s.events || []) if (occursOn(ev, ds)) out.push({ ...ev, date: ds, seriesDate: ev.date, key: `${ev.id}@${ds}` });
+  }
+  return out.sort((a, b) => `${a.date} ${a.start}`.localeCompare(`${b.date} ${b.start}`));
+}
+
+const toMinutes = (hm) => { const [h, m] = String(hm || '0:0').split(':').map(Number); return h * 60 + (m || 0); };
+
+/** Side-by-side layout for one day's timed items: adds {col, cols}. */
+export function layoutDay(items) {
+  const sorted = [...items].sort((a, b) => toMinutes(a.start) - toMinutes(b.start) || toMinutes(b.end) - toMinutes(a.end));
+  const out = []; let cluster = []; let clusterEnd = -1;
+  const flush = () => {
+    const ends = []; // end minute per column
+    cluster.forEach((it) => {
+      let c = ends.findIndex((e) => e <= toMinutes(it.start));
+      if (c === -1) { c = ends.length; ends.push(0); }
+      ends[c] = Math.max(toMinutes(it.end), toMinutes(it.start) + 20);
+      it.col = c;
+    });
+    cluster.forEach((it) => { it.cols = ends.length; out.push(it); });
+    cluster = []; clusterEnd = -1;
+  };
+  sorted.forEach((raw) => {
+    const it = { ...raw };
+    if (cluster.length && toMinutes(it.start) >= clusterEnd) flush();
+    cluster.push(it);
+    clusterEnd = Math.max(clusterEnd, toMinutes(it.end), toMinutes(it.start) + 20);
+  });
+  if (cluster.length) flush();
+  return out;
 }

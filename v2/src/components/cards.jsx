@@ -106,7 +106,7 @@ const TICKS = Array.from({ length: 60 }, (_, i) => i);
 
 const FocusRing = memo(function FocusRing({ pct }) {
   return (
-    <svg viewBox="0 0 200 200" className="size-full -rotate-90">
+    <svg data-focus-ring viewBox="0 0 200 200" className="size-full -rotate-90">
       {TICKS.map((i) => {
         const a = (i / 60) * Math.PI * 2;
         const r1 = 90, r2 = i % 5 === 0 ? 84 : 86;

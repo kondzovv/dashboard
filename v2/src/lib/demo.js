@@ -31,12 +31,16 @@ export function demoState() {
   return normalize({
     coins: 1240, totalCoinsEarned: 4870, totalCoinsSpent: 3630, xp: 4870, level: 10, streak: 12, bestStreak: 23,
     lastActiveDate: todayUTC(), tasksCompleted: 187,
+    history: Array.from({ length: 20 }, (_, i) => ({ date: new Date(Date.now() - (19 - i) * 864e5).toISOString().slice(0, 10), coins: [40, 65, 20, 90, 55, 0, 30, 75, 110, 45, 60, 85, 20, 95, 70, 40, 120, 60, 80, 50][i] })),
+    categoryStats: { c1: 58, c2: 64, c3: 41, c4: 24 },
     categories: cats,
     tasks: [
       { id: 't1', title: 'Siłownia — nogi', categoryId: 'c1', coinReward: 30, type: 'daily', completed: true, lastCompletedAt: doneToday },
       { id: 't2', title: 'Powtórka z analizy', categoryId: 'c2', coinReward: 20, type: 'daily', completed: true, lastCompletedAt: doneToday },
       { id: 't3', title: 'Wysłać fakturę za logo', categoryId: 'c3', coinReward: 50, type: 'oneoff', completed: false },
       { id: 't4', title: 'Rozdział 4 — Clean Code', categoryId: 'c2', coinReward: 20, type: 'oneoff', completed: false },
+      { id: 't7', title: 'Oddać projekt', categoryId: 'c2', coinReward: 50, type: 'oneoff', completed: false, dueDate: w(4), dueTime: null },
+      { id: 't8', title: 'Telefon do dentysty', categoryId: 'c1', coinReward: 10, type: 'oneoff', completed: false, dueDate: w(3), dueTime: '12:00' },
       { id: 't5', title: 'Odkurzyć pokój', categoryId: 'c4', coinReward: 10, type: 'weekly', completed: false },
       { id: 't6', title: 'Rozciąganie 15 min', categoryId: 'c1', coinReward: 10, type: 'daily', completed: false },
     ],
@@ -51,13 +55,15 @@ export function demoState() {
     moneyCharts: [{ id: 'c1', range: 'thisYear', metric: 'source', source: '', title: '' }, { id: 'c2', range: 'last3Months', metric: 'sum', source: 'Freelance', title: '' }],
     moneySources: [{ name: 'YouTube', emoji: '' }],
     profile: { name: 'Alex', role: '', photo: '' },
-    focusSessions: [{ id: 'f1', date: w(0), minutes: 50 }, { id: 'f2', date: w(1), minutes: 90 }, { id: 'f3', date: w(2), minutes: 45 }, { id: 'f4', date: w(3), minutes: 120 }],
+    focusSessions: [{ id: 'f1', date: w(0), minutes: 50 }, { id: 'f2', date: w(1), minutes: 90 }, { id: 'f3', date: w(2), minutes: 45 }, { id: 'f4', date: w(3), minutes: 120 }, { id: 'f5', date: d(-8), minutes: 75 }, { id: 'f6', date: d(-10), minutes: 25 }, { id: 'f7', date: d(-12), minutes: 100 }],
     events: [
       { id: 'v1', title: 'Wykład — algorytmy', date: w(0), start: '10:00', end: '11:30', note: 'Sala 204' },
       { id: 'v2', title: 'Call z klientem', date: d(0), start: `${String(Math.min(21, now.getHours() + 1)).padStart(2, '0')}:00`, end: `${String(Math.min(22, now.getHours() + 2)).padStart(2, '0')}:00`, note: 'Poprawki logo' },
       { id: 'v3', title: 'Siłownia', date: w(2), start: '17:00', end: '18:30', note: '' },
       { id: 'v4', title: 'Korki — Ola', date: w(4), start: '16:00', end: '17:00', note: '' },
       { id: 'v5', title: 'Kolokwium', date: w(3), start: '08:15', end: '09:45', note: '' },
+      { id: 'v6', title: 'Siłownia', date: w(0), start: '18:00', end: '19:30', note: '', repeat: 'weekdays', skip: [] },
+      { id: 'v7', title: 'Konsultacje', date: w(3), start: '09:00', end: '10:00', note: 'online' },
     ],
     habits: [
       { id: 'h1', name: '2 litry wody', log: { [d(0)]: true, [d(-1)]: true, [d(-2)]: true, [d(-3)]: true, [d(-5)]: true } },

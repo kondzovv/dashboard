@@ -16,6 +16,7 @@ const TasksPage = lazy(() => import('./pages/TasksPage'));
 const MoneyPage = lazy(() => import('./pages/MoneyPage'));
 const CalendarPage = lazy(() => import('./pages/CalendarPage'));
 const RewardsPage = lazy(() => import('./pages/RewardsPage'));
+const StatsPage = lazy(() => import('./pages/StatsPage'));
 
 const PAGES = [
   { id: 'pulpit', label: 'Pulpit', icon: House },
@@ -23,6 +24,7 @@ const PAGES = [
   { id: 'kasa', label: 'Kasa', icon: Wallet },
   { id: 'kalendarz', label: 'Kalendarz', icon: CalendarBlank },
   { id: 'nagrody', label: 'Nagrody', icon: Gift, more: true },
+  { id: 'statystyki', label: 'Statystyki', icon: ChartBar, more: true },
 ];
 const pageFromHash = () => {
   const h = location.hash.slice(1);
@@ -116,6 +118,7 @@ function Shell() {
             {page === 'kasa' && <MoneyPage />}
             {page === 'kalendarz' && <CalendarPage />}
             {page === 'nagrody' && <RewardsPage />}
+            {page === 'statystyki' && <StatsPage />}
           </Suspense>
         </motion.main>
       </AnimatePresence>
