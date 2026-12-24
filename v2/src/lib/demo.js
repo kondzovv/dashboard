@@ -31,6 +31,8 @@ export function demoState() {
   return normalize({
     coins: 1240, totalCoinsEarned: 4870, totalCoinsSpent: 3630, xp: 4870, level: 10, streak: 12, bestStreak: 23,
     lastActiveDate: todayUTC(), tasksCompleted: 187,
+    history: Array.from({ length: 20 }, (_, i) => ({ date: new Date(Date.now() - (19 - i) * 864e5).toISOString().slice(0, 10), coins: [40, 65, 20, 90, 55, 0, 30, 75, 110, 45, 60, 85, 20, 95, 70, 40, 120, 60, 80, 50][i] })),
+    categoryStats: { c1: 58, c2: 64, c3: 41, c4: 24 },
     categories: cats,
     tasks: [
       { id: 't1', title: 'Siłownia — nogi', categoryId: 'c1', coinReward: 30, type: 'daily', completed: true, lastCompletedAt: doneToday },
@@ -51,7 +53,7 @@ export function demoState() {
     moneyCharts: [{ id: 'c1', range: 'thisYear', metric: 'source', source: '', title: '' }, { id: 'c2', range: 'last3Months', metric: 'sum', source: 'Freelance', title: '' }],
     moneySources: [{ name: 'YouTube', emoji: '' }],
     profile: { name: 'Alex', role: '', photo: '' },
-    focusSessions: [{ id: 'f1', date: w(0), minutes: 50 }, { id: 'f2', date: w(1), minutes: 90 }, { id: 'f3', date: w(2), minutes: 45 }, { id: 'f4', date: w(3), minutes: 120 }],
+    focusSessions: [{ id: 'f1', date: w(0), minutes: 50 }, { id: 'f2', date: w(1), minutes: 90 }, { id: 'f3', date: w(2), minutes: 45 }, { id: 'f4', date: w(3), minutes: 120 }, { id: 'f5', date: d(-8), minutes: 75 }, { id: 'f6', date: d(-10), minutes: 25 }, { id: 'f7', date: d(-12), minutes: 100 }],
     events: [
       { id: 'v1', title: 'Wykład — algorytmy', date: w(0), start: '10:00', end: '11:30', note: 'Sala 204' },
       { id: 'v2', title: 'Call z klientem', date: d(0), start: `${String(Math.min(21, now.getHours() + 1)).padStart(2, '0')}:00`, end: `${String(Math.min(22, now.getHours() + 2)).padStart(2, '0')}:00`, note: 'Poprawki logo' },

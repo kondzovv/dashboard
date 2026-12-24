@@ -111,14 +111,19 @@ export function completeTask(s, id) {
   const reward = task.coinReward || 0;
   task.completed = true;
   task.lastCompletedAt = new Date().toISOString();
-  s.coins += reward; s.totalCoinsEarned += reward; s.tasksCompleted++; s.xp += reward;
+  s.tasksCompleted++;
   s.categoryStats[task.categoryId] = (s.categoryStats[task.categoryId] || 0) + 1;
+  return { reward, ...awardCoins(s, reward) };
+}
+
+/** Coins + equal XP, daily history, streak and level. Shared by tasks and focus. */
+export function awardCoins(s, n) {
+  s.coins += n; s.totalCoinsEarned += n; s.xp += n;
   const t = todayUTC();
   let h = s.history.find((x) => x.date === t);
   if (!h) { h = { date: t, coins: 0 }; s.history.push(h); }
-  h.coins += reward;
+  h.coins += n;
   if (s.history.length > 30) s.history = s.history.slice(-30);
-  // streak
   if (s.lastActiveDate !== t) {
     const y = new Date(); y.setDate(y.getDate() - 1);
     s.streak = s.lastActiveDate === y.toISOString().slice(0, 10) ? (s.streak || 0) + 1 : 1;
@@ -127,8 +132,11 @@ export function completeTask(s, id) {
   }
   const prev = s.level;
   s.level = levelFromXp(s.xp);
-  return { reward, leveledUp: s.level > prev, level: s.level };
+  return { leveledUp: s.level > prev, level: s.level };
 }
+
+/** 1 coin per 5 full minutes of a finished focus session. */
+export const focusReward = (minutes) => Math.floor(minutes / 5);
 
 // --- money -----------------------------------------------------------------
 export const SOURCE_PRESETS = ['Praca', 'Freelance', 'Korepetycje', 'Sprzedaż', 'Prezent', 'Inwestycje', 'Inne'];

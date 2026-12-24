@@ -5,8 +5,9 @@ import { useStore, logout } from '../lib/store';
 import { timer, useTimer } from '../lib/timer';
 import { sfx } from '../lib/sfx';
 import { Modal, Button, Field, Chips, inputCls } from './ui';
+import { popFrom } from './fx';
 import {
-  uid, ymd, TASK_TYPES, allSources, addEarning, fmtMoney, sumMonth, MONTHS_GEN,
+  uid, ymd, TASK_TYPES, allSources, addEarning, fmtMoney, sumMonth, MONTHS_GEN, awardCoins, focusReward,
 } from '../lib/logic';
 import { MONEY_RANGES, METRICS, autoChartTitle } from '../lib/money';
 
@@ -283,6 +284,7 @@ function FocusModal({ open, close }) {
       <Field label="Własna (minuty)">
         <input className={inputCls} inputMode="numeric" value={f.v} onChange={(e) => setF({ v: e.target.value.replace(/\D/g, '') })} />
       </Field>
+      <p className="text-xs text-mute">Za ukończoną sesję: <span className="text-ink">+{focusReward(+f.v || 0)} monet i XP</span> (1 za każde 5 min).</p>
     </Modal>
   );
 }
@@ -296,10 +298,16 @@ function TimerWatcher() {
     if (t.running && t.remaining === 0 && !done.current) {
       done.current = true;
       const minutes = t.duration;
-      mutate((s) => { s.focusSessions.push({ id: uid(), date: ymd(), minutes, endedAt: new Date().toISOString() }); });
+      const coins = focusReward(minutes);
+      const res = mutate((s) => {
+        s.focusSessions.push({ id: uid(), date: ymd(), minutes, coins, endedAt: new Date().toISOString() });
+        return coins > 0 ? awardCoins(s, coins) : null;
+      });
       timer.reset();
       sfx.done(state);
-      pushToast('Sesja focus zakończona', `${minutes} min zapisane — zrób przerwę`, 'gold');
+      if (coins > 0) popFrom(document.querySelector('[data-focus-ring]'), `+${coins}`);
+      pushToast('Sesja focus zakończona', `${minutes} min${coins ? ` · +${coins} monet i XP` : ''} — zrób przerwę`, 'gold');
+      if (res?.leveledUp) setTimeout(() => { sfx.levelUp(state); pushToast(`Level ${res.level}`, 'Awans za skupienie', 'gold'); }, 900);
       if ('Notification' in window && Notification.permission === 'granted') new Notification('Sesja focus zakończona', { body: `${minutes} min` });
     }
     if (!t.running) done.current = false;
