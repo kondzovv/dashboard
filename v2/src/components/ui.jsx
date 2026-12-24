@@ -125,7 +125,7 @@ export function Modal({ open, onClose, title, children, footer }) {
             animate={{ y: 0, opacity: 1 }}
             exit={{ y: 16, opacity: 0, transition: { duration: 0.2 } }}
             transition={spring}
-            className="flex max-h-[92dvh] w-full max-w-[460px] flex-col rounded-t-[20px] bg-card pb-[env(safe-area-inset-bottom)] shadow-[var(--shadow-pop)] sm:rounded-[20px] sm:pb-0"
+            className="lg flex max-h-[92dvh] w-full max-w-[460px] flex-col rounded-t-[20px] bg-card pb-[env(safe-area-inset-bottom)] shadow-[var(--shadow-pop)] sm:rounded-[20px] sm:pb-0"
           >
             <div className="flex items-center justify-between px-6 pt-6 pb-2">
               <h3 className="text-lg font-medium">{title}</h3>
