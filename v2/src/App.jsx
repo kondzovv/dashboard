@@ -1,26 +1,28 @@
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { GearSix, Bell, SignOut, CloudSlash } from '@phosphor-icons/react';
+import { GearSix, Bell, SignOut, CloudSlash, House, ListChecks, Wallet, CalendarBlank, DotsThreeOutline, Gift, ChartBar, CaretRight } from '@phosphor-icons/react';
 import { useStore, logout } from './lib/store';
-import { Toasts, Skeleton, IconBtn, spring } from './components/ui';
+import { Toasts, Skeleton, IconBtn, Modal, spring } from './components/ui';
 import { ModalsProvider, useModals } from './components/Modals';
 import { CoinPops } from './components/fx';
 import Login from './components/Login';
 import { Logo } from './components/Logo';
 import Hero from './components/Hero';
 import Dashboard from './pages/Dashboard';
-import TasksPage from './pages/TasksPage';
-import MoneyPage from './pages/MoneyPage';
-import CalendarPage from './pages/CalendarPage';
-import RewardsPage from './pages/RewardsPage';
 import { ACHIEVEMENTS } from './lib/logic';
 
+// Pages other than the dashboard load on demand.
+const TasksPage = lazy(() => import('./pages/TasksPage'));
+const MoneyPage = lazy(() => import('./pages/MoneyPage'));
+const CalendarPage = lazy(() => import('./pages/CalendarPage'));
+const RewardsPage = lazy(() => import('./pages/RewardsPage'));
+
 const PAGES = [
-  { id: 'pulpit', label: 'Pulpit' },
-  { id: 'zadania', label: 'Zadania' },
-  { id: 'kasa', label: 'Kasa' },
-  { id: 'kalendarz', label: 'Kalendarz' },
-  { id: 'nagrody', label: 'Nagrody' },
+  { id: 'pulpit', label: 'Pulpit', icon: House },
+  { id: 'zadania', label: 'Zadania', icon: ListChecks },
+  { id: 'kasa', label: 'Kasa', icon: Wallet },
+  { id: 'kalendarz', label: 'Kalendarz', icon: CalendarBlank },
+  { id: 'nagrody', label: 'Nagrody', icon: Gift, more: true },
 ];
 const pageFromHash = () => {
   const h = location.hash.slice(1);
@@ -53,25 +55,35 @@ function Boot() {
   );
 }
 
+function PageFallback() {
+  return (
+    <div className="grid grid-cols-1 gap-4 lg:grid-cols-[1fr_320px]" aria-busy="true">
+      <Skeleton className="h-96" /><Skeleton className="h-64" />
+    </div>
+  );
+}
+
 function Shell() {
   const { state, saveError } = useStore();
   const { open } = useModals();
   const [page, setPage] = useState(pageFromHash);
+  const [more, setMore] = useState(false);
   useEffect(() => {
     const f = () => setPage(pageFromHash());
     window.addEventListener('hashchange', f);
     return () => window.removeEventListener('hashchange', f);
   }, []);
-  const go = (id) => { location.hash = id; setPage(id); window.scrollTo({ top: 0, behavior: 'smooth' }); };
+  const go = (id) => { location.hash = id; setPage(id); setMore(false); window.scrollTo({ top: 0, behavior: 'smooth' }); };
   const unlocked = ACHIEVEMENTS.filter((a) => state.achievements[a.id]).length;
+  const inMore = PAGES.find((p) => p.id === page)?.more;
 
   return (
-    <div className="mx-auto flex min-h-[100dvh] max-w-[1400px] flex-col gap-6 px-3 pt-3 pb-10 sm:px-5 md:px-8 md:pt-6">
+    <div className="mx-auto flex min-h-[100dvh] max-w-[1400px] flex-col gap-6 px-3 pt-[max(0.75rem,env(safe-area-inset-top))] pb-[calc(6.5rem+env(safe-area-inset-bottom))] sm:px-5 sm:pb-10 md:px-8 md:pt-6">
       <header className="flex items-center gap-2 md:gap-3">
-        <button onClick={() => go('pulpit')} aria-label="Pulpit — strona główna" className="hidden h-10 shrink-0 items-center rounded-full border border-ink/25 pr-4 pl-3 text-[17px] transition hover:bg-white/50 sm:flex">
+        <button onClick={() => go('pulpit')} aria-label="Pulpit — strona główna" className="flex h-10 shrink-0 items-center rounded-full border border-ink/25 pr-4 pl-3 text-[17px] transition hover:bg-white/50">
           <Logo />
         </button>
-        <nav className="no-scrollbar flex min-w-0 flex-1 items-center sm:mx-auto sm:flex-none gap-1 overflow-x-auto rounded-full bg-white/55 p-1 backdrop-blur" aria-label="Sekcje">
+        <nav className="no-scrollbar mx-auto hidden min-w-0 items-center gap-1 overflow-x-auto rounded-full bg-white/55 p-1 backdrop-blur sm:flex" aria-label="Sekcje">
           {PAGES.map((p) => (
             <button key={p.id} onClick={() => go(p.id)} className="relative h-8 shrink-0 rounded-full px-3.5 text-[13px] transition-colors">
               {page === p.id && <motion.span layoutId="navpill" transition={spring} className="absolute inset-0 rounded-full bg-ink" />}
@@ -79,30 +91,77 @@ function Shell() {
             </button>
           ))}
         </nav>
-        <div className="flex shrink-0 items-center gap-1.5">
+        <div className="ml-auto flex shrink-0 items-center gap-1.5 sm:ml-0">
           {saveError && <span title="Błąd zapisu — sprawdź połączenie" className="grid size-9 place-items-center rounded-full bg-rose/15 text-rose"><CloudSlash size={16} /></span>}
           <button onClick={() => open('settings')} className="hidden h-9 items-center gap-2 rounded-full bg-white/85 px-3.5 text-[13px] shadow-[0_1px_2px_rgb(0_0_0/0.06)] transition hover:bg-white sm:flex">
             <GearSix size={16} /> Ustawienia
           </button>
+          <IconBtn label="Ustawienia" onClick={() => open('settings')} className="sm:!hidden"><GearSix size={16} /></IconBtn>
           <IconBtn label="Osiągnięcia" onClick={() => go('nagrody')} className="relative">
             <Bell size={16} />
             {unlocked > 0 && <span className="absolute -top-0.5 -right-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-sun px-1 text-[10px] font-medium">{unlocked}</span>}
           </IconBtn>
-          <IconBtn label="Wyloguj" onClick={logout}><SignOut size={16} /></IconBtn>
+          <IconBtn label="Wyloguj" onClick={logout} className="!hidden sm:!grid"><SignOut size={16} /></IconBtn>
         </div>
       </header>
 
-      <Hero />
+      {/* On phones the big header only shows on the dashboard, other pages get straight to content. */}
+      <div className={page === 'pulpit' ? '' : 'hidden sm:block'}><Hero /></div>
 
       <AnimatePresence mode="wait">
         <motion.main key={page} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={{ duration: 0.22 }}>
-          {page === 'pulpit' && <Dashboard go={go} />}
-          {page === 'zadania' && <TasksPage />}
-          {page === 'kasa' && <MoneyPage />}
-          {page === 'kalendarz' && <CalendarPage />}
-          {page === 'nagrody' && <RewardsPage />}
+          <Suspense fallback={<PageFallback />}>
+            {page === 'pulpit' && <Dashboard go={go} />}
+            {page === 'zadania' && <TasksPage />}
+            {page === 'kasa' && <MoneyPage />}
+            {page === 'kalendarz' && <CalendarPage />}
+            {page === 'nagrody' && <RewardsPage />}
+          </Suspense>
         </motion.main>
       </AnimatePresence>
+
+      <BottomBar page={page} inMore={inMore} go={go} onMore={() => setMore(true)} />
+      <Modal open={more} onClose={() => setMore(false)} title="Więcej">
+        <div className="mb-4 flex flex-col">
+          {PAGES.filter((p) => p.more).map((p) => (
+            <SheetRow key={p.id} icon={<p.icon size={18} />} label={p.label} active={page === p.id} onClick={() => go(p.id)} />
+          ))}
+          <SheetRow icon={<GearSix size={18} />} label="Ustawienia" onClick={() => { setMore(false); open('settings'); }} />
+        </div>
+      </Modal>
     </div>
+  );
+}
+
+function SheetRow({ icon, label, active, onClick }) {
+  return (
+    <button onClick={onClick} className={`flex h-14 items-center gap-3 border-b border-line px-1 text-left text-[15px] last:border-0 ${active ? 'font-medium' : ''}`}>
+      <span className={`grid size-9 place-items-center rounded-full ${active ? 'bg-ink text-white' : 'bg-white/80'}`}>{icon}</span>
+      <span className="flex-1">{label}</span>
+      <CaretRight size={14} className="text-ink/40" />
+    </button>
+  );
+}
+
+/** Phone navigation: thumb-reachable, clears the home indicator. */
+function BottomBar({ page, inMore, go, onMore }) {
+  const items = [...PAGES.filter((p) => !p.more), { id: '__more', label: 'Więcej', icon: DotsThreeOutline }];
+  return (
+    <nav aria-label="Sekcje" className="fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-30 sm:hidden">
+      <div className="glass flex items-center justify-between rounded-full !bg-white/80 p-1.5 shadow-[var(--shadow-pop)]">
+        {items.map((p) => {
+          const active = p.id === '__more' ? inMore : page === p.id;
+          const Icon = p.icon;
+          return (
+            <button key={p.id} onClick={() => (p.id === '__more' ? onMore() : go(p.id))} aria-current={active ? 'page' : undefined}
+              className="relative flex h-12 flex-1 flex-col items-center justify-center gap-0.5 rounded-full text-[10px] active:scale-95">
+              {active && <motion.span layoutId="bottompill" transition={spring} className="absolute inset-0 rounded-full bg-ink" />}
+              <Icon size={19} weight={active ? 'fill' : 'regular'} className={`relative ${active ? 'text-sun' : 'text-ink/70'}`} />
+              <span className={`relative ${active ? 'text-white' : 'text-ink/60'}`}>{p.label}</span>
+            </button>
+          );
+        })}
+      </div>
+    </nav>
   );
 }

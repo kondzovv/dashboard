@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { initializeApp } from 'firebase/app';
 import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut } from 'firebase/auth';
-import { getFirestore, doc, getDoc, setDoc, onSnapshot } from 'firebase/firestore';
+import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager, doc, setDoc, onSnapshot } from 'firebase/firestore';
 import { normalize, clone, resetRecurring, checkStreakReset, unlockAchievements, DEFAULT_STATE } from './logic';
 import { sfx } from './sfx';
 import { updateWidget, restoreWidget } from './widget';
@@ -17,7 +17,10 @@ const firebaseConfig = {
 };
 const app = initializeApp(firebaseConfig);
 export const auth = getAuth(app);
-const db = getFirestore(app);
+// Offline cache: the app opens instantly from IndexedDB and queues writes without network.
+let db;
+try { db = initializeFirestore(app, { localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }) }); }
+catch { db = initializeFirestore(app, {}); }
 
 export const login = (email, pw) => signInWithEmailAndPassword(auth, email, pw);
 export const register = (email, pw) => createUserWithEmailAndPassword(auth, email, pw);
@@ -63,26 +66,30 @@ export function StoreProvider({ children }) {
   useEffect(() => {
     if (DEMO) return undefined;
     if (!user) { setState(null); stateRef.current = null; return undefined; }
-    let alive = true;
     const ref = doc(db, 'users', user.uid);
-    (async () => {
-      try {
-        const snap = await getDoc(ref);
-        const s = snap.exists() ? normalize(snap.data()) : { ...clone(DEFAULT_STATE), createdAt: new Date().toISOString() };
+    let first = true;
+    // One listener does it all: the first snapshot usually comes from the offline cache
+    // (instant start), later ones are server confirmations and edits from other devices.
+    const unsub = onSnapshot(ref, { includeMetadataChanges: true }, (snap) => {
+      if (first) {
+        if (!snap.exists()) {
+          // Only create a fresh document once the *server* says there is none —
+          // never on an empty cache, or we'd overwrite real data.
+          if (snap.metadata.fromCache) return;
+          const s = { ...clone(DEFAULT_STATE), createdAt: new Date().toISOString() };
+          first = false; stateRef.current = s; setState(s); persist(user.uid);
+          return;
+        }
+        const s = normalize(snap.data());
         checkStreakReset(s); resetRecurring(s);
-        if (!alive) return;
-        stateRef.current = s; setState(s);
-        restoreWidget(s);
-        if (!snap.exists()) persist(user.uid);
-      } catch (e) { console.error(e); setSaveError(true); setState(normalize({})); }
-    })();
-    // Live sync: picks up edits made in the old app or on another device.
-    const unsub = onSnapshot(ref, (snap) => {
-      if (!snap.exists() || snap.metadata.hasPendingWrites || saveTimer.current || !stateRef.current) return;
+        first = false; stateRef.current = s; setState(s); restoreWidget(s);
+        return;
+      }
+      if (!snap.exists() || snap.metadata.hasPendingWrites || saveTimer.current) return;
       const s = normalize(snap.data()); resetRecurring(s);
       stateRef.current = s; setState(s); updateWidget(s);
-    });
-    return () => { alive = false; unsub(); };
+    }, (e) => { console.error(e); setSaveError(true); });
+    return () => { stateRef.current = null; unsub(); };
   }, [user, persist]);
 
   /** Apply a mutation to a draft copy, check achievements, persist. Returns fn's result. */
