@@ -1,28 +1,27 @@
 {
-  "name": "Personal Dashboard",
-  "short_name": "Dashboard",
-  "description": "Twoja prywatna gra produktywności",
+  "name": "Pulpit",
+  "short_name": "Pulpit",
+  "description": "Zadania, kasa i focus",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "orientation": "portrait",
-  "background_color": "#07070b",
-  "theme_color": "#07070b",
+  "background_color": "#f3f1ea",
+  "theme_color": "#f3f1ea",
   "icons": [
     {
-      "src": "icon-192.png",
+      "src": "app/icon-192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "icon-512.png",
+      "src": "app/icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "icon-512-maskable.png",
+      "src": "app/icon-512-maskable.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"

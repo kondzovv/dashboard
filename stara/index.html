@@ -1,0 +1,3043 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<meta name="theme-color" content="#0a0a0f" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="Dashboard" />
+<link rel="icon" href="../icon-192.png" />
+<meta name="robots" content="noindex" />
+<title>Personal Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Manrope:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+<style>
+  /* ============ RESET & BASE ============ */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; overflow: hidden; }
+  :root {
+    --bg: #07070b;
+    --bg-2: #0d0d14;
+    --surface: rgba(22, 22, 32, 0.72);
+    --surface-solid: #16161f;
+    --border: rgba(255, 255, 255, 0.06);
+    --border-strong: rgba(255, 255, 255, 0.12);
+    --text: #f5f5f7;
+    --text-dim: #9a9aa8;
+    --text-mute: #5a5a68;
+    --gold: #FFB800;
+    --gold-2: #FF7A00;
+    --gold-grad: linear-gradient(135deg, #FFD66B 0%, #FFB800 35%, #FF7A00 100%);
+    --red: #FF3D5C;
+    --red-glow: rgba(255, 61, 92, 0.35);
+    --mint: #00F5A0;
+    --mint-glow: rgba(0, 245, 160, 0.35);
+    --purple: #9D5BFF;
+    --safe-top: env(safe-area-inset-top, 0px);
+    --safe-bot: env(safe-area-inset-bottom, 0px);
+  }
+  body {
+    font-family: 'Manrope', system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    -webkit-font-smoothing: antialiased;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+    overscroll-behavior: none;
+  }
+  input, textarea { user-select: text; -webkit-user-select: text; }
+
+  /* ============ BACKGROUND ============ */
+  .bg-layer {
+    position: fixed; inset: 0; z-index: 0; pointer-events: none;
+    background:
+      radial-gradient(800px 600px at 80% -10%, rgba(255, 184, 0, 0.10), transparent 60%),
+      radial-gradient(700px 500px at -10% 110%, rgba(157, 91, 255, 0.10), transparent 60%),
+      radial-gradient(500px 400px at 50% 50%, rgba(255, 122, 0, 0.05), transparent 70%),
+      var(--bg);
+  }
+  .bg-grain {
+    position: fixed; inset: 0; z-index: 1; pointer-events: none; opacity: 0.04;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/></filter><rect width='100%' height='100%' filter='url(%23n)' opacity='0.8'/></svg>");
+    mix-blend-mode: overlay;
+  }
+
+  /* ============ TYPOGRAPHY ============ */
+  .display { font-family: 'Anton', sans-serif; letter-spacing: 0.02em; }
+  .mono { font-family: 'JetBrains Mono', monospace; }
+
+  /* ============ APP SHELL ============ */
+  #app {
+    position: relative; z-index: 2;
+    height: 100dvh; display: flex; flex-direction: column;
+    padding-top: var(--safe-top);
+    padding-bottom: var(--safe-bot);
+  }
+
+  /* ============ LOGIN ============ */
+  #login-screen {
+    flex: 1;
+    display: flex; flex-direction: column; justify-content: center; align-items: center;
+    padding: 32px; gap: 28px;
+  }
+  .login-logo {
+    width: 88px; height: 88px; border-radius: 22px;
+    background: var(--gold-grad);
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Anton', sans-serif; font-size: 56px; color: #1a0a00;
+    box-shadow: 0 20px 60px -10px rgba(255, 184, 0, 0.55), inset 0 -3px 0 rgba(0,0,0,0.2);
+    position: relative;
+  }
+  .login-logo::after {
+    content: ''; position: absolute; inset: -2px; border-radius: 24px;
+    background: var(--gold-grad); z-index: -1; filter: blur(20px); opacity: 0.6;
+  }
+  .login-title {
+    font-family: 'Anton', sans-serif; font-size: 38px; line-height: 1; text-align: center;
+    letter-spacing: 0.04em; text-transform: uppercase;
+  }
+  .login-title span { background: var(--gold-grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .login-sub { color: var(--text-dim); font-size: 14px; text-align: center; max-width: 320px; line-height: 1.5; }
+  .login-card {
+    width: 100%; max-width: 380px;
+    background: var(--surface); backdrop-filter: blur(20px);
+    border: 1px solid var(--border-strong); border-radius: 20px;
+    padding: 24px; display: flex; flex-direction: column; gap: 14px;
+  }
+  .input-field {
+    background: rgba(0,0,0,0.35);
+    border: 1px solid var(--border-strong); color: var(--text);
+    padding: 14px 16px; border-radius: 12px; font-size: 15px; font-family: inherit;
+    outline: none; transition: all 0.2s;
+  }
+  .input-field:focus { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(255, 184, 0, 0.12); }
+  .btn {
+    border: none; padding: 14px 18px; border-radius: 12px;
+    font-family: inherit; font-weight: 700; font-size: 15px;
+    cursor: pointer; transition: transform 0.12s, box-shadow 0.2s;
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  }
+  .btn:active { transform: scale(0.97); }
+  .btn-primary {
+    background: var(--gold-grad); color: #1a0a00;
+    box-shadow: 0 10px 30px -8px rgba(255, 184, 0, 0.5), inset 0 -2px 0 rgba(0,0,0,0.15);
+    text-transform: uppercase; letter-spacing: 0.04em;
+  }
+  .btn-ghost {
+    background: transparent; color: var(--text-dim); border: 1px solid var(--border-strong);
+  }
+  .btn-danger {
+    background: linear-gradient(135deg, #FF3D5C, #c41e3d); color: white;
+    box-shadow: 0 10px 30px -8px var(--red-glow);
+  }
+  .login-toggle { color: var(--text-dim); font-size: 13px; text-align: center; cursor: pointer; padding: 8px; }
+  .login-toggle b { color: var(--gold); }
+  .login-error { color: var(--red); font-size: 13px; text-align: center; min-height: 18px; }
+
+  /* ============ HEADER ============ */
+  #header {
+    padding: 16px 20px 12px; display: flex; flex-direction: column; gap: 12px;
+    border-bottom: 1px solid var(--border);
+    background: linear-gradient(to bottom, rgba(7,7,11,0.95), rgba(7,7,11,0.6));
+    backdrop-filter: blur(10px);
+    flex-shrink: 0;
+  }
+  .header-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+  .greeting { font-size: 13px; color: var(--text-dim); }
+  .greeting b { color: var(--text); }
+  .icon-btn {
+    width: 38px; height: 38px; border-radius: 10px;
+    background: var(--surface); border: 1px solid var(--border-strong);
+    display: flex; align-items: center; justify-content: center; cursor: pointer;
+    color: var(--text-dim); transition: all 0.2s;
+  }
+  .icon-btn:active { transform: scale(0.92); }
+  .icon-btn svg { width: 18px; height: 18px; }
+
+  .stats-row { display: grid; grid-template-columns: 1.6fr 1fr 1fr; gap: 8px; }
+  .stat-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 14px; padding: 10px 12px;
+    display: flex; flex-direction: column; gap: 2px; position: relative; overflow: hidden;
+  }
+  .stat-card .label {
+    font-size: 9px; text-transform: uppercase; letter-spacing: 0.12em;
+    color: var(--text-mute); font-weight: 700;
+  }
+  .stat-card .value {
+    font-family: 'Anton', sans-serif; font-size: 26px; line-height: 1;
+    letter-spacing: 0.02em;
+  }
+  .stat-coins { border-color: rgba(255, 184, 0, 0.25); background: linear-gradient(135deg, rgba(255,184,0,0.10), rgba(255,122,0,0.04)); }
+  .stat-coins .value { background: var(--gold-grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .stat-coins::after {
+    content: ''; position: absolute; right: -10px; bottom: -10px; width: 60px; height: 60px;
+    background: radial-gradient(circle, rgba(255,184,0,0.25), transparent 70%);
+    pointer-events: none;
+  }
+  .stat-level .value { color: var(--mint); }
+  .stat-streak .value { color: var(--red); }
+  .stat-streak.has-streak::after {
+    content: '🔥'; position: absolute; right: 8px; top: 6px; font-size: 14px;
+    filter: drop-shadow(0 0 4px var(--red-glow));
+  }
+  .xp-bar {
+    height: 4px; background: rgba(255,255,255,0.06); border-radius: 99px; overflow: hidden;
+    margin-top: 6px;
+  }
+  .xp-fill {
+    height: 100%; background: linear-gradient(90deg, var(--mint), #00b87a);
+    border-radius: 99px; transition: width 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+    box-shadow: 0 0 8px var(--mint-glow);
+  }
+
+  /* ============ TABS ============ */
+  .tabs {
+    display: flex; gap: 4px; padding: 4px;
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 12px;
+  }
+  .tab {
+    flex: 1; padding: 8px 6px; border-radius: 8px; border: none; background: transparent;
+    color: var(--text-mute); font-family: inherit; font-weight: 700; font-size: 11px;
+    text-transform: uppercase; letter-spacing: 0.08em; cursor: pointer;
+    transition: all 0.2s;
+  }
+  .tab.active {
+    background: var(--gold-grad); color: #1a0a00;
+    box-shadow: 0 4px 14px -4px rgba(255,184,0,0.5);
+  }
+
+  /* ============ CONTENT ============ */
+  #content {
+    flex: 1; overflow-y: auto; overflow-x: hidden;
+    padding: 16px 16px 100px;
+    -webkit-overflow-scrolling: touch;
+  }
+  #content::-webkit-scrollbar { width: 0; }
+  .view { display: none; animation: fadeUp 0.4s ease; }
+  .view.active { display: block; }
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* ============ TASK LIST ============ */
+  .section-head {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 12px; padding: 0 4px;
+  }
+  .section-title {
+    font-family: 'Anton', sans-serif; font-size: 20px; letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+  .chip-row {
+    display: flex; gap: 6px; overflow-x: auto; padding: 0 2px 8px; margin: -2px -2px 12px;
+    scrollbar-width: none;
+  }
+  .chip-row::-webkit-scrollbar { display: none; }
+  .chip {
+    flex-shrink: 0; padding: 7px 14px; border-radius: 99px;
+    background: var(--surface); border: 1px solid var(--border);
+    color: var(--text-dim); font-size: 12px; font-weight: 600;
+    cursor: pointer; transition: all 0.2s; white-space: nowrap;
+    display: inline-flex; align-items: center; gap: 6px;
+  }
+  .chip.active { background: var(--text); color: var(--bg); border-color: var(--text); }
+  .chip .dot { width: 7px; height: 7px; border-radius: 50%; }
+
+  .task-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 16px; padding: 14px; margin-bottom: 10px;
+    display: flex; gap: 12px; align-items: center;
+    position: relative; overflow: hidden;
+    transition: transform 0.2s, opacity 0.3s;
+  }
+  .task-card.completing {
+    transform: scale(0.97);
+    background: linear-gradient(135deg, rgba(0,245,160,0.15), rgba(255,184,0,0.10));
+    border-color: var(--mint);
+  }
+  .task-checkbox {
+    width: 28px; height: 28px; border-radius: 50%;
+    border: 2px solid var(--border-strong);
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; flex-shrink: 0; transition: all 0.2s;
+    background: rgba(0,0,0,0.3);
+  }
+  .task-checkbox:active { transform: scale(0.85); }
+  .task-checkbox.checked {
+    background: var(--gold-grad); border-color: transparent;
+  }
+  .task-checkbox.checked svg { opacity: 1; transform: scale(1); }
+  .task-checkbox svg { width: 14px; height: 14px; color: #1a0a00; opacity: 0; transform: scale(0); transition: all 0.2s; }
+  .task-body { flex: 1; min-width: 0; }
+  .task-title { font-weight: 600; font-size: 15px; line-height: 1.3; }
+  .task-meta {
+    display: flex; align-items: center; gap: 8px; margin-top: 4px;
+    font-size: 11px; color: var(--text-mute); flex-wrap: wrap;
+  }
+  .task-cat-tag {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 2px 8px; border-radius: 99px;
+    background: rgba(255,255,255,0.05); border: 1px solid var(--border);
+    font-size: 10px; font-weight: 600;
+  }
+  .task-cat-tag .dot { width: 6px; height: 6px; border-radius: 50%; }
+  .task-recurring {
+    color: var(--purple); font-weight: 700; font-size: 10px; letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  .task-coins {
+    display: flex; align-items: center; gap: 4px; flex-shrink: 0;
+    padding: 6px 10px; border-radius: 10px;
+    background: linear-gradient(135deg, rgba(255,184,0,0.18), rgba(255,122,0,0.08));
+    border: 1px solid rgba(255,184,0,0.3);
+    font-family: 'Anton', sans-serif; font-size: 18px;
+    color: var(--gold);
+  }
+  .task-coins .coin-icon { font-size: 12px; }
+  .task-actions {
+    display: flex; gap: 4px; margin-left: 4px;
+  }
+  .task-mini-btn {
+    width: 26px; height: 26px; border-radius: 8px;
+    background: rgba(0,0,0,0.3); border: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    color: var(--text-mute); cursor: pointer;
+  }
+  .task-mini-btn:active { transform: scale(0.9); }
+  .task-mini-btn svg { width: 12px; height: 12px; }
+  .task-mini-btn.danger:hover { color: var(--red); }
+
+  .empty-state {
+    text-align: center; padding: 60px 20px;
+    color: var(--text-mute);
+  }
+  .empty-state .emoji { font-size: 48px; margin-bottom: 12px; opacity: 0.5; }
+  .empty-state .text { font-size: 14px; line-height: 1.6; }
+  .empty-state b { color: var(--gold); }
+
+  /* ============ SHOP ============ */
+  .shop-grid {
+    display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px;
+  }
+  .shop-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 16px; padding: 14px;
+    display: flex; flex-direction: column; gap: 8px;
+    position: relative; overflow: hidden;
+    transition: transform 0.2s;
+  }
+  .shop-card:active { transform: scale(0.97); }
+  .shop-card.owned { opacity: 0.5; }
+  .shop-icon {
+    font-size: 36px; line-height: 1; text-align: center;
+    margin: 8px 0 4px;
+    filter: drop-shadow(0 4px 12px rgba(255,184,0,0.3));
+  }
+  .shop-name { font-weight: 700; font-size: 14px; line-height: 1.2; }
+  .shop-desc { font-size: 11px; color: var(--text-mute); line-height: 1.3; min-height: 26px; }
+  .shop-price-btn {
+    margin-top: auto; padding: 8px;
+    background: linear-gradient(135deg, rgba(255,184,0,0.12), rgba(255,122,0,0.06));
+    border: 1px solid rgba(255,184,0,0.3); border-radius: 10px;
+    display: flex; align-items: center; justify-content: center; gap: 4px;
+    font-family: 'Anton', sans-serif; font-size: 16px; color: var(--gold);
+    cursor: pointer; transition: all 0.2s;
+  }
+  .shop-price-btn:active { transform: scale(0.95); }
+  .shop-price-btn.disabled { opacity: 0.4; pointer-events: none; }
+  .shop-price-btn.owned {
+    background: rgba(0,245,160,0.10); border-color: rgba(0,245,160,0.3); color: var(--mint);
+    font-family: 'Manrope', sans-serif; font-size: 12px; font-weight: 700;
+    text-transform: uppercase; letter-spacing: 0.08em;
+  }
+  .shop-card-delete {
+    position: absolute; top: 8px; right: 8px;
+    width: 24px; height: 24px; border-radius: 8px;
+    background: rgba(0,0,0,0.5); border: none;
+    display: flex; align-items: center; justify-content: center;
+    color: var(--text-mute); cursor: pointer; opacity: 0;
+    transition: opacity 0.2s;
+  }
+  .shop-card:hover .shop-card-delete, .shop-card:active .shop-card-delete { opacity: 1; }
+  .shop-card-delete svg { width: 12px; height: 12px; }
+
+  /* ============ STATS ============ */
+  .stat-block {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 16px; padding: 16px; margin-bottom: 12px;
+  }
+  .stat-block-title {
+    font-size: 11px; text-transform: uppercase; letter-spacing: 0.12em;
+    color: var(--text-mute); font-weight: 700; margin-bottom: 12px;
+  }
+  .big-stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  .big-stat {
+    background: rgba(0,0,0,0.25); border: 1px solid var(--border);
+    border-radius: 12px; padding: 12px;
+  }
+  .big-stat-label { font-size: 10px; color: var(--text-mute); text-transform: uppercase; letter-spacing: 0.1em; font-weight: 700; }
+  .big-stat-value { font-family: 'Anton', sans-serif; font-size: 28px; margin-top: 4px; }
+  .big-stat-value.gold { background: var(--gold-grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .big-stat-value.mint { color: var(--mint); }
+  .big-stat-value.red { color: var(--red); }
+  .big-stat-value.purple { color: var(--purple); }
+
+  .chart-bars { display: flex; align-items: flex-end; gap: 4px; height: 120px; padding: 4px; }
+  .chart-bar {
+    flex: 1; min-width: 0; position: relative;
+    background: linear-gradient(to top, var(--gold-2), var(--gold));
+    border-radius: 4px 4px 0 0; min-height: 2px;
+    transition: height 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .chart-bar.empty { background: rgba(255,255,255,0.06); }
+  .chart-bar-label {
+    position: absolute; bottom: -18px; left: 50%; transform: translateX(-50%);
+    font-size: 9px; color: var(--text-mute); white-space: nowrap;
+  }
+  .chart-bar-value {
+    position: absolute; top: -16px; left: 50%; transform: translateX(-50%);
+    font-size: 10px; color: var(--gold); font-weight: 700;
+  }
+
+  .cat-stat-row {
+    display: flex; align-items: center; gap: 10px; margin-bottom: 8px;
+  }
+  .cat-stat-bar {
+    flex: 1; height: 8px; background: rgba(255,255,255,0.06); border-radius: 99px; overflow: hidden;
+  }
+  .cat-stat-fill { height: 100%; border-radius: 99px; transition: width 0.6s; }
+  .cat-stat-label { font-size: 12px; min-width: 80px; }
+  .cat-stat-count { font-size: 12px; color: var(--text-mute); min-width: 30px; text-align: right; }
+
+  /* ============ MONEY / EARNINGS ============ */
+  .money-hero {
+    position: relative; overflow: hidden;
+    background: linear-gradient(135deg, rgba(0,245,160,0.12), rgba(0,196,255,0.04));
+    border: 1px solid rgba(0,245,160,0.25); border-radius: 16px;
+    padding: 18px 18px 16px;
+  }
+  .money-hero::after {
+    content: ''; position: absolute; top: -40%; right: -10%;
+    width: 180px; height: 180px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(0,245,160,0.18), transparent 70%);
+    pointer-events: none;
+  }
+  .money-hero-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.12em; color: var(--text-dim); font-weight: 700; }
+  .money-hero-value {
+    font-family: 'Anton', sans-serif; font-size: 46px; line-height: 1.05; margin-top: 6px;
+    background: linear-gradient(135deg, #8AFFD4 0%, #00F5A0 45%, #00C4FF 100%);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    filter: drop-shadow(0 4px 18px rgba(0,245,160,0.35));
+  }
+  .money-hero-sub { font-size: 12px; margin-top: 6px; color: var(--text-dim); display: flex; align-items: center; gap: 6px; }
+  .money-trend { font-weight: 700; }
+  .money-trend.up { color: var(--mint); }
+  .money-trend.down { color: var(--red); }
+  .money-trend.flat { color: var(--text-mute); }
+
+  .goal-box { position: relative; z-index: 1; margin-top: 14px; }
+  .goal-set-btn {
+    width: 100%; padding: 11px; border-radius: 11px; cursor: pointer;
+    border: 1px dashed rgba(0,245,160,0.45); background: rgba(0,245,160,0.06);
+    color: var(--mint); font-family: inherit; font-weight: 700; font-size: 13px;
+    transition: all 0.2s;
+  }
+  .goal-set-btn:active { transform: scale(0.98); }
+  .goal-progress { cursor: pointer; }
+  .goal-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 7px; }
+  .goal-title { font-size: 11px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--text-dim); font-weight: 700; display: flex; align-items: center; gap: 5px; }
+  .goal-title .goal-edit { font-size: 10px; color: var(--text-mute); text-transform: none; letter-spacing: 0; }
+  .goal-nums { font-family: 'JetBrains Mono', monospace; font-weight: 700; font-size: 13px; color: var(--text); white-space: nowrap; }
+  .goal-bar { height: 10px; border-radius: 99px; background: rgba(0,0,0,0.4); overflow: hidden; border: 1px solid var(--border); position: relative; }
+  .goal-fill { height: 100%; border-radius: 99px; background: linear-gradient(90deg, #00897a, #00F5A0); box-shadow: 0 0 12px rgba(0,245,160,0.5); transition: width 0.8s cubic-bezier(0.16, 1, 0.3, 1); position: relative; overflow: hidden; }
+  .goal-fill.complete { background: var(--gold-grad); box-shadow: 0 0 16px rgba(255,184,0,0.6); }
+  .goal-fill::after {
+    content: ''; position: absolute; inset: 0;
+    background: linear-gradient(100deg, transparent 30%, rgba(255,255,255,0.35) 50%, transparent 70%);
+    transform: translateX(-100%); animation: goalShine 2.4s ease-in-out infinite;
+  }
+  @keyframes goalShine { 0% { transform: translateX(-100%); } 60%, 100% { transform: translateX(200%); } }
+  .goal-foot { display: flex; justify-content: space-between; gap: 8px; font-size: 11px; color: var(--text-dim); margin-top: 7px; }
+  .goal-foot .pct { font-weight: 700; color: var(--mint); }
+  .goal-foot .done { color: var(--gold); font-weight: 700; }
+
+  .big-stat-value.green { color: var(--mint); }
+  .big-stat-value.blue { color: #00C4FF; }
+
+  .chart-bar.money { background: linear-gradient(to top, #00897a, var(--mint)); }
+  .chart-bar.money.best { background: linear-gradient(to top, #00C4FF, #8AFFD4); box-shadow: 0 0 16px rgba(0,245,160,0.5); }
+  .chart-bar.money .chart-bar-value { color: var(--mint); }
+
+  .money-entry {
+    display: flex; align-items: center; gap: 12px; padding: 12px;
+    background: rgba(0,0,0,0.22); border: 1px solid var(--border);
+    border-radius: 12px; margin-bottom: 8px;
+  }
+  .money-entry .me-emoji {
+    width: 38px; height: 38px; border-radius: 10px; flex-shrink: 0;
+    background: rgba(0,245,160,0.1); border: 1px solid rgba(0,245,160,0.2);
+    display: flex; align-items: center; justify-content: center; font-size: 18px;
+  }
+  .money-entry .me-mid { flex: 1; min-width: 0; }
+  .money-entry .me-note { font-weight: 600; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .money-entry .me-meta { font-size: 11px; color: var(--text-mute); margin-top: 2px; }
+  .money-entry .me-amount { font-family: 'JetBrains Mono', monospace; font-weight: 700; font-size: 15px; color: var(--mint); white-space: nowrap; }
+  .money-entry .me-del {
+    width: 26px; height: 26px; border-radius: 8px; flex-shrink: 0;
+    background: rgba(0,0,0,0.3); border: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    color: var(--text-mute); cursor: pointer;
+  }
+  .money-entry .me-del:active { transform: scale(0.9); }
+  .money-entry .me-del svg { width: 12px; height: 12px; }
+  .money-entry .me-del:hover { color: var(--red); }
+
+  /* ---- Charts: shared ---- */
+  .money-range-total { font-family: 'JetBrains Mono', monospace; font-weight: 700; font-size: 14px; color: var(--mint); white-space: nowrap; }
+  .money-range-chips { margin-top: 2px; }
+  .money-range-chips .chip { flex: 0 0 auto; }
+  .chart-canvas { height: 150px; position: relative; }
+  .chart-empty { height: 100%; min-height: 90px; display: flex; align-items: center; justify-content: center; color: var(--text-mute); font-size: 13px; text-align: center; }
+  .chart-bars.few { justify-content: space-evenly; gap: 16px; }
+  .chart-bars.few .chart-bar { flex: 0 1 70px; }
+
+  /* ---- Line chart ---- */
+  .line-wrap { position: relative; height: 100%; display: flex; flex-direction: column; }
+  .line-plot { position: relative; flex: 1; min-height: 0; }
+  .line-svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  .line-dot { position: absolute; width: 7px; height: 7px; border-radius: 50%; background: var(--mint); transform: translate(-50%, -50%); box-shadow: 0 0 0 2px rgba(7,7,11,0.9); cursor: pointer; }
+  .line-dot.peak { width: 11px; height: 11px; background: #8AFFD4; box-shadow: 0 0 12px rgba(0,245,160,0.7), 0 0 0 2px rgba(7,7,11,0.9); }
+  .line-dot.cur { background: #00C4FF; }
+  .line-labels { position: relative; height: 16px; margin-top: 4px; }
+  .line-labels span { position: absolute; transform: translateX(-50%); font-size: 9px; color: var(--text-mute); white-space: nowrap; }
+
+  /* ---- Donut ---- */
+  .donut-wrap { display: flex; align-items: center; gap: 16px; height: 100%; }
+  .donut-box { flex: 0 0 auto; width: 130px; height: 130px; }
+  .donut-box svg { width: 100%; height: 100%; }
+  .donut-seg { transition: stroke-width 0.15s; cursor: pointer; }
+  .donut-seg:hover { stroke-width: 19; }
+  .donut-total { font-family: 'Anton', sans-serif; font-size: 20px; fill: var(--text); }
+  .donut-sub { font-size: 7px; fill: var(--text-mute); text-transform: uppercase; letter-spacing: 0.1em; }
+  .donut-legend { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 7px; max-height: 130px; overflow-y: auto; }
+  .donut-leg { display: flex; align-items: center; gap: 7px; font-size: 12px; cursor: pointer; }
+  .donut-leg .dot { width: 9px; height: 9px; border-radius: 3px; flex-shrink: 0; }
+  .donut-leg .nm { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--text-dim); }
+  .donut-leg .vl { font-family: 'JetBrains Mono', monospace; font-weight: 700; color: var(--text); white-space: nowrap; }
+
+  /* ---- Mini charts ---- */
+  .mini-chart-grid { display: flex; flex-direction: column; gap: 10px; }
+  .mini-empty { color: var(--text-mute); font-size: 13px; line-height: 1.6; text-align: center; padding: 20px 8px; }
+  .mini-empty b { color: var(--mint); }
+  .mini-chart-card { background: rgba(0,0,0,0.22); border: 1px solid var(--border); border-radius: 14px; padding: 12px 12px 10px; }
+  .mini-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+  .mini-titles { min-width: 0; }
+  .mini-title { font-weight: 700; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .mini-sub { font-size: 10px; color: var(--text-mute); text-transform: uppercase; letter-spacing: 0.06em; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .mini-del { width: 26px; height: 26px; border-radius: 8px; flex-shrink: 0; background: rgba(0,0,0,0.3); border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; color: var(--text-mute); cursor: pointer; }
+  .mini-del:active { transform: scale(0.9); }
+  .mini-del:hover { color: var(--red); }
+  .mini-del svg { width: 13px; height: 13px; }
+  .mini-body { height: 120px; position: relative; }
+  .mini-body.is-donut { height: 140px; }
+
+  /* ---- Chart tooltip ---- */
+  #chartTip {
+    position: fixed; z-index: 500; display: none; pointer-events: none;
+    transform: translate(-50%, -100%);
+    background: var(--bg-2); border: 1px solid var(--mint);
+    color: var(--text); font-size: 12px; font-weight: 700;
+    padding: 6px 10px; border-radius: 8px; white-space: nowrap;
+    box-shadow: 0 8px 24px -8px rgba(0,245,160,0.5);
+  }
+
+  /* ============ ACHIEVEMENTS ============ */
+  .ach-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+  }
+  .ach {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 14px; padding: 12px 8px;
+    display: flex; flex-direction: column; align-items: center; gap: 6px;
+    text-align: center; position: relative; overflow: hidden;
+    aspect-ratio: 1;
+  }
+  .ach.locked { opacity: 0.4; filter: grayscale(0.8); }
+  .ach-icon { font-size: 28px; line-height: 1; }
+  .ach-name { font-size: 10px; font-weight: 700; line-height: 1.2; }
+  .ach-desc { font-size: 9px; color: var(--text-mute); line-height: 1.2; }
+  .ach.unlocked {
+    background: linear-gradient(135deg, rgba(255,184,0,0.12), rgba(255,122,0,0.04));
+    border-color: rgba(255,184,0,0.3);
+  }
+  .ach.unlocked::after {
+    content: ''; position: absolute; inset: 0;
+    background: radial-gradient(circle at 50% 0%, rgba(255,184,0,0.2), transparent 60%);
+    pointer-events: none;
+  }
+
+  /* ============ FAB ============ */
+  .fab {
+    position: fixed; bottom: calc(20px + var(--safe-bot)); right: 20px; z-index: 50;
+    width: 60px; height: 60px; border-radius: 20px;
+    background: var(--gold-grad); border: none;
+    display: flex; align-items: center; justify-content: center;
+    color: #1a0a00; cursor: pointer;
+    box-shadow: 0 12px 32px -8px rgba(255,184,0,0.6), inset 0 -3px 0 rgba(0,0,0,0.15);
+    transition: transform 0.2s;
+  }
+  .fab:active { transform: scale(0.9); }
+  .fab svg { width: 24px; height: 24px; }
+
+  /* ============ MODAL ============ */
+  .modal-backdrop {
+    position: fixed; inset: 0; z-index: 100;
+    background: rgba(0,0,0,0.7); backdrop-filter: blur(8px);
+    display: none; align-items: flex-end; justify-content: center;
+    padding: 0;
+  }
+  .modal-backdrop.show { display: flex; animation: fadeIn 0.25s; }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+  .modal {
+    width: 100%; max-width: 440px;
+    background: var(--bg-2); border-top: 1px solid var(--border-strong);
+    border-radius: 24px 24px 0 0;
+    padding: 20px 20px calc(20px + var(--safe-bot));
+    animation: slideUp 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+    max-height: 90dvh; overflow-y: auto;
+  }
+  @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+  .modal-handle { width: 40px; height: 4px; background: var(--border-strong); border-radius: 99px; margin: -8px auto 16px; }
+  .modal-title { font-family: 'Anton', sans-serif; font-size: 22px; letter-spacing: 0.04em; text-transform: uppercase; margin-bottom: 16px; }
+  .modal-row { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; }
+  .modal-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--text-mute); font-weight: 700; }
+  .modal-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .modal-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+
+  .select-pill {
+    padding: 10px 8px; border-radius: 10px;
+    background: rgba(0,0,0,0.35); border: 1px solid var(--border-strong);
+    color: var(--text); font-size: 12px; font-weight: 600; text-align: center;
+    cursor: pointer; transition: all 0.2s;
+    display: flex; flex-direction: column; align-items: center; gap: 2px;
+  }
+  .select-pill.active {
+    background: var(--gold-grad); color: #1a0a00; border-color: transparent;
+  }
+  .select-pill .emo { font-size: 18px; }
+  .select-pill.add { border-style: dashed; color: var(--mint); border-color: rgba(0,245,160,0.4); }
+  .select-pill.add .emo { color: var(--mint); }
+  .src-manage { margin-top: 10px; display: flex; flex-direction: column; gap: 6px; }
+  .src-row { display: flex; justify-content: space-between; align-items: center; font-size: 13px; padding: 7px 10px; background: rgba(0,0,0,0.3); border-radius: 8px; }
+  .src-del { color: var(--text-mute); cursor: pointer; padding: 2px 8px; font-size: 12px; }
+  .src-del:active { transform: scale(0.9); }
+  .src-del:hover { color: var(--red); }
+
+  .color-swatch {
+    width: 28px; height: 28px; border-radius: 50%; cursor: pointer;
+    border: 2px solid transparent; transition: all 0.2s;
+  }
+  .color-swatch.active { border-color: white; transform: scale(1.1); }
+  .color-row { display: flex; gap: 8px; flex-wrap: wrap; }
+
+  .emoji-row { display: flex; gap: 6px; flex-wrap: wrap; }
+  .emoji-pick {
+    width: 36px; height: 36px; border-radius: 10px; font-size: 20px;
+    background: rgba(0,0,0,0.35); border: 1px solid var(--border-strong);
+    display: flex; align-items: center; justify-content: center; cursor: pointer;
+    transition: all 0.2s;
+  }
+  .emoji-pick.active { background: var(--gold-grad); border-color: transparent; transform: scale(1.05); }
+
+  /* ============ TOAST / NOTIFICATIONS ============ */
+  #toasts {
+    position: fixed; top: calc(20px + var(--safe-top)); left: 50%; transform: translateX(-50%);
+    z-index: 200; display: flex; flex-direction: column; gap: 8px;
+    pointer-events: none; width: calc(100% - 32px); max-width: 380px;
+  }
+  .toast {
+    background: var(--bg-2); border: 1px solid var(--gold);
+    border-radius: 14px; padding: 12px 16px;
+    display: flex; align-items: center; gap: 12px;
+    box-shadow: 0 12px 40px -10px rgba(255,184,0,0.4);
+    animation: toastIn 0.4s cubic-bezier(0.16, 1, 0.3, 1), toastOut 0.4s 2.6s forwards;
+    pointer-events: auto;
+  }
+  @keyframes toastIn { from { transform: translateY(-20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+  @keyframes toastOut { to { transform: translateY(-20px); opacity: 0; } }
+  .toast .emo { font-size: 24px; }
+  .toast .text { flex: 1; }
+  .toast .ttitle { font-weight: 700; font-size: 14px; }
+  .toast .tsub { font-size: 11px; color: var(--text-dim); }
+
+  /* ============ COIN POPUP ============ */
+  .coin-pop {
+    position: fixed; pointer-events: none; z-index: 300;
+    font-family: 'Anton', sans-serif; font-size: 32px;
+    background: var(--gold-grad); -webkit-background-clip: text; background-clip: text; color: transparent;
+    filter: drop-shadow(0 0 8px rgba(255,184,0,0.6));
+    animation: coinPop 1.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  }
+  @keyframes coinPop {
+    0% { transform: translate(-50%, 0) scale(0.5); opacity: 0; }
+    20% { transform: translate(-50%, -10px) scale(1.3); opacity: 1; }
+    100% { transform: translate(-50%, -80px) scale(1); opacity: 0; }
+  }
+
+  /* ============ BIG WIN ============ */
+  #big-win {
+    position: fixed; inset: 0; z-index: 400;
+    display: none; align-items: center; justify-content: center;
+    pointer-events: none;
+    background: radial-gradient(circle, rgba(255,184,0,0.15), transparent 60%);
+  }
+  #big-win.show { display: flex; animation: fadeIn 0.3s; }
+  .big-win-text {
+    font-family: 'Anton', sans-serif; font-size: 80px; line-height: 1;
+    text-transform: uppercase; letter-spacing: 0.04em;
+    background: var(--gold-grad); -webkit-background-clip: text; background-clip: text; color: transparent;
+    text-shadow: 0 0 60px rgba(255,184,0,0.6);
+    animation: bigWinPop 1s cubic-bezier(0.16, 1, 0.3, 1);
+    text-align: center;
+  }
+  .big-win-text .sub {
+    display: block; font-size: 32px; color: var(--mint);
+    -webkit-text-fill-color: var(--mint); margin-top: 8px;
+  }
+  @keyframes bigWinPop {
+    0% { transform: scale(0.3); opacity: 0; }
+    50% { transform: scale(1.15); opacity: 1; }
+    100% { transform: scale(1); opacity: 1; }
+  }
+
+  /* ============ PARTICLE CANVAS ============ */
+  #particles {
+    position: fixed; inset: 0; z-index: 350;
+    pointer-events: none;
+  }
+
+  /* ============ LEVEL UP ============ */
+  #level-up {
+    position: fixed; inset: 0; z-index: 450;
+    display: none; align-items: center; justify-content: center;
+    background: rgba(0,0,0,0.85); backdrop-filter: blur(10px);
+  }
+  #level-up.show { display: flex; animation: fadeIn 0.4s; }
+  .level-up-card {
+    text-align: center; padding: 40px;
+    animation: bigWinPop 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .level-up-card .small {
+    font-size: 14px; text-transform: uppercase; letter-spacing: 0.3em;
+    color: var(--mint); margin-bottom: 12px;
+  }
+  .level-up-card .big {
+    font-family: 'Anton', sans-serif; font-size: 100px; line-height: 1;
+    background: var(--gold-grad); -webkit-background-clip: text; background-clip: text; color: transparent;
+    text-shadow: 0 0 80px rgba(255,184,0,0.5);
+  }
+  .level-up-card .desc {
+    font-size: 16px; color: var(--text-dim); margin-top: 8px;
+  }
+  .level-up-card .btn-primary { margin-top: 24px; }
+
+  /* ============ SHAKE ============ */
+  .shake { animation: shake 0.5s; }
+  @keyframes shake {
+    0%, 100% { transform: translate(0); }
+    20% { transform: translate(-4px, 2px); }
+    40% { transform: translate(4px, -2px); }
+    60% { transform: translate(-3px, 1px); }
+    80% { transform: translate(3px, -1px); }
+  }
+
+  /* ============ SETTINGS ============ */
+  .settings-row {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 14px; padding: 14px 16px; margin-bottom: 8px;
+    display: flex; align-items: center; gap: 12px;
+  }
+  .settings-row .icon { width: 32px; height: 32px; border-radius: 8px; background: rgba(0,0,0,0.3); display: flex; align-items: center; justify-content: center; }
+  .settings-row .body { flex: 1; min-width: 0; }
+  .settings-row .title { font-weight: 600; font-size: 14px; }
+  .settings-row .sub { font-size: 11px; color: var(--text-mute); margin-top: 2px; }
+
+  .switch {
+    width: 44px; height: 24px; background: rgba(255,255,255,0.08); border-radius: 99px;
+    position: relative; cursor: pointer; transition: background 0.2s;
+    border: 1px solid var(--border-strong);
+  }
+  .switch::after {
+    content: ''; position: absolute; top: 2px; left: 2px;
+    width: 18px; height: 18px; border-radius: 50%; background: white;
+    transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .switch.on { background: var(--gold-grad); border-color: transparent; }
+  .switch.on::after { left: 22px; }
+
+  /* ============ LOADER ============ */
+  #loader {
+    position: fixed; inset: 0; z-index: 500;
+    display: flex; align-items: center; justify-content: center;
+    background: var(--bg);
+  }
+  .loader-spin {
+    width: 48px; height: 48px;
+    border: 3px solid rgba(255,184,0,0.2);
+    border-top-color: var(--gold);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .hidden { display: none !important; }
+
+  /* iOS specific */
+  @supports (-webkit-touch-callout: none) {
+    body { min-height: -webkit-fill-available; }
+  }
+</style>
+</head>
+<body>
+<div style="position:fixed;left:0;right:0;top:0;z-index:9999;background:#F3CF52;color:#1E1E1C;font:600 13px/1.3 system-ui,sans-serif;padding:9px 14px;text-align:center;">
+  Archiwum starej wersji — tylko podgląd, zmiany się nie zapisują. <a href="../app/" style="color:#1E1E1C;">Otwórz Pulpit →</a>
+</div>
+<div style="height:38px"></div>
+  <div class="bg-layer"></div>
+  <div class="bg-grain"></div>
+
+  <div id="app">
+    <!-- ============ LOGIN ============ -->
+    <div id="login-screen">
+      <div class="login-logo">$</div>
+      <div>
+        <div class="login-title">Personal<br/><span>Dashboard</span></div>
+        <div class="login-sub" style="margin-top: 12px;">Twoja prywatna gra produktywności. Zaloguj się, żeby kontynuować.</div>
+      </div>
+      <div class="login-card">
+        <input class="input-field" type="email" id="email" placeholder="Email" autocomplete="email" />
+        <input class="input-field" type="password" id="password" placeholder="Hasło" autocomplete="current-password" />
+        <button class="btn btn-primary" id="loginBtn">Zaloguj się</button>
+        <div class="login-toggle" id="toggleAuth">Pierwszy raz? <b>Załóż konto</b></div>
+        <div class="login-error" id="loginError"></div>
+      </div>
+    </div>
+
+    <!-- ============ MAIN APP ============ -->
+    <div id="main-app" class="hidden" style="display: contents;">
+      <div id="header">
+        <div class="header-top">
+          <div class="greeting" id="greeting">Witaj, <b>...</b></div>
+          <div class="icon-btn" id="settingsBtn" title="Ustawienia">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          </div>
+        </div>
+        <div class="stats-row">
+          <div class="stat-card stat-coins">
+            <div class="label">Coiny</div>
+            <div class="value" id="coinsDisplay">0</div>
+          </div>
+          <div class="stat-card stat-level">
+            <div class="label">Level <span id="levelDisplay" style="color:white;">1</span></div>
+            <div class="value mono" style="font-size:14px;" id="xpDisplay">0/100 XP</div>
+            <div class="xp-bar"><div class="xp-fill" id="xpFill" style="width: 0%"></div></div>
+          </div>
+          <div class="stat-card stat-streak">
+            <div class="label">Streak</div>
+            <div class="value" id="streakDisplay">0</div>
+          </div>
+        </div>
+        <div class="tabs">
+          <button class="tab active" data-view="tasks">Taski</button>
+          <button class="tab" data-view="shop">Sklep</button>
+          <button class="tab" data-view="money">Kasa</button>
+          <button class="tab" data-view="stats">Staty</button>
+          <button class="tab" data-view="achievements">Achv</button>
+        </div>
+      </div>
+
+      <div id="content">
+        <!-- TASKS VIEW -->
+        <div class="view active" id="view-tasks">
+          <div class="chip-row" id="categoryFilters"></div>
+          <div id="taskList"></div>
+        </div>
+
+        <!-- SHOP VIEW -->
+        <div class="view" id="view-shop">
+          <div class="section-head">
+            <div class="section-title">Sklep nagród</div>
+            <button class="btn btn-ghost" id="addShopItemBtn" style="font-size:11px; padding:8px 12px;">+ Dodaj</button>
+          </div>
+          <div id="shopList" class="shop-grid"></div>
+        </div>
+
+        <!-- MONEY VIEW -->
+        <div class="view" id="view-money">
+          <div class="section-head">
+            <div class="section-title">Zarobki</div>
+            <button class="btn btn-ghost" id="addEarningBtn" style="font-size:11px; padding:8px 12px;">+ Dodaj</button>
+          </div>
+          <div class="stat-block">
+            <div class="money-hero">
+              <div class="money-hero-label" id="moneyMonthLabel">Ten miesiąc</div>
+              <div class="money-hero-value" id="moneyThisMonth">0 zł</div>
+              <div class="money-hero-sub" id="moneyTrend"></div>
+              <div class="goal-box" id="goalBox"></div>
+            </div>
+            <div class="big-stats" style="margin-top:14px;">
+              <div class="big-stat"><div class="big-stat-label">Łącznie</div><div class="big-stat-value gold" id="moneyTotal">0 zł</div></div>
+              <div class="big-stat"><div class="big-stat-label">Średnio / mies</div><div class="big-stat-value blue" id="moneyAvg">0 zł</div></div>
+              <div class="big-stat"><div class="big-stat-label">Najlepszy mies</div><div class="big-stat-value green" id="moneyBest">0 zł</div></div>
+              <div class="big-stat"><div class="big-stat-label">Wpisów</div><div class="big-stat-value purple" id="moneyCount">0</div></div>
+            </div>
+          </div>
+          <div class="stat-block">
+            <div style="display:flex; justify-content:space-between; align-items:baseline; gap:8px; margin-bottom:4px;">
+              <div class="stat-block-title" id="moneyMainTitle" style="margin-bottom:0;">Ten miesiąc</div>
+              <div class="money-range-total" id="moneyMainTotal">0 zł</div>
+            </div>
+            <div class="chip-row money-range-chips" id="moneyRangeChips"></div>
+            <div id="moneyMainChart" class="chart-canvas" style="margin-top:16px;"></div>
+          </div>
+          <div class="stat-block">
+            <div class="section-head" style="margin-bottom:12px;">
+              <div class="stat-block-title" style="margin-bottom:0;">Twoje wykresy</div>
+              <button class="btn btn-ghost" id="addChartBtn" style="font-size:11px; padding:8px 12px;">+ Wykres</button>
+            </div>
+            <div id="moneyCustomCharts" class="mini-chart-grid"></div>
+          </div>
+          <div class="stat-block">
+            <div class="stat-block-title">Wg źródła</div>
+            <div id="moneySourceStats"></div>
+          </div>
+          <div class="stat-block">
+            <div class="stat-block-title">Historia</div>
+            <div id="moneyList"></div>
+          </div>
+        </div>
+
+        <!-- STATS VIEW -->
+        <div class="view" id="view-stats">
+          <div class="section-head">
+            <div class="section-title">Statystyki</div>
+          </div>
+          <div class="stat-block">
+            <div class="stat-block-title">Łączne wyniki</div>
+            <div class="big-stats">
+              <div class="big-stat"><div class="big-stat-label">Coiny zarobione</div><div class="big-stat-value gold" id="statTotalCoins">0</div></div>
+              <div class="big-stat"><div class="big-stat-label">Coiny wydane</div><div class="big-stat-value red" id="statSpentCoins">0</div></div>
+              <div class="big-stat"><div class="big-stat-label">Taski zrobione</div><div class="big-stat-value mint" id="statTasksDone">0</div></div>
+              <div class="big-stat"><div class="big-stat-label">Best streak</div><div class="big-stat-value purple" id="statBestStreak">0</div></div>
+            </div>
+          </div>
+          <div class="stat-block">
+            <div class="stat-block-title">Ostatnie 7 dni — coiny</div>
+            <div class="chart-bars" id="chart7d" style="margin-top: 20px; margin-bottom: 20px;"></div>
+          </div>
+          <div class="stat-block">
+            <div class="stat-block-title">Wg kategorii</div>
+            <div id="catStats"></div>
+          </div>
+        </div>
+
+        <!-- ACHIEVEMENTS VIEW -->
+        <div class="view" id="view-achievements">
+          <div class="section-head">
+            <div class="section-title">Osiągnięcia</div>
+            <div style="font-size:11px; color:var(--text-mute);" id="achCount">0/0</div>
+          </div>
+          <div class="ach-grid" id="achList"></div>
+        </div>
+      </div>
+
+      <button class="fab" id="fab" title="Dodaj task">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M12 5v14M5 12h14"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- ============ MODALS ============ -->
+  <div class="modal-backdrop" id="modalBackdrop">
+    <div class="modal" id="modal"><div class="modal-handle"></div><div id="modalContent"></div></div>
+  </div>
+
+  <!-- ============ EFFECTS LAYER ============ -->
+  <div id="big-win"><div class="big-win-text" id="bigWinText">BIG WIN!<span class="sub" id="bigWinSub">+100</span></div></div>
+  <div id="level-up">
+    <div class="level-up-card">
+      <div class="small">Level Up!</div>
+      <div class="big" id="levelUpNum">2</div>
+      <div class="desc" id="levelUpDesc">Nowy poziom odblokowany</div>
+      <button class="btn btn-primary" onclick="document.getElementById('level-up').classList.remove('show')">Lecimy dalej</button>
+    </div>
+  </div>
+  <canvas id="particles"></canvas>
+  <div id="toasts"></div>
+
+  <!-- ============ LOADER ============ -->
+  <div id="loader"><div class="loader-spin"></div></div>
+
+  <!-- ============ FIREBASE & APP JS ============ -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+    import {
+      getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword,
+      onAuthStateChanged, signOut
+    } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+    import {
+      getFirestore, doc, getDoc, setDoc, onSnapshot, serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+    // ============================================================
+    // === PASTE YOUR FIREBASE CONFIG HERE ===
+    // ============================================================
+const firebaseConfig = {
+
+  apiKey: "AIzaSyCIaVBigTYEg9EAibSerc2MK2Ev1cfih1o",
+
+  authDomain: "dashboard-8361e.firebaseapp.com",
+
+  projectId: "dashboard-8361e",
+
+  storageBucket: "dashboard-8361e.firebasestorage.app",
+
+  messagingSenderId: "19270555017",
+
+  appId: "1:19270555017:web:11be259f30f6163cc3bd58",
+
+  measurementId: "G-D6DE27F7VQ"
+
+};
+
+    // ============================================================
+
+    const fbApp = initializeApp(firebaseConfig);
+    const auth = getAuth(fbApp);
+    const db = getFirestore(fbApp);
+
+    // ============================================================
+    // STATE
+    // ============================================================
+    const DEFAULT_STATE = {
+      coins: 0,
+      totalCoinsEarned: 0,
+      totalCoinsSpent: 0,
+      xp: 0,
+      level: 1,
+      streak: 0,
+      bestStreak: 0,
+      lastActiveDate: null,
+      tasksCompleted: 0,
+      tasks: [],           // {id, title, categoryId, coinReward, type: 'oneoff'|'daily'|'weekly', createdAt, completed, lastCompletedAt}
+      categories: [],      // {id, name, color, emoji}
+      shopItems: [],       // {id, name, emoji, description, price, owned, ownedCount}
+      achievements: {},    // {achId: {unlockedAt}}
+      history: [],         // {date: 'YYYY-MM-DD', coins: N}
+      earnings: [],        // {id, amount, note, source, date: 'YYYY-MM-DD', createdAt}
+      moneyCharts: [],     // {id, title, metric:'sum'|'source'|'count', range, source:'' , createdAt}
+      moneySources: [],    // własne źródła zarobku {name, emoji}
+      moneyGoal: 0,        // monthly earnings target in zł (0 = brak)
+      goalHitMonth: null,  // 'YYYY-MM' — miesiąc, w którym cel już świętowany
+      goalsHitTotal: 0,    // ile miesięcy z osiągniętym celem
+      categoryStats: {},   // {catId: count}
+      settings: { sound: true, vibrate: true },
+      createdAt: null
+    };
+    let state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+    let unsub = null;
+    let saveTimer = null;
+    let user = null;
+
+    // ============================================================
+    // ACHIEVEMENTS DEFINITIONS
+    // ============================================================
+    const ACHIEVEMENTS = [
+      { id: 'first_task', emoji: '🎯', name: 'Pierwszy krok', desc: 'Zrób pierwszy task', check: s => s.tasksCompleted >= 1 },
+      { id: 'tasks_10',  emoji: '🔥', name: 'Rozkręcasz się', desc: '10 tasków', check: s => s.tasksCompleted >= 10 },
+      { id: 'tasks_50',  emoji: '⚡', name: 'Maszyna', desc: '50 tasków', check: s => s.tasksCompleted >= 50 },
+      { id: 'tasks_100', emoji: '💎', name: 'Setka', desc: '100 tasków', check: s => s.tasksCompleted >= 100 },
+      { id: 'tasks_500', emoji: '👑', name: 'Król', desc: '500 tasków', check: s => s.tasksCompleted >= 500 },
+      { id: 'coins_100',  emoji: '🪙', name: 'Pierwsza setka', desc: '100 coinów', check: s => s.totalCoinsEarned >= 100 },
+      { id: 'coins_1k',   emoji: '💰', name: 'Tysiąc', desc: '1 000 coinów', check: s => s.totalCoinsEarned >= 1000 },
+      { id: 'coins_10k',  emoji: '🏆', name: 'Dziesięć tysi', desc: '10 000 coinów', check: s => s.totalCoinsEarned >= 10000 },
+      { id: 'streak_3',  emoji: '🌶️', name: 'Trzy dni', desc: '3 dni z rzędu', check: s => s.streak >= 3 || s.bestStreak >= 3 },
+      { id: 'streak_7',  emoji: '🔥', name: 'Tydzień', desc: '7 dni z rzędu', check: s => s.streak >= 7 || s.bestStreak >= 7 },
+      { id: 'streak_30', emoji: '🚀', name: 'Miesiąc', desc: '30 dni z rzędu', check: s => s.streak >= 30 || s.bestStreak >= 30 },
+      { id: 'streak_100',emoji: '⭐', name: 'Setka dni', desc: '100 dni z rzędu', check: s => s.bestStreak >= 100 },
+      { id: 'level_5',   emoji: '🌟', name: 'Level 5', desc: 'Osiągnij level 5', check: s => s.level >= 5 },
+      { id: 'level_10',  emoji: '✨', name: 'Level 10', desc: 'Osiągnij level 10', check: s => s.level >= 10 },
+      { id: 'level_25',  emoji: '💫', name: 'Level 25', desc: 'Osiągnij level 25', check: s => s.level >= 25 },
+      { id: 'first_buy', emoji: '🛍️', name: 'Wydatek', desc: 'Kup coś w sklepie', check: s => s.totalCoinsSpent >= 1 },
+      { id: 'spent_500', emoji: '💸', name: 'Wydany 500', desc: 'Wydaj 500 coinów', check: s => s.totalCoinsSpent >= 500 },
+      { id: 'rich',      emoji: '🤑', name: 'Bogacz', desc: '5 000 coinów na koncie', check: s => s.coins >= 5000 },
+      { id: 'cash_first', emoji: '💸', name: 'Pierwszy hajs', desc: 'Dodaj pierwszy zarobek', check: s => (s.earnings || []).length >= 1 },
+      { id: 'cash_1k',    emoji: '💵', name: 'Pierwszy tysiąc', desc: 'Zarób łącznie 1 000 zł', check: s => (s.earnings || []).reduce((a, e) => a + (e.amount || 0), 0) >= 1000 },
+      { id: 'cash_10k',   emoji: '💰', name: 'Pięciocyfrowo', desc: 'Zarób łącznie 10 000 zł', check: s => (s.earnings || []).reduce((a, e) => a + (e.amount || 0), 0) >= 10000 },
+      { id: 'goal_first', emoji: '🎯', name: 'Cel zaliczony', desc: 'Osiągnij cel miesięczny', check: s => (s.goalsHitTotal || 0) >= 1 },
+      { id: 'goal_6',     emoji: '🏹', name: 'Snajper', desc: 'Zalicz cel w 6 miesiącach', check: s => (s.goalsHitTotal || 0) >= 6 },
+    ];
+
+    // ============================================================
+    // LEVEL FORMULA: cumulative XP for level N = 50 * N * (N-1)
+    // L1=0, L2=100, L3=300, L4=600, L5=1000, L6=1500...
+    // ============================================================
+    function xpForLevel(n) { return 50 * n * (n - 1); }
+    function levelFromXp(xp) {
+      let lvl = 1;
+      while (xpForLevel(lvl + 1) <= xp) lvl++;
+      return lvl;
+    }
+
+    // ============================================================
+    // SOUNDS (Web Audio API)
+    // ============================================================
+    let audioCtx = null;
+    function getAudio() {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      return audioCtx;
+    }
+    function tone(freq, duration, type = 'sine', volume = 0.15, startTime = 0) {
+      if (!state.settings.sound) return;
+      try {
+        const ac = getAudio();
+        const o = ac.createOscillator();
+        const g = ac.createGain();
+        o.type = type; o.frequency.value = freq;
+        const t0 = ac.currentTime + startTime;
+        g.gain.setValueAtTime(0, t0);
+        g.gain.linearRampToValueAtTime(volume, t0 + 0.01);
+        g.gain.exponentialRampToValueAtTime(0.001, t0 + duration);
+        o.connect(g); g.connect(ac.destination);
+        o.start(t0); o.stop(t0 + duration);
+      } catch (e) {}
+    }
+    const SFX = {
+      tick: () => tone(800, 0.05, 'sine', 0.08),
+      coin: () => { tone(880, 0.08, 'sine', 0.12); tone(1320, 0.12, 'sine', 0.10, 0.05); },
+      bigCoin: () => {
+        const notes = [523, 659, 784, 1047];
+        notes.forEach((f, i) => tone(f, 0.12, 'sine', 0.12, i * 0.06));
+      },
+      jackpot: () => {
+        const notes = [392, 523, 659, 784, 1047, 1319];
+        notes.forEach((f, i) => tone(f, 0.18, 'triangle', 0.14, i * 0.05));
+        notes.forEach((f, i) => tone(f * 2, 0.22, 'sine', 0.08, i * 0.05 + 0.4));
+      },
+      levelUp: () => {
+        const seq = [523, 659, 784, 1047, 1319];
+        seq.forEach((f, i) => tone(f, 0.22, 'triangle', 0.16, i * 0.08));
+        seq.forEach((f, i) => tone(f * 1.5, 0.25, 'sine', 0.10, i * 0.08 + 0.4));
+      },
+      achievement: () => {
+        tone(659, 0.12, 'triangle', 0.14);
+        tone(880, 0.15, 'triangle', 0.14, 0.1);
+        tone(1319, 0.25, 'sine', 0.12, 0.22);
+      },
+      buy: () => { tone(440, 0.08, 'square', 0.10); tone(330, 0.12, 'square', 0.10, 0.06); tone(220, 0.18, 'sine', 0.10, 0.14); },
+      error: () => { tone(220, 0.08, 'square', 0.10); tone(180, 0.12, 'square', 0.10, 0.06); },
+    };
+
+    // ============================================================
+    // VIBRATION
+    // ============================================================
+    function vibrate(pattern) {
+      if (!state.settings.vibrate) return;
+      if (navigator.vibrate) navigator.vibrate(pattern);
+    }
+
+    // ============================================================
+    // PARTICLES (canvas)
+    // ============================================================
+    const canvas = document.getElementById('particles');
+    const ctx = canvas.getContext('2d');
+    function resizeCanvas() {
+      canvas.width = window.innerWidth * devicePixelRatio;
+      canvas.height = window.innerHeight * devicePixelRatio;
+      canvas.style.width = window.innerWidth + 'px';
+      canvas.style.height = window.innerHeight + 'px';
+      ctx.scale(devicePixelRatio, devicePixelRatio);
+    }
+    resizeCanvas();
+    window.addEventListener('resize', () => { ctx.setTransform(1, 0, 0, 1, 0, 0); resizeCanvas(); });
+
+    let particles = [];
+    function emitCoins(x, y, count = 12) {
+      for (let i = 0; i < count; i++) {
+        particles.push({
+          x, y,
+          vx: (Math.random() - 0.5) * 8,
+          vy: -Math.random() * 12 - 6,
+          gravity: 0.35,
+          life: 1, decay: 0.012 + Math.random() * 0.008,
+          size: 8 + Math.random() * 8,
+          rotation: Math.random() * Math.PI * 2,
+          rotSpeed: (Math.random() - 0.5) * 0.3,
+          type: 'coin'
+        });
+      }
+      requestAnimationFrame(tickParticles);
+    }
+    function emitConfetti(x, y, count = 40) {
+      const colors = ['#FFB800', '#FF7A00', '#FF3D5C', '#00F5A0', '#9D5BFF', '#FFD66B'];
+      for (let i = 0; i < count; i++) {
+        particles.push({
+          x, y,
+          vx: (Math.random() - 0.5) * 14,
+          vy: -Math.random() * 16 - 4,
+          gravity: 0.4,
+          life: 1, decay: 0.008,
+          size: 4 + Math.random() * 6,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          rotation: Math.random() * Math.PI * 2,
+          rotSpeed: (Math.random() - 0.5) * 0.4,
+          type: 'confetti'
+        });
+      }
+      requestAnimationFrame(tickParticles);
+    }
+    let particleRaf = null;
+    function tickParticles() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      particles = particles.filter(p => {
+        p.x += p.vx; p.y += p.vy; p.vy += p.gravity;
+        p.vx *= 0.99;
+        p.life -= p.decay;
+        p.rotation += p.rotSpeed;
+        if (p.life <= 0 || p.y > window.innerHeight + 50) return false;
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.rotation);
+        ctx.globalAlpha = Math.max(0, p.life);
+        if (p.type === 'coin') {
+          const grad = ctx.createLinearGradient(-p.size, -p.size, p.size, p.size);
+          grad.addColorStop(0, '#FFD66B'); grad.addColorStop(0.5, '#FFB800'); grad.addColorStop(1, '#FF7A00');
+          ctx.fillStyle = grad;
+          ctx.beginPath(); ctx.arc(0, 0, p.size, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = '#8a4a00'; ctx.lineWidth = 1.5; ctx.stroke();
+          ctx.fillStyle = '#8a4a00'; ctx.font = `bold ${p.size}px Anton`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.fillText('$', 0, 1);
+        } else {
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.size / 2, -p.size / 4, p.size, p.size / 2);
+        }
+        ctx.restore();
+        return true;
+      });
+      if (particles.length > 0) particleRaf = requestAnimationFrame(tickParticles);
+      else { ctx.clearRect(0, 0, canvas.width, canvas.height); particleRaf = null; }
+    }
+
+    // ============================================================
+    // UTILS
+    // ============================================================
+    const $ = sel => document.querySelector(sel);
+    const $$ = sel => document.querySelectorAll(sel);
+    function uid() { return Math.random().toString(36).slice(2, 9) + Date.now().toString(36); }
+    function today() { return new Date().toISOString().slice(0, 10); }
+    function startOfWeek() {
+      const d = new Date(); d.setHours(0, 0, 0, 0);
+      const day = d.getDay(); const diff = day === 0 ? -6 : 1 - day;
+      d.setDate(d.getDate() + diff);
+      return d.toISOString().slice(0, 10);
+    }
+    function fmtNum(n) {
+      n = Math.floor(n);
+      if (n >= 1000) return (n / 1000).toFixed(n >= 10000 ? 0 : 1).replace('.0', '') + 'k';
+      return String(n);
+    }
+
+    // ============================================================
+    // PERSIST
+    // ============================================================
+    function scheduleSave() {
+      if (saveTimer) clearTimeout(saveTimer);
+      saveTimer = setTimeout(save, 600);
+      updateWidgetFile();
+    }
+    // ARCHIWUM: ta wersja tylko wyświetla dane. Zapis jest wyłączony, żeby nie
+    // nadpisała zmian zrobionych w Pulpicie (../app/).
+    async function save() {
+      return;
+      if (!user) return;
+      try {
+        await setDoc(doc(db, 'users', user.uid), state);
+      } catch (e) {
+        console.error('Save failed', e);
+        toast('⚠️', 'Błąd zapisu', 'Sprawdź połączenie');
+      }
+    }
+    async function load() {
+      if (!user) return;
+      try {
+        const snap = await getDoc(doc(db, 'users', user.uid));
+        if (snap.exists()) {
+          state = Object.assign({}, JSON.parse(JSON.stringify(DEFAULT_STATE)), snap.data());
+          // Ensure all defaults are present
+          for (const k of Object.keys(DEFAULT_STATE)) {
+            if (state[k] === undefined) state[k] = JSON.parse(JSON.stringify(DEFAULT_STATE[k]));
+          }
+        } else {
+          state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+          state.createdAt = new Date().toISOString();
+          await save();
+        }
+      } catch (e) {
+        console.error('Load failed', e);
+      }
+    }
+
+    // ============================================================
+    // STREAK CHECK
+    // ============================================================
+    function updateStreakOnCompletion() {
+      const t = today();
+      if (state.lastActiveDate === t) return;
+      const yesterday = new Date(); yesterday.setDate(yesterday.getDate() - 1);
+      const y = yesterday.toISOString().slice(0, 10);
+      if (state.lastActiveDate === y) {
+        state.streak = (state.streak || 0) + 1;
+      } else {
+        state.streak = 1;
+      }
+      state.lastActiveDate = t;
+      if (state.streak > (state.bestStreak || 0)) state.bestStreak = state.streak;
+    }
+    function checkStreakReset() {
+      // If skipped a day, reset streak (run on load)
+      if (!state.lastActiveDate) return;
+      const t = new Date(today());
+      const last = new Date(state.lastActiveDate);
+      const diff = Math.floor((t - last) / (1000 * 60 * 60 * 24));
+      if (diff >= 2) state.streak = 0;
+    }
+    function resetDailyTasksIfNeeded() {
+      const t = today();
+      let changed = false;
+      state.tasks.forEach(task => {
+        if (task.type === 'daily' && task.lastCompletedAt) {
+          if (task.lastCompletedAt.slice(0, 10) !== t) { task.completed = false; changed = true; }
+        }
+        if (task.type === 'weekly' && task.lastCompletedAt) {
+          const wkStart = startOfWeek();
+          if (task.lastCompletedAt.slice(0, 10) < wkStart) { task.completed = false; changed = true; }
+        }
+      });
+      if (changed) scheduleSave();
+    }
+
+    // ============================================================
+    // RENDER
+    // ============================================================
+    function render() {
+      renderHeader();
+      renderTasks();
+      renderShop();
+      renderMoney();
+      renderStats();
+      renderAchievements();
+    }
+    function renderHeader() {
+      const cur = state.coins;
+      $('#coinsDisplay').textContent = fmtNum(cur);
+      $('#streakDisplay').textContent = state.streak || 0;
+      const streakCard = document.querySelector('.stat-streak');
+      streakCard.classList.toggle('has-streak', (state.streak || 0) > 0);
+
+      const lvl = state.level;
+      const xpStart = xpForLevel(lvl);
+      const xpEnd = xpForLevel(lvl + 1);
+      const xpInLvl = state.xp - xpStart;
+      const xpNeeded = xpEnd - xpStart;
+      $('#levelDisplay').textContent = lvl;
+      $('#xpDisplay').textContent = `${xpInLvl}/${xpNeeded} XP`;
+      $('#xpFill').style.width = `${Math.min(100, (xpInLvl / xpNeeded) * 100)}%`;
+    }
+    function renderTasks() {
+      // Filters (categories)
+      const filtersEl = $('#categoryFilters');
+      filtersEl.innerHTML = '';
+      const allChip = document.createElement('div');
+      allChip.className = 'chip' + (currentFilter === 'all' ? ' active' : '');
+      allChip.textContent = `Wszystkie · ${state.tasks.filter(t => !t.completed).length}`;
+      allChip.onclick = () => { currentFilter = 'all'; renderTasks(); };
+      filtersEl.appendChild(allChip);
+      state.categories.forEach(cat => {
+        const c = document.createElement('div');
+        c.className = 'chip' + (currentFilter === cat.id ? ' active' : '');
+        c.innerHTML = `<span class="dot" style="background:${cat.color}"></span> ${cat.emoji || ''} ${cat.name}`;
+        c.onclick = () => { currentFilter = cat.id; renderTasks(); };
+        filtersEl.appendChild(c);
+      });
+      const addCat = document.createElement('div');
+      addCat.className = 'chip';
+      addCat.style.cssText = 'border-style: dashed;';
+      addCat.innerHTML = '+ kategoria';
+      addCat.onclick = () => openCategoryModal();
+      filtersEl.appendChild(addCat);
+
+      // Task list
+      const list = $('#taskList');
+      list.innerHTML = '';
+      let tasks = state.tasks.filter(t => !t.completed);
+      if (currentFilter !== 'all') tasks = tasks.filter(t => t.categoryId === currentFilter);
+      tasks.sort((a, b) => (b.coinReward || 0) - (a.coinReward || 0));
+
+      if (tasks.length === 0) {
+        list.innerHTML = `
+          <div class="empty-state">
+            <div class="emoji">🎯</div>
+            <div class="text">
+              ${state.tasks.length === 0
+                ? 'Brak tasków. Kliknij <b>+</b> żeby dodać pierwszy.'
+                : 'Wszystko zrobione — bestia 🔥'}
+            </div>
+          </div>`;
+        return;
+      }
+
+      tasks.forEach(task => {
+        const cat = state.categories.find(c => c.id === task.categoryId);
+        const card = document.createElement('div');
+        card.className = 'task-card';
+        card.dataset.id = task.id;
+        card.innerHTML = `
+          <div class="task-checkbox" data-id="${task.id}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></div>
+          <div class="task-body">
+            <div class="task-title">${escapeHtml(task.title)}</div>
+            <div class="task-meta">
+              ${cat ? `<span class="task-cat-tag"><span class="dot" style="background:${cat.color}"></span>${cat.emoji || ''} ${escapeHtml(cat.name)}</span>` : ''}
+              ${task.type === 'daily' ? '<span class="task-recurring">🔄 Codziennie</span>' : ''}
+              ${task.type === 'weekly' ? '<span class="task-recurring">📅 Tygodniowo</span>' : ''}
+            </div>
+          </div>
+          <div class="task-coins"><span class="coin-icon">🪙</span>${task.coinReward}</div>
+          <div class="task-actions">
+            <div class="task-mini-btn danger" data-action="delete" data-id="${task.id}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg></div>
+          </div>
+        `;
+        list.appendChild(card);
+      });
+
+      list.onclick = e => {
+        const cb = e.target.closest('.task-checkbox');
+        const del = e.target.closest('[data-action="delete"]');
+        if (cb) { completeTask(cb.dataset.id, cb); return; }
+        if (del) { deleteTask(del.dataset.id); return; }
+      };
+    }
+    function renderShop() {
+      const list = $('#shopList');
+      list.innerHTML = '';
+      if (state.shopItems.length === 0) {
+        list.innerHTML = `<div class="empty-state" style="grid-column: 1/-1;"><div class="emoji">🛍️</div><div class="text">Pusty sklep. Kliknij <b>+ Dodaj</b> żeby dodać nagrodę.</div></div>`;
+        return;
+      }
+      state.shopItems.forEach(item => {
+        const canAfford = state.coins >= item.price;
+        const card = document.createElement('div');
+        card.className = 'shop-card';
+        card.innerHTML = `
+          <button class="shop-card-delete" data-action="del-shop" data-id="${item.id}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+          <div class="shop-icon">${item.emoji}</div>
+          <div class="shop-name">${escapeHtml(item.name)}</div>
+          <div class="shop-desc">${escapeHtml(item.description || '')}</div>
+          <button class="shop-price-btn ${!canAfford ? 'disabled' : ''}" data-action="buy" data-id="${item.id}">
+            <span style="font-size:14px;">🪙</span> ${item.price}
+          </button>
+          ${item.ownedCount > 0 ? `<div style="position:absolute; top:8px; left:8px; background:rgba(0,245,160,0.2); color:var(--mint); font-size:10px; font-weight:700; padding:3px 8px; border-radius:99px;">×${item.ownedCount}</div>` : ''}
+        `;
+        list.appendChild(card);
+      });
+      list.onclick = e => {
+        const buy = e.target.closest('[data-action="buy"]');
+        const del = e.target.closest('[data-action="del-shop"]');
+        if (buy) { buyItem(buy.dataset.id, buy); return; }
+        if (del) { deleteShopItem(del.dataset.id); return; }
+      };
+    }
+    function renderStats() {
+      $('#statTotalCoins').textContent = fmtNum(state.totalCoinsEarned);
+      $('#statSpentCoins').textContent = fmtNum(state.totalCoinsSpent);
+      $('#statTasksDone').textContent = fmtNum(state.tasksCompleted);
+      $('#statBestStreak').textContent = state.bestStreak || 0;
+
+      // 7-day chart
+      const chartEl = $('#chart7d');
+      chartEl.innerHTML = '';
+      const days = [];
+      for (let i = 6; i >= 0; i--) {
+        const d = new Date(); d.setDate(d.getDate() - i);
+        days.push(d.toISOString().slice(0, 10));
+      }
+      const dayLabels = ['Pn', 'Wt', 'Śr', 'Cz', 'Pt', 'Sb', 'Nd'];
+      const data = days.map(d => {
+        const entry = state.history.find(h => h.date === d);
+        return { date: d, coins: entry ? entry.coins : 0, label: dayLabels[(new Date(d).getDay() + 6) % 7] };
+      });
+      const max = Math.max(1, ...data.map(d => d.coins));
+      data.forEach(d => {
+        const bar = document.createElement('div');
+        bar.className = 'chart-bar' + (d.coins === 0 ? ' empty' : '');
+        bar.style.height = `${(d.coins / max) * 100}%`;
+        bar.innerHTML = `${d.coins > 0 ? `<div class="chart-bar-value">${d.coins}</div>` : ''}<div class="chart-bar-label">${d.label}</div>`;
+        chartEl.appendChild(bar);
+      });
+
+      // Per-category stats
+      const catEl = $('#catStats');
+      catEl.innerHTML = '';
+      const totalDone = Math.max(1, state.tasksCompleted);
+      if (state.categories.length === 0) {
+        catEl.innerHTML = '<div style="color:var(--text-mute); font-size:13px;">Brak kategorii.</div>';
+      } else {
+        state.categories.forEach(cat => {
+          const count = state.categoryStats[cat.id] || 0;
+          const pct = (count / totalDone) * 100;
+          const row = document.createElement('div');
+          row.className = 'cat-stat-row';
+          row.innerHTML = `
+            <div class="cat-stat-label">${cat.emoji || ''} ${escapeHtml(cat.name)}</div>
+            <div class="cat-stat-bar"><div class="cat-stat-fill" style="width:${pct}%; background:${cat.color};"></div></div>
+            <div class="cat-stat-count">${count}</div>
+          `;
+          catEl.appendChild(row);
+        });
+      }
+    }
+
+    // ============================================================
+    // MONEY / EARNINGS
+    // ============================================================
+    const MONTH_LABELS = ['Sty','Lut','Mar','Kwi','Maj','Cze','Lip','Sie','Wrz','Paź','Lis','Gru'];
+    const SOURCE_PRESETS = [
+      { name: 'Praca', emoji: '💼' },
+      { name: 'Freelance', emoji: '💻' },
+      { name: 'Korepetycje', emoji: '🎓' },
+      { name: 'Sprzedaż', emoji: '📦' },
+      { name: 'Prezent', emoji: '🎁' },
+      { name: 'Inwestycje', emoji: '📈' },
+      { name: 'Inne', emoji: '✨' },
+    ];
+    function sourceEmoji(name) {
+      const key = String(name || '').toLowerCase();
+      const p = SOURCE_PRESETS.find(s => s.name.toLowerCase() === key);
+      if (p) return p.emoji;
+      const c = (state.moneySources || []).find(s => s.name.toLowerCase() === key);
+      return c ? (c.emoji || '💸') : '💸';
+    }
+    // Presety + własne źródła (unikalne, bez duplikatów)
+    function allSourceDefs() {
+      const map = new Map();
+      SOURCE_PRESETS.forEach(s => map.set(s.name.toLowerCase(), { name: s.name, emoji: s.emoji }));
+      (state.moneySources || []).forEach(s => { if (s && s.name) map.set(s.name.toLowerCase(), { name: s.name, emoji: s.emoji || '💸' }); });
+      return [...map.values()];
+    }
+    function addSource(name, emoji) {
+      name = (name || '').trim(); if (!name) return;
+      const key = name.toLowerCase();
+      if (SOURCE_PRESETS.some(s => s.name.toLowerCase() === key)) return; // preset już istnieje
+      state.moneySources = state.moneySources || [];
+      const ex = state.moneySources.find(s => s.name.toLowerCase() === key);
+      if (ex) { ex.emoji = emoji || ex.emoji; } else state.moneySources.push({ name, emoji: emoji || '💸' });
+      scheduleSave();
+    }
+    function removeSource(name) {
+      state.moneySources = (state.moneySources || []).filter(s => s.name.toLowerCase() !== String(name).toLowerCase());
+      scheduleSave();
+    }
+    function monthKey(dateStr) { return String(dateStr).slice(0, 7); } // YYYY-MM
+    function monthKeyToLabel(key) {
+      const [y, m] = key.split('-');
+      return MONTH_LABELS[parseInt(m, 10) - 1] + " '" + y.slice(2);
+    }
+    function fmtMoney(n) {
+      const neg = n < 0; n = Math.round(Math.abs(n));
+      return (neg ? '-' : '') + n.toLocaleString('pl-PL') + ' zł';
+    }
+    function fmtMoneyShort(n) {
+      n = Math.round(n);
+      if (n >= 10000) return Math.round(n / 1000) + 'k';
+      if (n >= 1000) return (n / 1000).toFixed(1).replace('.0', '') + 'k';
+      return String(n);
+    }
+
+    // --- Ranges & categorical palette (validated for dark surface) ---
+    const MONEY_RANGES = [
+      { id: 'today',       label: 'Dziś' },
+      { id: 'yesterday',   label: 'Wczoraj' },
+      { id: 'thisWeek',    label: 'Ten tydzień' },
+      { id: 'thisMonth',   label: 'Ten miesiąc' },
+      { id: 'lastMonth',   label: 'Ostatni miesiąc' },
+      { id: 'last3Months', label: 'Ostatnie 3 mies.' },
+      { id: 'thisYear',    label: 'Ten rok' },
+      { id: 'lastYear',    label: 'Ostatni rok' },
+    ];
+    const MONEY_SERIES = ['#00F5A0', '#00C4FF', '#FFB800', '#9D5BFF', '#FF3D5C', '#FF7AB6', '#3DDC84', '#FF7A00'];
+    function seriesColor(i, name) { return name === 'Inne' ? '#7a7a88' : MONEY_SERIES[i % MONEY_SERIES.length]; }
+    const METRIC_LABELS = { sum: 'Suma zarobków', source: 'Podział wg źródła', count: 'Liczba wpisów' };
+    let chartUid = 0;
+
+    // --- Local date helpers ---
+    function localYmd(d) { return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; }
+    function addDays(d, n) { const x = new Date(d); x.setDate(x.getDate() + n); return x; }
+    function startOfWeekDate(d) { const x = new Date(d); x.setHours(0, 0, 0, 0); const day = x.getDay(); x.setDate(x.getDate() + (day === 0 ? -6 : 1 - day)); return x; }
+
+    function moneyRangeBounds(id) {
+      const now = new Date(); now.setHours(0, 0, 0, 0);
+      const Y = now.getFullYear(), M = now.getMonth();
+      switch (id) {
+        case 'today':       return { start: new Date(now), end: new Date(now) };
+        case 'yesterday':   return { start: addDays(now, -1), end: addDays(now, -1) };
+        case 'thisWeek':    { const s = startOfWeekDate(now); return { start: s, end: addDays(s, 6) }; }
+        case 'thisMonth':   return { start: new Date(Y, M, 1), end: new Date(Y, M + 1, 0) };
+        case 'lastMonth':   return { start: new Date(Y, M - 1, 1), end: new Date(Y, M, 0) };
+        case 'last3Months': return { start: new Date(Y, M - 2, 1), end: new Date(Y, M + 1, 0) };
+        case 'thisYear':    return { start: new Date(Y, 0, 1), end: new Date(Y, 11, 31) };
+        case 'lastYear':    return { start: new Date(Y - 1, 0, 1), end: new Date(Y - 1, 11, 31) };
+        default:            return { start: new Date(Y, M, 1), end: new Date(Y, M + 1, 0) };
+      }
+    }
+    // Time buckets for a range (single-day ranges handled separately as by-source)
+    function moneyBuckets(id) {
+      const { start, end } = moneyRangeBounds(id);
+      const now = new Date(); now.setHours(0, 0, 0, 0); const tk = localYmd(now);
+      const out = [];
+      if (id === 'thisWeek') {
+        const dl = ['Pn', 'Wt', 'Śr', 'Cz', 'Pt', 'So', 'Nd'];
+        for (let i = 0; i < 7; i++) { const d = addDays(start, i); out.push({ label: dl[i], start: d, end: d, isCur: localYmd(d) === tk }); }
+      } else if (id === 'thisMonth' || id === 'lastMonth') {
+        const days = Math.round((end - start) / 86400000) + 1;
+        for (let i = 0; i < days; i++) { const d = addDays(start, i); const day = d.getDate(); const lbl = (day === 1 || day % 5 === 0 || i === days - 1) ? String(day) : ''; out.push({ label: lbl, start: d, end: d, isCur: localYmd(d) === tk }); }
+      } else if (id === 'last3Months') {
+        let ws = startOfWeekDate(start); let idx = 0;
+        while (ws <= end) { const we = addDays(ws, 6); out.push({ label: `${ws.getDate()}.${ws.getMonth() + 1}`, start: new Date(ws), end: we, isCur: now >= ws && now <= we }); ws = addDays(ws, 7); idx++; }
+        out.forEach((b, i) => { if (i % 2 !== 0 && i !== out.length - 1) b.label = ''; });
+      } else if (id === 'thisYear' || id === 'lastYear') {
+        const yr = start.getFullYear();
+        for (let m = 0; m < 12; m++) out.push({ label: MONTH_LABELS[m], start: new Date(yr, m, 1), end: new Date(yr, m + 1, 0), isCur: yr === now.getFullYear() && m === now.getMonth() });
+      }
+      return out;
+    }
+
+    // Core: compute a chart dataset from (range, metric, sourceFilter)
+    function computeMoney(rangeId, metric, sourceFilter) {
+      const { start, end } = moneyRangeBounds(rangeId);
+      const s0 = localYmd(start), e0 = localYmd(end);
+      let entries = (state.earnings || []).filter(e => e.date >= s0 && e.date <= e0);
+      if (sourceFilter) entries = entries.filter(e => (((e.source || '').trim()) || 'Inne') === sourceFilter);
+      const total = entries.reduce((a, e) => a + (e.amount || 0), 0);
+      const count = entries.length;
+      const rangeLabel = (MONEY_RANGES.find(r => r.id === rangeId) || {}).label || '';
+
+      if (metric === 'source') {
+        const by = {};
+        entries.forEach(e => { const k = ((e.source || '').trim()) || 'Inne'; by[k] = (by[k] || 0) + (e.amount || 0); });
+        let slices = Object.entries(by).map(([name, value]) => ({ name, value })).sort((a, b) => b.value - a.value);
+        if (slices.length > 8) { const head = slices.slice(0, 7); const rest = slices.slice(7).reduce((a, s) => a + s.value, 0); head.push({ name: 'Inne', value: rest }); slices = head; }
+        return { mode: 'donut', slices, total, count, rangeLabel, metric, empty: total <= 0 };
+      }
+
+      const single = rangeId === 'today' || rangeId === 'yesterday';
+      let buckets;
+      if (single) {
+        const by = {};
+        entries.forEach(e => { const k = ((e.source || '').trim()) || 'Inne'; if (!by[k]) by[k] = { sum: 0, n: 0 }; by[k].sum += (e.amount || 0); by[k].n++; });
+        buckets = Object.entries(by).map(([name, v]) => ({ label: sourceEmoji(name), full: name, value: metric === 'count' ? v.n : v.sum, isCur: false })).sort((a, b) => b.value - a.value);
+      } else {
+        buckets = moneyBuckets(rangeId).map(d => {
+          const ds = localYmd(d.start), de = localYmd(d.end);
+          const es = entries.filter(e => e.date >= ds && e.date <= de);
+          const val = metric === 'count' ? es.length : es.reduce((a, e) => a + (e.amount || 0), 0);
+          const full = ds === de ? `${d.start.getDate()}.${d.start.getMonth() + 1}` : `${d.start.getDate()}.${d.start.getMonth() + 1}–${d.end.getDate()}.${d.end.getMonth() + 1}`;
+          return { label: d.label, full, value: val, isCur: d.isCur };
+        });
+      }
+      const mode = (single || rangeId === 'thisWeek' || rangeId === 'thisYear' || rangeId === 'lastYear') ? 'bars' : 'line';
+      return { mode, buckets, total, count, rangeLabel, metric, empty: (metric === 'count' ? count : total) <= 0 };
+    }
+
+    // --- Tooltip ---
+    let tipTimer = null;
+    function chartTipEl() { let t = document.getElementById('chartTip'); if (!t) { t = document.createElement('div'); t.id = 'chartTip'; document.body.appendChild(t); } return t; }
+    function showChartTip(ev, text) {
+      const t = chartTipEl(); t.textContent = text; t.style.display = 'block';
+      const x = (ev.clientX != null) ? ev.clientX : (ev.touches && ev.touches[0] ? ev.touches[0].clientX : window.innerWidth / 2);
+      const y = (ev.clientY != null) ? ev.clientY : (ev.touches && ev.touches[0] ? ev.touches[0].clientY : 100);
+      t.style.left = Math.max(40, Math.min(window.innerWidth - 40, x)) + 'px';
+      t.style.top = Math.max(30, y - 12) + 'px';
+      clearTimeout(tipTimer); tipTimer = setTimeout(hideChartTip, 1600);
+    }
+    function hideChartTip() { const t = document.getElementById('chartTip'); if (t) t.style.display = 'none'; }
+    function tipText(metric, label, value) { return `${label}: ${metric === 'count' ? value + ' wpis.' : fmtMoney(value)}`; }
+
+    // --- Renderers ---
+    function drawChart(container, cfg) {
+      const res = computeMoney(cfg.range, cfg.metric, cfg.source || '');
+      container.innerHTML = '';
+      if (res.empty) { container.innerHTML = '<div class="chart-empty">Brak danych w tym okresie</div>'; return res; }
+      if (res.mode === 'donut') renderDonut(container, res);
+      else if (res.mode === 'line') renderLine(container, res);
+      else renderBars(container, res);
+      return res;
+    }
+
+    function renderBars(container, res) {
+      const wrap = document.createElement('div'); wrap.className = 'chart-bars' + (res.buckets.length <= 3 ? ' few' : ''); wrap.style.height = '100%';
+      const maxVal = Math.max(1, ...res.buckets.map(b => b.value));
+      const maxBar = Math.max(0, ...res.buckets.map(b => b.value));
+      const showVals = res.buckets.length <= 12;
+      res.buckets.forEach(b => {
+        const bar = document.createElement('div');
+        const isBest = b.value > 0 && b.value === maxBar;
+        bar.className = 'chart-bar money' + (b.value === 0 ? ' empty' : '') + (isBest ? ' best' : '');
+        bar.style.height = `${(b.value / maxVal) * 100}%`;
+        const valTxt = res.metric === 'count' ? String(b.value) : fmtMoneyShort(b.value);
+        bar.innerHTML = `${showVals && b.value > 0 ? `<div class="chart-bar-value">${valTxt}</div>` : ''}${b.label ? `<div class="chart-bar-label">${escapeHtml(b.label)}</div>` : ''}`;
+        const tt = ev => showChartTip(ev, tipText(res.metric, b.full || b.label || '', b.value));
+        bar.addEventListener('pointerenter', tt);
+        bar.addEventListener('click', ev => { tt(ev); vibrate(4); });
+        bar.addEventListener('pointerleave', hideChartTip);
+        wrap.appendChild(bar);
+      });
+      container.appendChild(wrap);
+    }
+
+    function renderLine(container, res) {
+      const n = res.buckets.length;
+      const vals = res.buckets.map(b => b.value);
+      const max = Math.max(1, ...vals);
+      const W = 300, H = 140, pad = 6;
+      const x = i => n <= 1 ? W / 2 : (i / (n - 1)) * W;
+      const y = v => H - pad - (v / max) * (H - pad * 2);
+      const pts = res.buckets.map((b, i) => `${x(i).toFixed(1)},${y(b.value).toFixed(1)}`);
+      const gid = 'lg' + (++chartUid);
+      const line = 'M' + pts.join(' L');
+      const area = `M${x(0).toFixed(1)},${H} L` + pts.join(' L') + ` L${x(n - 1).toFixed(1)},${H} Z`;
+      const wrap = document.createElement('div'); wrap.className = 'line-wrap';
+      const plot = document.createElement('div'); plot.className = 'line-plot';
+      plot.innerHTML = `
+        <svg class="line-svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">
+          <defs><linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#00F5A0" stop-opacity="0.32"/>
+            <stop offset="1" stop-color="#00F5A0" stop-opacity="0"/>
+          </linearGradient></defs>
+          <path d="${area}" fill="url(#${gid})"/>
+          <path d="${line}" fill="none" stroke="#00F5A0" stroke-width="2.5" vector-effect="non-scaling-stroke" stroke-linejoin="round" stroke-linecap="round"/>
+        </svg>`;
+      res.buckets.forEach((b, i) => {
+        const dot = document.createElement('div');
+        dot.className = 'line-dot' + (b.isCur ? ' cur' : '') + (b.value === max && b.value > 0 ? ' peak' : '');
+        dot.style.left = (n <= 1 ? 50 : (i / (n - 1)) * 100) + '%';
+        dot.style.top = (y(b.value) / H * 100) + '%';
+        const tt = ev => showChartTip(ev, tipText(res.metric, b.full || b.label || '', b.value));
+        dot.addEventListener('pointerenter', tt);
+        dot.addEventListener('click', ev => { tt(ev); vibrate(4); });
+        dot.addEventListener('pointerleave', hideChartTip);
+        plot.appendChild(dot);
+      });
+      const labels = document.createElement('div'); labels.className = 'line-labels';
+      res.buckets.forEach((b, i) => { if (!b.label) return; const sp = document.createElement('span'); sp.textContent = b.label; sp.style.left = (n <= 1 ? 50 : (i / (n - 1)) * 100) + '%'; labels.appendChild(sp); });
+      wrap.appendChild(plot); wrap.appendChild(labels);
+      container.appendChild(wrap);
+    }
+
+    function renderDonut(container, res) {
+      const slices = res.slices;
+      const total = res.total || slices.reduce((a, s) => a + s.value, 0);
+      const cx = 60, cy = 60, R = 46, sw = 16, C = 2 * Math.PI * R;
+      const gap = slices.length > 1 ? 2 : 0;
+      let off = 0;
+      const segs = slices.map((s, i) => {
+        const frac = total > 0 ? s.value / total : 0;
+        const len = Math.max(0, frac * C - gap);
+        const seg = `<circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="${seriesColor(i, s.name)}" stroke-width="${sw}" stroke-dasharray="${len.toFixed(2)} ${(C - len).toFixed(2)}" stroke-dashoffset="${(-off).toFixed(2)}" transform="rotate(-90 ${cx} ${cy})" class="donut-seg" data-i="${i}"/>`;
+        off += frac * C;
+        return seg;
+      }).join('');
+      const legend = slices.map((s, i) => `
+        <div class="donut-leg" data-i="${i}">
+          <span class="dot" style="background:${seriesColor(i, s.name)}"></span>
+          <span class="nm">${sourceEmoji(s.name)} ${escapeHtml(s.name)}</span>
+          <span class="vl">${fmtMoney(s.value)}</span>
+        </div>`).join('');
+      const wrap = document.createElement('div'); wrap.className = 'donut-wrap';
+      wrap.innerHTML = `
+        <div class="donut-box">
+          <svg viewBox="0 0 120 120">${segs}
+            <text x="60" y="58" text-anchor="middle" class="donut-total">${fmtMoneyShort(total)}</text>
+            <text x="60" y="74" text-anchor="middle" class="donut-sub">zł łącznie</text>
+          </svg>
+        </div>
+        <div class="donut-legend">${legend}</div>`;
+      container.appendChild(wrap);
+      wrap.querySelectorAll('.donut-seg, .donut-leg').forEach(el => {
+        const i = parseInt(el.dataset.i, 10); const s = slices[i];
+        const pct = total > 0 ? Math.round((s.value / total) * 100) : 0;
+        const tt = ev => showChartTip(ev, `${sourceEmoji(s.name)} ${s.name}: ${fmtMoney(s.value)} (${pct}%)`);
+        el.addEventListener('pointerenter', tt);
+        el.addEventListener('click', ev => { tt(ev); vibrate(4); });
+        el.addEventListener('pointerleave', hideChartTip);
+      });
+    }
+
+    function renderMoney() {
+      const earnings = state.earnings || [];
+      const total = earnings.reduce((s, e) => s + (e.amount || 0), 0);
+
+      // Group by month
+      const byMonth = {};
+      earnings.forEach(e => { const k = monthKey(e.date); byMonth[k] = (byMonth[k] || 0) + (e.amount || 0); });
+      const monthKeys = Object.keys(byMonth).sort();
+      const curKey = today().slice(0, 7);
+      const prevD = new Date(); prevD.setDate(1); prevD.setMonth(prevD.getMonth() - 1);
+      const prevKey = prevD.toISOString().slice(0, 7);
+      const thisMonth = byMonth[curKey] || 0;
+      const prevMonth = byMonth[prevKey] || 0;
+      const bestMonth = monthKeys.length ? Math.max(...monthKeys.map(k => byMonth[k])) : 0;
+      const monthsActive = monthKeys.length || 1;
+      const avg = total / monthsActive;
+
+      $('#moneyThisMonth').textContent = fmtMoney(thisMonth);
+      $('#moneyTotal').textContent = fmtMoney(total);
+      $('#moneyAvg').textContent = fmtMoney(avg);
+      $('#moneyBest').textContent = fmtMoney(bestMonth);
+      $('#moneyCount').textContent = fmtNum(earnings.length);
+
+      // Trend vs previous month
+      const trendEl = $('#moneyTrend');
+      if (prevMonth > 0) {
+        const pct = Math.round(((thisMonth - prevMonth) / prevMonth) * 100);
+        const cls = pct > 0 ? 'up' : (pct < 0 ? 'down' : 'flat');
+        const arrow = pct > 0 ? '▲' : (pct < 0 ? '▼' : '▬');
+        trendEl.innerHTML = `<span class="money-trend ${cls}">${arrow} ${Math.abs(pct)}%</span> vs poprzedni mies. (${fmtMoney(prevMonth)})`;
+      } else if (thisMonth > 0) {
+        trendEl.innerHTML = `<span class="money-trend up">★ nowy miesiąc</span> — leć dalej!`;
+      } else {
+        trendEl.innerHTML = `<span class="money-trend flat">Brak wpisów w tym miesiącu</span>`;
+      }
+
+      // Monthly goal + progress
+      renderGoal(thisMonth);
+
+      // Main chart with range selector
+      renderMoneyRangeChips();
+      const mainRes = drawChart($('#moneyMainChart'), { range: moneyMainRange, metric: 'sum', source: '' });
+      $('#moneyMainTitle').textContent = (MONEY_RANGES.find(r => r.id === moneyMainRange) || {}).label || '';
+      $('#moneyMainTotal').textContent = fmtMoney(mainRes.total);
+
+      // Custom charts
+      renderCustomCharts();
+
+      // By source
+      const srcEl = $('#moneySourceStats');
+      srcEl.innerHTML = '';
+      if (earnings.length === 0) {
+        srcEl.innerHTML = '<div style="color:var(--text-mute); font-size:13px;">Brak danych. Dodaj pierwszy zarobek 💸</div>';
+      } else {
+        const bySource = {};
+        earnings.forEach(e => { const s = (e.source || 'Inne').trim() || 'Inne'; bySource[s] = (bySource[s] || 0) + (e.amount || 0); });
+        const sorted = Object.entries(bySource).sort((a, b) => b[1] - a[1]);
+        const maxSrc = Math.max(1, ...sorted.map(s => s[1]));
+        sorted.forEach(([name, amt]) => {
+          const pct = (amt / maxSrc) * 100;
+          const row = document.createElement('div');
+          row.className = 'cat-stat-row';
+          row.innerHTML = `
+            <div class="cat-stat-label">${sourceEmoji(name)} ${escapeHtml(name)}</div>
+            <div class="cat-stat-bar"><div class="cat-stat-fill" style="width:${pct}%; background:linear-gradient(90deg,#00897a,#00F5A0);"></div></div>
+            <div class="cat-stat-count" style="min-width:64px;">${fmtMoney(amt)}</div>
+          `;
+          srcEl.appendChild(row);
+        });
+      }
+
+      // History list (newest first)
+      const listEl = $('#moneyList');
+      listEl.innerHTML = '';
+      if (earnings.length === 0) {
+        listEl.innerHTML = `
+          <div class="empty-state" style="padding:30px 20px;">
+            <div class="emoji">💸</div>
+            <div class="text">Zacznij liczyć kasę.<br>Kliknij <b>+ Dodaj</b> i wpisz ile zarobiłeś i za co.</div>
+          </div>`;
+      } else {
+        const sorted = [...earnings].sort((a, b) => (b.date + b.createdAt).localeCompare(a.date + a.createdAt));
+        sorted.slice(0, 50).forEach(e => {
+          const src = (e.source || '').trim();
+          const row = document.createElement('div');
+          row.className = 'money-entry';
+          row.innerHTML = `
+            <div class="me-emoji">${sourceEmoji(src)}</div>
+            <div class="me-mid">
+              <div class="me-note">${escapeHtml(e.note || src || 'Zarobek')}</div>
+              <div class="me-meta">${fmtDateNice(e.date)}${src ? ' · ' + escapeHtml(src) : ''}</div>
+            </div>
+            <div class="me-amount">+${fmtMoney(e.amount)}</div>
+            <div class="me-del" data-action="del-earning" data-id="${e.id}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg></div>
+          `;
+          listEl.appendChild(row);
+        });
+        listEl.onclick = ev => {
+          const del = ev.target.closest('[data-action="del-earning"]');
+          if (del) deleteEarning(del.dataset.id);
+        };
+      }
+    }
+
+    function fmtDateNice(dateStr) {
+      const d = new Date(dateStr + 'T00:00:00');
+      const t = today();
+      const y = new Date(); y.setDate(y.getDate() - 1);
+      if (dateStr === t) return 'Dziś';
+      if (dateStr === y.toISOString().slice(0, 10)) return 'Wczoraj';
+      return `${d.getDate()} ${MONTH_LABELS[d.getMonth()].toLowerCase()}`;
+    }
+
+    function renderMoneyRangeChips() {
+      const el = $('#moneyRangeChips'); el.innerHTML = '';
+      MONEY_RANGES.forEach(r => {
+        const c = document.createElement('div');
+        c.className = 'chip' + (r.id === moneyMainRange ? ' active' : '');
+        c.textContent = r.label;
+        c.onclick = () => { moneyMainRange = r.id; SFX.tick(); vibrate(5); renderMoney(); };
+        el.appendChild(c);
+      });
+    }
+
+    function sumMonth(key) {
+      return (state.earnings || []).reduce((a, e) => a + (monthKey(e.date) === key ? (e.amount || 0) : 0), 0);
+    }
+
+    function renderGoal(thisMonth) {
+      const box = $('#goalBox');
+      const goal = state.moneyGoal || 0;
+      if (goal <= 0) {
+        box.innerHTML = `<button class="goal-set-btn">🎯 Ustaw cel miesięczny</button>`;
+        box.querySelector('.goal-set-btn').onclick = openGoalModal;
+        return;
+      }
+      const pct = Math.min(100, (thisMonth / goal) * 100);
+      const pctRaw = Math.round((thisMonth / goal) * 100);
+      const done = thisMonth >= goal;
+      const remaining = goal - thisMonth;
+      box.innerHTML = `
+        <div class="goal-progress">
+          <div class="goal-head">
+            <span class="goal-title">🎯 Cel miesiąca <span class="goal-edit">· edytuj</span></span>
+            <span class="goal-nums">${fmtMoney(thisMonth)} / ${fmtMoney(goal)}</span>
+          </div>
+          <div class="goal-bar"><div class="goal-fill ${done ? 'complete' : ''}" style="width:${pct}%"></div></div>
+          <div class="goal-foot">
+            <span class="pct">${pctRaw}%</span>
+            ${done
+              ? `<span class="done">🎉 Cel osiągnięty!${thisMonth > goal ? ' +' + fmtMoney(thisMonth - goal) + ' ponad' : ''}</span>`
+              : `<span>zostało ${fmtMoney(remaining)}</span>`}
+          </div>
+        </div>`;
+      box.querySelector('.goal-progress').onclick = openGoalModal;
+    }
+
+    function openGoalModal() {
+      const cur = state.moneyGoal || 0;
+      const PRESETS = [500, 1000, 2000, 3000, 5000];
+      const html = `
+        <div class="modal-title">Cel miesięczny</div>
+        <div class="modal-row">
+          <div class="modal-label">Ile chcesz zarobić w miesiącu (zł)</div>
+          <input class="input-field mono" type="number" id="gAmount" inputmode="decimal" placeholder="np. 2000" min="0" step="50" value="${cur || ''}" style="font-size:22px;" />
+        </div>
+        <div class="modal-row">
+          <div class="modal-label">Szybki wybór</div>
+          <div class="chip-row" id="gPresets" style="flex-wrap:wrap; overflow:visible;"></div>
+        </div>
+        <div class="modal-grid-2">
+          <button class="btn btn-ghost" id="gRemove">${cur ? 'Usuń cel' : 'Anuluj'}</button>
+          <button class="btn btn-primary" id="gSave">Zapisz cel</button>
+        </div>
+      `;
+      openModal(html);
+      const pEl = $('#gPresets');
+      PRESETS.forEach(v => {
+        const c = document.createElement('div');
+        c.className = 'chip';
+        c.textContent = fmtMoney(v);
+        c.onclick = () => { $('#gAmount').value = v; };
+        pEl.appendChild(c);
+      });
+      $('#gAmount').focus();
+      $('#gRemove').onclick = () => {
+        if (cur) { state.moneyGoal = 0; SFX.tick(); vibrate(8); toast('🎯', 'Cel usunięty', ''); closeModal(); renderMoney(); scheduleSave(); }
+        else closeModal();
+      };
+      $('#gSave').onclick = () => {
+        const amount = Math.round(parseFloat(($('#gAmount').value || '').replace(',', '.')));
+        if (!amount || amount <= 0) { toast('❌', 'Wpisz kwotę celu', 'Musi być większa od 0'); SFX.error(); return; }
+        state.moneyGoal = amount;
+        // pozwól świętować ponownie, jeśli cel podniesiony powyżej obecnego wyniku
+        const curKey = today().slice(0, 7);
+        if (state.goalHitMonth === curKey && sumMonth(curKey) < amount) state.goalHitMonth = null;
+        SFX.coin(); vibrate([15, 20]);
+        toast('🎯', 'Cel ustawiony', fmtMoney(amount) + ' / miesiąc');
+        closeModal(); renderMoney(); scheduleSave();
+      };
+    }
+
+    function autoChartTitle(cfg) {
+      const rl = (MONEY_RANGES.find(r => r.id === cfg.range) || {}).label || '';
+      const base = cfg.metric === 'source' ? 'Wg źródła' : (cfg.metric === 'count' ? 'Liczba wpisów' : 'Zarobki');
+      return cfg.source ? `${cfg.source} — ${rl}` : `${base} — ${rl}`;
+    }
+
+    function renderCustomCharts() {
+      const grid = $('#moneyCustomCharts'); grid.innerHTML = '';
+      const charts = state.moneyCharts || [];
+      if (charts.length === 0) {
+        grid.innerHTML = `<div class="mini-empty">Brak własnych wykresów.<br>Kliknij <b>+ Wykres</b> i złóż własny widok — np. „Freelance · ostatnie 3 miesiące" albo „Podział wg źródła · ten rok".</div>`;
+        return;
+      }
+      charts.forEach(cfg => {
+        const card = document.createElement('div'); card.className = 'mini-chart-card';
+        const parts = [METRIC_LABELS[cfg.metric] || 'Zarobki', (MONEY_RANGES.find(r => r.id === cfg.range) || {}).label || ''];
+        if (cfg.source) parts.push('źródło: ' + cfg.source);
+        card.innerHTML = `
+          <div class="mini-head">
+            <div class="mini-titles">
+              <div class="mini-title">${escapeHtml(cfg.title || autoChartTitle(cfg))}</div>
+              <div class="mini-sub">${escapeHtml(parts.join(' · '))}</div>
+            </div>
+            <div class="mini-del" data-id="${cfg.id}" title="Usuń"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></div>
+          </div>
+          <div class="mini-body ${cfg.metric === 'source' ? 'is-donut' : ''}"></div>`;
+        grid.appendChild(card);
+        drawChart(card.querySelector('.mini-body'), cfg);
+        card.querySelector('.mini-del').onclick = () => deleteMoneyChart(cfg.id);
+      });
+    }
+
+    function deleteMoneyChart(id) {
+      state.moneyCharts = (state.moneyCharts || []).filter(c => c.id !== id);
+      SFX.tick(); vibrate(8);
+      renderMoney(); scheduleSave();
+    }
+
+    function openChartModal() {
+      let metric = 'sum';
+      let range = 'thisMonth';
+      let source = ''; // '' = wszystkie
+      // sources: presets + those already used
+      const used = [...new Set((state.earnings || []).map(e => ((e.source || '').trim()) || 'Inne'))];
+      const sourceOpts = [...new Set([...SOURCE_PRESETS.map(s => s.name), ...(state.moneySources || []).map(s => s.name), ...used])];
+      const html = `
+        <div class="modal-title">Nowy wykres</div>
+        <div class="modal-row">
+          <div class="modal-label">Co pokazać</div>
+          <div class="modal-grid-3" id="chMetric">
+            <div class="select-pill active" data-metric="sum"><span class="emo">📊</span>Suma</div>
+            <div class="select-pill" data-metric="source"><span class="emo">🥧</span>Wg źródła</div>
+            <div class="select-pill" data-metric="count"><span class="emo">🔢</span>Liczba</div>
+          </div>
+        </div>
+        <div class="modal-row">
+          <div class="modal-label">Zakres czasu</div>
+          <div class="chip-row" id="chRange" style="flex-wrap:wrap; overflow:visible;"></div>
+        </div>
+        <div class="modal-row" id="chSourceRow">
+          <div class="modal-label">Źródło</div>
+          <div class="chip-row" id="chSource" style="flex-wrap:wrap; overflow:visible;"></div>
+        </div>
+        <div class="modal-row">
+          <div class="modal-label">Tytuł (opcjonalny)</div>
+          <input class="input-field" id="chTitle" placeholder="zostaw puste = auto" />
+        </div>
+        <div class="modal-grid-2">
+          <button class="btn btn-ghost" id="chCancel">Anuluj</button>
+          <button class="btn btn-primary" id="chSave">Dodaj wykres</button>
+        </div>
+      `;
+      openModal(html);
+
+      // Range chips
+      const rEl = $('#chRange');
+      MONEY_RANGES.forEach(r => {
+        const c = document.createElement('div');
+        c.className = 'chip' + (r.id === range ? ' active' : '');
+        c.textContent = r.label;
+        c.onclick = () => { range = r.id; rEl.querySelectorAll('.chip').forEach(x => x.classList.remove('active')); c.classList.add('active'); };
+        rEl.appendChild(c);
+      });
+      // Source chips
+      const sEl = $('#chSource');
+      const renderSourceChips = () => {
+        sEl.innerHTML = '';
+        const all = document.createElement('div');
+        all.className = 'chip' + (source === '' ? ' active' : '');
+        all.textContent = 'Wszystkie';
+        all.onclick = () => { source = ''; sEl.querySelectorAll('.chip').forEach(x => x.classList.remove('active')); all.classList.add('active'); };
+        sEl.appendChild(all);
+        sourceOpts.forEach(name => {
+          const c = document.createElement('div');
+          c.className = 'chip' + (source === name ? ' active' : '');
+          c.textContent = `${sourceEmoji(name)} ${name}`;
+          c.onclick = () => { source = name; sEl.querySelectorAll('.chip').forEach(x => x.classList.remove('active')); c.classList.add('active'); };
+          sEl.appendChild(c);
+        });
+      };
+      renderSourceChips();
+      // Metric pills — hide source filter when metric = source (donut already splits by source)
+      const srcRow = $('#chSourceRow');
+      const syncSourceRow = () => { srcRow.style.display = metric === 'source' ? 'none' : 'flex'; };
+      $$('[data-metric]').forEach(p => p.onclick = () => {
+        metric = p.dataset.metric;
+        $$('[data-metric]').forEach(x => x.classList.remove('active'));
+        p.classList.add('active');
+        syncSourceRow();
+      });
+      syncSourceRow();
+      $('#chCancel').onclick = closeModal;
+      $('#chSave').onclick = () => {
+        const title = $('#chTitle').value.trim();
+        const cfg = { id: uid(), metric, range, source: metric === 'source' ? '' : source, title, createdAt: new Date().toISOString() };
+        state.moneyCharts = state.moneyCharts || [];
+        state.moneyCharts.push(cfg);
+        SFX.coin(); vibrate([15, 20]);
+        closeModal(); renderMoney(); scheduleSave();
+      };
+    }
+
+    function renderAchievements() {
+      const list = $('#achList');
+      list.innerHTML = '';
+      let unlocked = 0;
+      ACHIEVEMENTS.forEach(a => {
+        const isUnlocked = !!state.achievements[a.id];
+        if (isUnlocked) unlocked++;
+        const el = document.createElement('div');
+        el.className = 'ach ' + (isUnlocked ? 'unlocked' : 'locked');
+        el.innerHTML = `<div class="ach-icon">${a.emoji}</div><div class="ach-name">${a.name}</div><div class="ach-desc">${a.desc}</div>`;
+        list.appendChild(el);
+      });
+      $('#achCount').textContent = `${unlocked}/${ACHIEVEMENTS.length}`;
+    }
+
+    // ============================================================
+    // ACTIONS
+    // ============================================================
+    let currentFilter = 'all';
+    let moneyMainRange = 'thisMonth';
+
+    function completeTask(id, btnEl) {
+      const task = state.tasks.find(t => t.id === id);
+      if (!task || task.completed) return;
+
+      // Audio context wake (must be on user gesture)
+      if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+      else getAudio();
+
+      const reward = task.coinReward || 0;
+      task.completed = true;
+      task.lastCompletedAt = new Date().toISOString();
+      state.coins += reward;
+      state.totalCoinsEarned += reward;
+      state.tasksCompleted++;
+      state.xp += reward;
+      state.categoryStats[task.categoryId] = (state.categoryStats[task.categoryId] || 0) + 1;
+
+      // Update history
+      const t = today();
+      let entry = state.history.find(h => h.date === t);
+      if (!entry) { entry = { date: t, coins: 0 }; state.history.push(entry); }
+      entry.coins += reward;
+      // Keep last 30 days
+      if (state.history.length > 30) state.history = state.history.slice(-30);
+
+      // Streak
+      updateStreakOnCompletion();
+
+      // Level up?
+      const newLevel = levelFromXp(state.xp);
+      const leveledUp = newLevel > state.level;
+      const prevLevel = state.level;
+      state.level = newLevel;
+
+      // EFFECTS
+      btnEl.classList.add('checked');
+      const card = btnEl.closest('.task-card');
+      if (card) card.classList.add('completing');
+
+      const rect = btnEl.getBoundingClientRect();
+      const cx = rect.left + rect.width / 2;
+      const cy = rect.top + rect.height / 2;
+
+      // Coin popup
+      const pop = document.createElement('div');
+      pop.className = 'coin-pop';
+      pop.style.left = cx + 'px';
+      pop.style.top = cy + 'px';
+      pop.textContent = `+${reward}`;
+      document.body.appendChild(pop);
+      setTimeout(() => pop.remove(), 1500);
+
+      // Sounds & vibration
+      if (reward >= 100) { SFX.jackpot(); vibrate([20, 30, 40, 30, 60]); showBigWin(reward); }
+      else if (reward >= 30) { SFX.bigCoin(); vibrate([15, 20, 30]); }
+      else { SFX.coin(); vibrate(15); }
+
+      // Particles
+      emitCoins(cx, cy, Math.min(30, 8 + Math.floor(reward / 5)));
+      if (reward >= 50) emitConfetti(cx, cy, 25);
+
+      // Remove card after animation if not recurring
+      setTimeout(() => {
+        if (task.type === 'oneoff') {
+          // Move to completed status; we just hide via filter (task.completed=true)
+        }
+        renderTasks();
+        renderHeader();
+      }, 600);
+
+      // Level up
+      if (leveledUp) {
+        setTimeout(() => showLevelUp(newLevel, prevLevel), 800);
+      }
+
+      // Achievement checks
+      setTimeout(checkAchievements, 1000);
+
+      scheduleSave();
+    }
+
+    function deleteTask(id) {
+      const task = state.tasks.find(t => t.id === id);
+      if (!task) return;
+      state.tasks = state.tasks.filter(t => t.id !== id);
+      SFX.tick(); vibrate(8);
+      renderTasks();
+      scheduleSave();
+    }
+
+    function buyItem(id, btnEl) {
+      const item = state.shopItems.find(i => i.id === id);
+      if (!item) return;
+      if (state.coins < item.price) {
+        const card = btnEl.closest('.shop-card');
+        if (card) { card.classList.add('shake'); setTimeout(() => card.classList.remove('shake'), 500); }
+        SFX.error(); vibrate([10, 30, 10]);
+        toast('❌', 'Za mało coinów', `Potrzebujesz ${item.price - state.coins} więcej`);
+        return;
+      }
+      if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+      state.coins -= item.price;
+      state.totalCoinsSpent += item.price;
+      item.ownedCount = (item.ownedCount || 0) + 1;
+      SFX.buy(); vibrate([20, 20, 40]);
+      const rect = btnEl.getBoundingClientRect();
+      emitConfetti(rect.left + rect.width / 2, rect.top + rect.height / 2, 30);
+      toast('🎉', `Kupiono: ${item.name}`, `-${item.price} coinów`);
+      renderShop(); renderHeader();
+      setTimeout(checkAchievements, 500);
+      scheduleSave();
+    }
+
+    function deleteShopItem(id) {
+      state.shopItems = state.shopItems.filter(i => i.id !== id);
+      SFX.tick(); vibrate(8);
+      renderShop();
+      scheduleSave();
+    }
+
+    function checkAchievements() {
+      let newOnes = [];
+      ACHIEVEMENTS.forEach(a => {
+        if (!state.achievements[a.id] && a.check(state)) {
+          state.achievements[a.id] = { unlockedAt: new Date().toISOString() };
+          newOnes.push(a);
+        }
+      });
+      if (newOnes.length > 0) {
+        newOnes.forEach((a, i) => {
+          setTimeout(() => {
+            toast(a.emoji, 'Odblokowano: ' + a.name, a.desc);
+            SFX.achievement(); vibrate([30, 50, 30]);
+          }, i * 800);
+        });
+        renderAchievements();
+        scheduleSave();
+      }
+    }
+
+    // ============================================================
+    // EFFECTS UI
+    // ============================================================
+    function showBigWin(amount) {
+      $('#bigWinSub').textContent = `+${amount}`;
+      $('#big-win').classList.add('show');
+      setTimeout(() => $('#big-win').classList.remove('show'), 1800);
+    }
+    function showLevelUp(newLevel, prevLevel) {
+      $('#levelUpNum').textContent = newLevel;
+      $('#levelUpDesc').textContent = `Z poziomu ${prevLevel} na ${newLevel}`;
+      $('#level-up').classList.add('show');
+      SFX.levelUp(); vibrate([30, 50, 30, 50, 80]);
+      emitConfetti(window.innerWidth / 2, window.innerHeight / 3, 80);
+      setTimeout(() => emitConfetti(window.innerWidth / 4, window.innerHeight / 3, 30), 300);
+      setTimeout(() => emitConfetti(window.innerWidth * 3 / 4, window.innerHeight / 3, 30), 500);
+    }
+    function toast(emo, title, sub) {
+      const t = document.createElement('div');
+      t.className = 'toast';
+      t.innerHTML = `<div class="emo">${emo}</div><div class="text"><div class="ttitle">${escapeHtml(title)}</div><div class="tsub">${escapeHtml(sub || '')}</div></div>`;
+      $('#toasts').appendChild(t);
+      setTimeout(() => t.remove(), 3200);
+    }
+
+    // ============================================================
+    // MODALS
+    // ============================================================
+    function openModal(html) {
+      $('#modalContent').innerHTML = html;
+      $('#modalBackdrop').classList.add('show');
+    }
+    function closeModal() { $('#modalBackdrop').classList.remove('show'); }
+    $('#modalBackdrop').addEventListener('click', e => {
+      if (e.target.id === 'modalBackdrop') closeModal();
+    });
+
+    function openTaskModal(taskId) {
+      const editing = taskId ? state.tasks.find(t => t.id === taskId) : null;
+      if (state.categories.length === 0) {
+        toast('💡', 'Dodaj najpierw kategorię', 'Kliknij "+ kategoria" na górze listy');
+        return;
+      }
+      let selectedCat = editing?.categoryId || state.categories[0].id;
+      let selectedType = editing?.type || 'oneoff';
+      const html = `
+        <div class="modal-title">${editing ? 'Edytuj' : 'Nowy'} task</div>
+        <div class="modal-row">
+          <div class="modal-label">Tytuł</div>
+          <input class="input-field" id="mTitle" placeholder="np. 30 min czytania" value="${escapeAttr(editing?.title || '')}" />
+        </div>
+        <div class="modal-row">
+          <div class="modal-label">Kategoria</div>
+          <div class="modal-grid-3" id="mCats"></div>
+        </div>
+        <div class="modal-row">
+          <div class="modal-label">Powtarzalność</div>
+          <div class="modal-grid-3">
+            <div class="select-pill ${selectedType==='oneoff'?'active':''}" data-type="oneoff"><span class="emo">✅</span>Jednorazowy</div>
+            <div class="select-pill ${selectedType==='daily'?'active':''}" data-type="daily"><span class="emo">🔄</span>Codzienny</div>
+            <div class="select-pill ${selectedType==='weekly'?'active':''}" data-type="weekly"><span class="emo">📅</span>Tygodniowy</div>
+          </div>
+        </div>
+        <div class="modal-row">
+          <div class="modal-label">Nagroda w coinach</div>
+          <input class="input-field" type="number" id="mCoins" placeholder="10" min="1" max="9999" value="${editing?.coinReward || ''}" />
+        </div>
+        <div class="modal-grid-2">
+          <button class="btn btn-ghost" id="mCancel">Anuluj</button>
+          <button class="btn btn-primary" id="mSave">${editing ? 'Zapisz' : 'Dodaj task'}</button>
+        </div>
+      `;
+      openModal(html);
+
+      // Categories
+      const catsEl = $('#mCats');
+      state.categories.forEach(c => {
+        const el = document.createElement('div');
+        el.className = 'select-pill' + (c.id === selectedCat ? ' active' : '');
+        el.innerHTML = `<span class="emo">${c.emoji || '📂'}</span>${escapeHtml(c.name)}`;
+        el.onclick = () => { selectedCat = c.id; catsEl.querySelectorAll('.select-pill').forEach(p => p.classList.remove('active')); el.classList.add('active'); };
+        catsEl.appendChild(el);
+      });
+      // Type pills
+      $$('[data-type]').forEach(p => p.onclick = () => {
+        selectedType = p.dataset.type;
+        $$('[data-type]').forEach(x => x.classList.remove('active'));
+        p.classList.add('active');
+      });
+      $('#mCancel').onclick = closeModal;
+      $('#mSave').onclick = () => {
+        const title = $('#mTitle').value.trim();
+        const coins = parseInt($('#mCoins').value);
+        if (!title) { toast('❌', 'Brakuje tytułu', ''); return; }
+        if (!coins || coins < 1) { toast('❌', 'Ustaw nagrodę', 'Min. 1 coin'); return; }
+        if (editing) {
+          editing.title = title; editing.categoryId = selectedCat; editing.type = selectedType; editing.coinReward = coins;
+        } else {
+          state.tasks.push({
+            id: uid(), title, categoryId: selectedCat, coinReward: coins, type: selectedType,
+            completed: false, createdAt: new Date().toISOString(), lastCompletedAt: null
+          });
+        }
+        SFX.tick(); vibrate(10);
+        closeModal(); renderTasks(); scheduleSave();
+      };
+    }
+
+    function openCategoryModal() {
+      const COLORS = ['#FFB800', '#FF3D5C', '#00F5A0', '#9D5BFF', '#5B8FFF', '#FF7AB6', '#FFD66B', '#00C4FF'];
+      const EMOJIS = ['💪', '💰', '📚', '🧠', '❤️', '🎯', '🔥', '⚡', '🚀', '🎨', '🏋️', '🧘', '💼', '🎮', '🌱', '☕'];
+      let selColor = COLORS[Math.floor(Math.random() * COLORS.length)];
+      let selEmoji = EMOJIS[Math.floor(Math.random() * EMOJIS.length)];
+      const html = `
+        <div class="modal-title">Nowa kategoria</div>
+        <div class="modal-row">
+          <div class="modal-label">Nazwa</div>
+          <input class="input-field" id="cName" placeholder="np. Hustlerka" />
+        </div>
+        <div class="modal-row">
+          <div class="modal-label">Emoji</div>
+          <div class="emoji-row" id="cEmojis"></div>
+        </div>
+        <div class="modal-row">
+          <div class="modal-label">Kolor</div>
+          <div class="color-row" id="cColors"></div>
+        </div>
+        <div class="modal-grid-2">
+          <button class="btn btn-ghost" id="cCancel">Anuluj</button>
+          <button class="btn btn-primary" id="cSave">Dodaj</button>
+        </div>
+      `;
+      openModal(html);
+      const eEl = $('#cEmojis');
+      EMOJIS.forEach(e => {
+        const el = document.createElement('div');
+        el.className = 'emoji-pick' + (e === selEmoji ? ' active' : '');
+        el.textContent = e;
+        el.onclick = () => { selEmoji = e; eEl.querySelectorAll('.emoji-pick').forEach(x => x.classList.remove('active')); el.classList.add('active'); };
+        eEl.appendChild(el);
+      });
+      const cEl = $('#cColors');
+      COLORS.forEach(c => {
+        const el = document.createElement('div');
+        el.className = 'color-swatch' + (c === selColor ? ' active' : '');
+        el.style.background = c;
+        el.onclick = () => { selColor = c; cEl.querySelectorAll('.color-swatch').forEach(x => x.classList.remove('active')); el.classList.add('active'); };
+        cEl.appendChild(el);
+      });
+      $('#cCancel').onclick = closeModal;
+      $('#cSave').onclick = () => {
+        const name = $('#cName').value.trim();
+        if (!name) { toast('❌', 'Brakuje nazwy', ''); return; }
+        state.categories.push({ id: uid(), name, color: selColor, emoji: selEmoji });
+        SFX.tick(); vibrate(10);
+        closeModal(); renderTasks(); renderStats(); scheduleSave();
+      };
+    }
+
+    function openShopItemModal() {
+      const EMOJIS = ['🎮', '🍕', '☕', '🍫', '🎬', '🛋️', '📱', '🎧', '👕', '👟', '💆', '🍺', '🎁', '✈️', '📸', '🎸', '🛍️', '💎'];
+      let selEmoji = EMOJIS[Math.floor(Math.random() * EMOJIS.length)];
+      const html = `
+        <div class="modal-title">Nowa nagroda</div>
+        <div class="modal-row">
+          <div class="modal-label">Nazwa</div>
+          <input class="input-field" id="sName" placeholder="np. Wieczór z grą" />
+        </div>
+        <div class="modal-row">
+          <div class="modal-label">Opis (opcjonalny)</div>
+          <input class="input-field" id="sDesc" placeholder="np. 2h dowolnej gry bez wyrzutów" />
+        </div>
+        <div class="modal-row">
+          <div class="modal-label">Cena (coiny)</div>
+          <input class="input-field" type="number" id="sPrice" placeholder="100" min="1" />
+        </div>
+        <div class="modal-row">
+          <div class="modal-label">Ikonka</div>
+          <div class="emoji-row" id="sEmojis"></div>
+        </div>
+        <div class="modal-grid-2">
+          <button class="btn btn-ghost" id="sCancel">Anuluj</button>
+          <button class="btn btn-primary" id="sSave">Dodaj</button>
+        </div>
+      `;
+      openModal(html);
+      const eEl = $('#sEmojis');
+      EMOJIS.forEach(e => {
+        const el = document.createElement('div');
+        el.className = 'emoji-pick' + (e === selEmoji ? ' active' : '');
+        el.textContent = e;
+        el.onclick = () => { selEmoji = e; eEl.querySelectorAll('.emoji-pick').forEach(x => x.classList.remove('active')); el.classList.add('active'); };
+        eEl.appendChild(el);
+      });
+      $('#sCancel').onclick = closeModal;
+      $('#sSave').onclick = () => {
+        const name = $('#sName').value.trim();
+        const desc = $('#sDesc').value.trim();
+        const price = parseInt($('#sPrice').value);
+        if (!name) { toast('❌', 'Brakuje nazwy', ''); return; }
+        if (!price || price < 1) { toast('❌', 'Ustaw cenę', ''); return; }
+        state.shopItems.push({ id: uid(), name, description: desc, price, emoji: selEmoji, ownedCount: 0 });
+        SFX.tick(); vibrate(10);
+        closeModal(); renderShop(); scheduleSave();
+      };
+    }
+
+    const SOURCE_EMOJIS = ['💼', '💻', '🎓', '📦', '🎁', '📈', '🎨', '🎵', '📹', '🕹️', '🏋️', '🚗', '🍕', '🛒', '💡', '📷', '🌐', '🐶', '✂️', '💸'];
+    function openEarningModal() {
+      let selSource = '';
+      let selSrcEmoji = SOURCE_EMOJIS[0];
+      const html = `
+        <div class="modal-title">Nowy zarobek</div>
+        <div class="modal-row">
+          <div class="modal-label">Kwota (zł)</div>
+          <input class="input-field mono" type="number" inputmode="decimal" id="eAmount" placeholder="np. 250" min="0" step="0.01" style="font-size:22px;" />
+        </div>
+        <div class="modal-row">
+          <div class="modal-label">Za co</div>
+          <input class="input-field" id="eNote" placeholder="np. Korepetycje z matmy" />
+        </div>
+        <div class="modal-row">
+          <div class="modal-label">Źródło</div>
+          <div class="modal-grid-3" id="eSources"></div>
+          <div id="eNewSource" style="display:none; margin-top:10px; padding:12px; background:rgba(0,0,0,0.25); border:1px solid var(--border); border-radius:12px;">
+            <div class="modal-label" style="margin-bottom:6px;">Nowe źródło</div>
+            <div class="emoji-row" id="eSrcEmojis" style="margin-bottom:8px;"></div>
+            <div style="display:flex; gap:8px;">
+              <input class="input-field" id="eSrcName" placeholder="np. YouTube" style="flex:1;" />
+              <button class="btn btn-primary" id="eSrcAdd" style="padding:0 18px;">Dodaj</button>
+            </div>
+            <div id="eSrcList" class="src-manage"></div>
+          </div>
+        </div>
+        <div class="modal-row">
+          <div class="modal-label">Data</div>
+          <input class="input-field" type="date" id="eDate" value="${today()}" max="${today()}" />
+        </div>
+        <div class="modal-grid-2">
+          <button class="btn btn-ghost" id="eCancel">Anuluj</button>
+          <button class="btn btn-primary" id="eSave">Dodaj 💸</button>
+        </div>
+      `;
+      openModal(html);
+      const srcEl = $('#eSources');
+      function renderSourcePills() {
+        srcEl.innerHTML = '';
+        allSourceDefs().forEach(s => {
+          const el = document.createElement('div');
+          el.className = 'select-pill' + (s.name === selSource ? ' active' : '');
+          el.innerHTML = `<span class="emo">${s.emoji}</span>${escapeHtml(s.name)}`;
+          el.onclick = () => { selSource = (selSource === s.name ? '' : s.name); renderSourcePills(); };
+          srcEl.appendChild(el);
+        });
+        const add = document.createElement('div');
+        add.className = 'select-pill add';
+        add.innerHTML = `<span class="emo">＋</span>Nowe`;
+        add.onclick = () => {
+          const box = $('#eNewSource');
+          const show = box.style.display === 'none';
+          box.style.display = show ? 'block' : 'none';
+          if (show) { renderSrcManage(); $('#eSrcName').focus(); }
+        };
+        srcEl.appendChild(add);
+      }
+      function renderSrcEmojis() {
+        const el = $('#eSrcEmojis'); el.innerHTML = '';
+        SOURCE_EMOJIS.forEach(e => {
+          const d = document.createElement('div');
+          d.className = 'emoji-pick' + (e === selSrcEmoji ? ' active' : '');
+          d.textContent = e;
+          d.onclick = () => { selSrcEmoji = e; renderSrcEmojis(); };
+          el.appendChild(d);
+        });
+      }
+      function renderSrcManage() {
+        renderSrcEmojis();
+        const list = $('#eSrcList'); list.innerHTML = '';
+        (state.moneySources || []).forEach(s => {
+          const row = document.createElement('div'); row.className = 'src-row';
+          row.innerHTML = `<span>${s.emoji || '💸'} ${escapeHtml(s.name)}</span><span class="src-del" data-n="${escapeAttr(s.name)}">✕</span>`;
+          list.appendChild(row);
+        });
+        list.querySelectorAll('.src-del').forEach(b => b.onclick = () => {
+          const nm = b.dataset.n; removeSource(nm); if (selSource === nm) selSource = '';
+          SFX.tick(); vibrate(6); renderSourcePills(); renderSrcManage();
+        });
+      }
+      renderSourcePills();
+      $('#eSrcAdd').onclick = () => {
+        const name = $('#eSrcName').value.trim();
+        if (!name) { toast('❌', 'Wpisz nazwę źródła', ''); SFX.error(); return; }
+        addSource(name, selSrcEmoji);
+        selSource = name;
+        $('#eSrcName').value = '';
+        SFX.coin(); vibrate([12, 15]);
+        renderSourcePills(); renderSrcManage();
+      };
+      $('#eSrcName').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('#eSrcAdd').click(); } });
+      $('#eCancel').onclick = closeModal;
+      $('#eAmount').focus();
+      $('#eSave').onclick = () => {
+        const amount = parseFloat(($('#eAmount').value || '').replace(',', '.'));
+        const note = $('#eNote').value.trim();
+        const source = (selSource || '').trim();
+        const date = $('#eDate').value || today();
+        if (!amount || amount <= 0) { toast('❌', 'Wpisz kwotę', 'Musi być większa od 0'); SFX.error(); return; }
+        const curKey = today().slice(0, 7);
+        const goal = state.moneyGoal || 0;
+        const beforeMonth = sumMonth(curKey);
+        state.earnings.push({ id: uid(), amount, note, source, date, createdAt: new Date().toISOString() });
+        closeModal();
+        if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+        // Celebrate
+        const big = amount >= 500;
+        if (big) { SFX.jackpot(); showBigWin(fmtMoney(amount)); vibrate([20, 40, 20, 40, 80]); }
+        else { SFX.coin(); vibrate([15, 30, 30]); }
+        emitCoins(window.innerWidth / 2, window.innerHeight / 2, big ? 26 : 14);
+        toast('💸', `+${fmtMoney(amount)}`, note || source || 'Dodano do kasy');
+        // Monthly goal crossed this month?
+        const afterMonth = sumMonth(curKey);
+        if (goal > 0 && monthKey(date) === curKey && beforeMonth < goal && afterMonth >= goal && state.goalHitMonth !== curKey) {
+          state.goalHitMonth = curKey;
+          state.goalsHitTotal = (state.goalsHitTotal || 0) + 1;
+          setTimeout(() => {
+            SFX.levelUp(); vibrate([30, 50, 30, 50, 100]);
+            showBigWin('CEL ✅');
+            emitConfetti(window.innerWidth / 2, window.innerHeight / 3, 80);
+            setTimeout(() => emitConfetti(window.innerWidth / 4, window.innerHeight / 3, 30), 250);
+            setTimeout(() => emitConfetti(window.innerWidth * 3 / 4, window.innerHeight / 3, 30), 450);
+            toast('🎯', 'Cel miesiąca osiągnięty!', fmtMoney(goal) + ' zdobyte 🔥');
+          }, 900);
+        }
+        renderMoney(); scheduleSave();
+        setTimeout(checkAchievements, 600);
+      };
+    }
+
+    function deleteEarning(id) {
+      const e = state.earnings.find(x => x.id === id);
+      if (!e) return;
+      state.earnings = state.earnings.filter(x => x.id !== id);
+      SFX.tick(); vibrate(8);
+      toast('🗑️', 'Usunięto wpis', `-${fmtMoney(e.amount)}`);
+      renderMoney(); scheduleSave();
+    }
+
+    function openSettings() {
+      const html = `
+        <div class="modal-title">Ustawienia</div>
+        <div class="settings-row">
+          <div class="icon">🔊</div>
+          <div class="body"><div class="title">Dźwięki</div><div class="sub">Efekty audio przy akcjach</div></div>
+          <div class="switch ${state.settings.sound?'on':''}" id="swSound"></div>
+        </div>
+        <div class="settings-row">
+          <div class="icon">📳</div>
+          <div class="body"><div class="title">Wibracje</div><div class="sub">Haptic feedback na telefonie</div></div>
+          <div class="switch ${state.settings.vibrate?'on':''}" id="swVibrate"></div>
+        </div>
+        <div class="settings-row" id="exportBtn" style="cursor:pointer;">
+          <div class="icon">📤</div>
+          <div class="body"><div class="title">Eksport danych</div><div class="sub">Pobierz JSON backup</div></div>
+        </div>
+        <div class="settings-row" id="widgetBtn" style="cursor:pointer;">
+          <div class="icon">🖥️</div>
+          <div class="body"><div class="title">Widget na pulpit (Windows)</div><div class="sub">${widgetDirHandle ? 'Włączony · zarządzaj' : 'To-do i cel na pulpicie (Rainmeter)'}</div></div>
+        </div>
+        <a class="settings-row" href="app/" style="cursor:pointer; text-decoration:none; color:inherit;">
+          <div class="icon">✨</div>
+          <div class="body"><div class="title">Nowa wersja (Pulpit)</div><div class="sub">Nowy wygląd, te same dane</div></div>
+        </a>
+        <div class="settings-row" style="background: rgba(255,61,92,0.08); border-color: rgba(255,61,92,0.3); cursor:pointer;" id="logoutBtn">
+          <div class="icon">🚪</div>
+          <div class="body"><div class="title" style="color:var(--red);">Wyloguj się</div><div class="sub">Twoje dane zostaną w chmurze</div></div>
+        </div>
+        <div style="text-align:center; font-size:11px; color:var(--text-mute); margin-top: 16px;">
+          v1.0 · Twoje dane są tylko Twoje
+        </div>
+      `;
+      openModal(html);
+      $('#swSound').onclick = () => { state.settings.sound = !state.settings.sound; $('#swSound').classList.toggle('on'); scheduleSave(); };
+      $('#swVibrate').onclick = () => { state.settings.vibrate = !state.settings.vibrate; $('#swVibrate').classList.toggle('on'); scheduleSave(); };
+      $('#exportBtn').onclick = () => {
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `dashboard-${today()}.json`;
+        a.click();
+        toast('💾', 'Eksportowano', 'Plik JSON pobrany');
+      };
+      $('#widgetBtn').onclick = () => { if (widgetDirHandle) openWidgetHelp(widgetDirHandle.name); else enableWidgetExport(); };
+      $('#logoutBtn').onclick = async () => {
+        await signOut(auth);
+        closeModal();
+      };
+    }
+
+    // (Rainmeter skiny generowane dynamicznie — patrz buildGoalSkin/buildTodoSkin niżej)
+
+
+    // ============================================================
+    // DESKTOP WIDGET EXPORT (File System Access API → Rainmeter)
+    // ============================================================
+    const WIDGET_FILE = 'dashboard-widget.txt';
+    const WIDGET_SLOTS = 6;
+    let widgetDirHandle = null;
+    let widgetWriteTimer = null;
+
+    // Persist the chosen directory handle in IndexedDB (localStorage can't store handles)
+    function idbHandle(mode, value) {
+      return new Promise((resolve) => {
+        let req;
+        try { req = indexedDB.open('dash-widget', 1); } catch (e) { return resolve(null); }
+        req.onupgradeneeded = () => req.result.createObjectStore('kv');
+        req.onerror = () => resolve(null);
+        req.onsuccess = () => {
+          try {
+            const dbh = req.result;
+            const tx = dbh.transaction('kv', mode === 'get' ? 'readonly' : 'readwrite');
+            const store = tx.objectStore('kv');
+            let r;
+            if (mode === 'get') r = store.get('dir');
+            else if (mode === 'set') r = store.put(value, 'dir');
+            else r = store.delete('dir');
+            r.onsuccess = () => resolve(mode === 'get' ? r.result : true);
+            r.onerror = () => resolve(null);
+          } catch (e) { resolve(null); }
+        };
+      });
+    }
+
+    function hexToRgb(hex) {
+      const m = /^#?([0-9a-f]{6})$/i.exec(String(hex || '').trim());
+      if (!m) return '154,154,168';
+      const n = parseInt(m[1], 16);
+      return `${(n >> 16) & 255},${(n >> 8) & 255},${n & 255}`;
+    }
+
+    // Field order shared by the data file and the skin parsers
+    const WF = (() => {
+      const map = {}; let i = 0;
+      ['UPDATED', 'COINS', 'STREAK', 'MONTH_EARNED', 'MONTH_SUB', 'MONTH_GOAL', 'HAS_GOAL', 'GOAL_PCT', 'GOAL_INFO', 'TASKCOUNT'].forEach(k => map[k] = ++i);
+      for (let t = 1; t <= WIDGET_SLOTS; t++) ['', '_R', '_C', '_CAT', '_TYPE'].forEach(sfx => map['TASK' + t + sfx] = ++i);
+      map.MORE = ++i;
+      return map;
+    })();
+    function widgetRegExp() { return '(?siU)' + Object.keys(WF).map(k => k + '=(.*)').join('\\n') + '\\n'; }
+
+    function buildWidgetText() {
+      const now = new Date();
+      const hh = String(now.getHours()).padStart(2, '0');
+      const mm = String(now.getMinutes()).padStart(2, '0');
+      const curKey = today().slice(0, 7);
+      const prevD = new Date(); prevD.setDate(1); prevD.setMonth(prevD.getMonth() - 1);
+      const prevKey = prevD.toISOString().slice(0, 7);
+      const thisMonth = sumMonth(curKey);
+      const prevMonth = sumMonth(prevKey);
+      const goal = state.moneyGoal || 0;
+      const pct = goal > 0 ? Math.min(100, Math.round((thisMonth / goal) * 100)) : 0;
+      let goalInfo;
+      if (goal <= 0) goalInfo = 'Brak celu — ustaw w apce';
+      else if (thisMonth >= goal) goalInfo = 'Cel osiągnięty!';
+      else goalInfo = 'zostało ' + fmtMoney(goal - thisMonth);
+      let sub;
+      if (prevMonth > 0) { const p = Math.round(((thisMonth - prevMonth) / prevMonth) * 100); const a = p > 0 ? '▲' : (p < 0 ? '▼' : '▬'); sub = a + ' ' + Math.abs(p) + '% vs poprzedni mies.'; }
+      else if (thisMonth > 0) sub = '★ nowy miesiąc — leć dalej!';
+      else sub = 'Brak wpisów w tym miesiącu';
+
+      const active = state.tasks.filter(t => !t.completed);
+      const clean = s => String(s == null ? '' : s).replace(/[\r\n]/g, ' ').trim();
+      const v = {};
+      v.UPDATED = hh + ':' + mm; v.COINS = fmtNum(state.coins); v.STREAK = state.streak || 0;
+      v.MONTH_EARNED = fmtMoney(thisMonth); v.MONTH_SUB = sub; v.MONTH_GOAL = goal > 0 ? fmtMoney(goal) : '—';
+      v.HAS_GOAL = goal > 0 ? '1' : '0'; v.GOAL_PCT = pct; v.GOAL_INFO = goalInfo; v.TASKCOUNT = active.length;
+      for (let i = 0; i < WIDGET_SLOTS; i++) {
+        const t = active[i]; const n = i + 1;
+        if (t) {
+          const cat = state.categories.find(c => c.id === t.categoryId);
+          v['TASK' + n] = clean(t.title);
+          v['TASK' + n + '_R'] = String(t.coinReward || 0);
+          v['TASK' + n + '_C'] = hexToRgb(cat ? cat.color : '#9a9aa8');
+          v['TASK' + n + '_CAT'] = clean(cat ? cat.name : '');
+          v['TASK' + n + '_TYPE'] = t.type === 'daily' ? 'CODZIENNIE' : (t.type === 'weekly' ? 'TYGODNIOWO' : '');
+        } else {
+          v['TASK' + n] = ''; v['TASK' + n + '_R'] = ''; v['TASK' + n + '_C'] = '22,22,32'; v['TASK' + n + '_CAT'] = ''; v['TASK' + n + '_TYPE'] = '';
+        }
+      }
+      const more = Math.max(0, active.length - WIDGET_SLOTS);
+      v.MORE = more > 0 ? ('+' + more + ' więcej') : '';
+      return Object.keys(WF).map(k => k + '=' + clean(v[k])).join('\n') + '\n';
+    }
+
+    // ---- Rainmeter skin generators (two separate widgets) ----
+    function skinHead(title) {
+      return [
+        '; ' + title + ' — Personal Dashboard (widget na pulpit)',
+        '; USTAW StatsFile ponizej na plik dashboard-widget.txt z folderu wybranego w apce.',
+        '; Najprosciej: utworz C:\\DashboardWidget i wybierz go w apce -> dziala bez zmian.',
+        '',
+        '[Rainmeter]', 'Update=1000', 'AccurateText=1', 'DynamicWindowSize=1', '',
+        '[Variables]',
+        'StatsFile=C:\\DashboardWidget\\dashboard-widget.txt',
+        'FontName=Segoe UI', '',
+        '[MeasureStats]', 'Measure=WebParser', 'URL=file://#StatsFile#', 'CodePage=65001', 'UpdateRate=2', 'ForceReload=1',
+        'RegExp=' + widgetRegExp(), ''
+      ].join('\r\n');
+    }
+    function wpMeasure(name, idx, extra) {
+      return ['[' + name + ']', 'Measure=WebParser', 'URL=[MeasureStats]', 'StringIndex=' + idx].concat(extra || []).concat(['']).join('\r\n');
+    }
+
+    function buildGoalSkin() {
+      const P = [skinHead('CEL MIESIACA')];
+      P.push(wpMeasure('mEarned', WF.MONTH_EARNED, ['IfMatch=^$', 'IfMatchAction=[!ShowMeter hint][!HideMeterGroup data][!Redraw]', 'IfNotMatchAction=[!HideMeter hint][!ShowMeterGroup data][!Redraw]']));
+      P.push(wpMeasure('mSub', WF.MONTH_SUB));
+      P.push(wpMeasure('mGoal', WF.MONTH_GOAL));
+      P.push(wpMeasure('mGoalPct', WF.GOAL_PCT, ['Substitute="":"0"']));
+      P.push(wpMeasure('mGoalInfo', WF.GOAL_INFO));
+      P.push([
+        '[bg]', 'Meter=Shape',
+        'Shape=Rectangle 0,0,430,206,20 | Fill Color 9,20,16,242 | StrokeWidth 1 | Stroke Color 0,245,160,45',
+        'Shape2=Ellipse 380,-10,140,140 | Fill Color 0,245,160,26 | StrokeWidth 0', '',
+        '[lblMonth]', 'Meter=String', 'Group=data', 'X=26', 'Y=22', 'FontFace=#FontName#', 'FontSize=11', 'FontColor=150,150,165', 'StringStyle=Bold', 'AntiAlias=1', 'Text=TEN MIESIAC', '',
+        '[bigVal]', 'Meter=String', 'Group=data', 'X=24', 'Y=36', 'FontFace=#FontName#', 'FontSize=42', 'FontColor=0,245,160', 'StringStyle=Bold', 'AntiAlias=1', 'DynamicVariables=1', 'Text=[mEarned]', '',
+        '[sub]', 'Meter=String', 'Group=data', 'X=26', 'Y=98', 'FontFace=#FontName#', 'FontSize=12', 'FontColor=150,150,165', 'AntiAlias=1', 'DynamicVariables=1', 'Text=[mSub]', '',
+        '[lblGoal]', 'Meter=String', 'Group=data', 'X=26', 'Y=130', 'FontFace=#FontName#', 'FontSize=10', 'FontColor=150,150,165', 'StringStyle=Bold', 'AntiAlias=1', 'Text=CEL MIESIACA', '',
+        '[goalVal]', 'Meter=String', 'Group=data', 'X=404', 'Y=128', 'StringAlign=Right', 'FontFace=#FontName#', 'FontSize=13', 'FontColor=245,245,247', 'StringStyle=Bold', 'AntiAlias=1', 'DynamicVariables=1', 'Text=[mEarned] / [mGoal]', '',
+        '[barBg]', 'Meter=Shape', 'Group=data', 'Shape=Rectangle 26,154,378,10,5 | Fill Color 0,0,0,120 | StrokeWidth 0', '',
+        '[barFill]', 'Meter=Shape', 'Group=data', 'DynamicVariables=1', 'Shape=Rectangle 26,154,(Clamp([mGoalPct],0,100)*3.78+0.01),10,5 | Fill Color 0,245,160,255 | StrokeWidth 0', '',
+        '[pct]', 'Meter=String', 'Group=data', 'X=26', 'Y=172', 'FontFace=#FontName#', 'FontSize=11', 'FontColor=0,245,160', 'StringStyle=Bold', 'AntiAlias=1', 'DynamicVariables=1', 'Text=[mGoalPct]%', '',
+        '[info]', 'Meter=String', 'Group=data', 'X=404', 'Y=172', 'StringAlign=Right', 'FontFace=#FontName#', 'FontSize=11', 'FontColor=150,150,165', 'AntiAlias=1', 'DynamicVariables=1', 'Text=[mGoalInfo]', '',
+        '[hint]', 'Meter=String', 'X=26', 'Y=60', 'W=380', 'H=110', 'Hidden=1', 'ClipString=2', 'FontFace=#FontName#', 'FontSize=12', 'FontColor=150,150,165', 'AntiAlias=1', 'Text=Brak danych z apki.#CRLF##CRLF#W apce: Ustawienia -> Widget na pulpit -> wybierz folder, potem ustaw StatsFile w tym pliku i zrob Refresh.'
+      ].join('\r\n'));
+      return P.join('\r\n');
+    }
+
+    function buildTodoSkin() {
+      const rowH = 62, gap = 10, top = 54, W = 430;
+      const P = [skinHead('MOJE TO-DO')];
+      P.push(wpMeasure('mCount', WF.TASKCOUNT));
+      P.push(wpMeasure('mMore', WF.MORE, ['IfMatch=^$', 'IfMatchAction=[!HideMeter more][!Redraw]', 'IfNotMatchAction=[!ShowMeter more][!Redraw]']));
+      P.push(wpMeasure('mHintCheck', WF.UPDATED, ['IfMatch=^$', 'IfMatchAction=[!ShowMeter hint][!Redraw]', 'IfNotMatchAction=[!HideMeter hint][!Redraw]']));
+      P.push([
+        '[hdrPill]', 'Meter=Shape', 'Shape=Rectangle 20,14,160,32,16 | Fill Color 245,245,247,255 | StrokeWidth 0', '',
+        '[hdrText]', 'Meter=String', 'X=44', 'Y=22', 'FontFace=#FontName#', 'FontSize=12', 'FontColor=10,10,15', 'StringStyle=Bold', 'AntiAlias=1', 'DynamicVariables=1', 'Text=Wszystkie · [mCount]'
+      ].join('\r\n'));
+      for (let i = 1; i <= WIDGET_SLOTS; i++) {
+        const y = top + (i - 1) * (rowH + gap); const g = 'Row' + i;
+        P.push(wpMeasure('mT' + i, WF['TASK' + i], ['IfMatch=^$', 'IfMatchAction=[!HideMeterGroup ' + g + '][!Redraw]', 'IfNotMatchAction=[!ShowMeterGroup ' + g + '][!Redraw]']));
+        P.push(wpMeasure('mT' + i + 'R', WF['TASK' + i + '_R']));
+        P.push(wpMeasure('mT' + i + 'C', WF['TASK' + i + '_C'], ['Substitute="":"154,154,168"']));
+        P.push(wpMeasure('mT' + i + 'CAT', WF['TASK' + i + '_CAT']));
+        P.push(wpMeasure('mT' + i + 'TYPE', WF['TASK' + i + '_TYPE']));
+        P.push([
+          '[' + g + 'card]', 'Meter=Shape', 'Group=' + g, 'Shape=Rectangle 0,' + y + ',' + W + ',' + rowH + ',14 | Fill Color 20,20,28,235 | StrokeWidth 1 | Stroke Color 255,255,255,14', '',
+          '[' + g + 'chk]', 'Meter=Shape', 'Group=' + g, 'Shape=Ellipse 34,' + (y + rowH / 2) + ',11 | StrokeWidth 2 | Stroke Color 120,120,135,255 | Fill Color 0,0,0,1', '',
+          '[' + g + 'title]', 'Meter=String', 'Group=' + g, 'X=58', 'Y=' + (y + 11), 'W=250', 'H=22', 'ClipString=1', 'FontFace=#FontName#', 'FontSize=14', 'FontColor=245,245,247', 'StringStyle=Bold', 'AntiAlias=1', 'DynamicVariables=1', 'Text=[mT' + i + ']', '',
+          '[' + g + 'dot]', 'Meter=Shape', 'Group=' + g, 'DynamicVariables=1', 'Shape=Ellipse 62,' + (y + 41) + ',4 | Fill Color [mT' + i + 'C] | StrokeWidth 0', '',
+          '[' + g + 'cat]', 'Meter=String', 'Group=' + g, 'X=72', 'Y=' + (y + 33), 'FontFace=#FontName#', 'FontSize=11', 'FontColor=150,150,165', 'AntiAlias=1', 'DynamicVariables=1', 'Text=[mT' + i + 'CAT]', '',
+          '[' + g + 'type]', 'Meter=String', 'Group=' + g, 'X=196', 'Y=' + (y + 33), 'FontFace=#FontName#', 'FontSize=10', 'FontColor=157,91,255', 'StringStyle=Bold', 'AntiAlias=1', 'DynamicVariables=1', 'Text=[mT' + i + 'TYPE]', '',
+          '[' + g + 'pill]', 'Meter=Shape', 'Group=' + g, 'Shape=Rectangle 342,' + (y + 15) + ',68,32,9 | Fill Color 255,184,0,26 | StrokeWidth 1 | Stroke Color 255,184,0,120', '',
+          '[' + g + 'coin]', 'Meter=Shape', 'Group=' + g, 'Shape=Ellipse 362,' + (y + 31) + ',6 | Fill Color 255,184,0,255 | StrokeWidth 0', '',
+          '[' + g + 'rew]', 'Meter=String', 'Group=' + g, 'X=400', 'Y=' + (y + 15), 'StringAlign=Right', 'FontFace=#FontName#', 'FontSize=14', 'FontColor=255,184,0', 'StringStyle=Bold', 'AntiAlias=1', 'DynamicVariables=1', 'Text=[mT' + i + 'R]'
+        ].join('\r\n'));
+      }
+      const yMore = top + WIDGET_SLOTS * (rowH + gap);
+      P.push(['[more]', 'Meter=String', 'X=58', 'Y=' + yMore, 'FontFace=#FontName#', 'FontSize=11', 'FontColor=150,150,165', 'StringStyle=Italic', 'AntiAlias=1', 'DynamicVariables=1', 'Text=[mMore]'].join('\r\n'));
+      P.push(['[hint]', 'Meter=String', 'X=20', 'Y=58', 'W=390', 'H=200', 'Hidden=1', 'ClipString=2', 'FontFace=#FontName#', 'FontSize=12', 'FontColor=150,150,165', 'AntiAlias=1', 'Text=Brak danych z apki.#CRLF##CRLF#1) W apce: Ustawienia -> Widget na pulpit -> wybierz folder.#CRLF#2) Ustaw StatsFile w tym pliku.#CRLF#3) Prawy klik -> Refresh.'].join('\r\n'));
+      return P.join('\r\n');
+    }
+
+    function downloadSkin(kind) {
+      const txt = kind === 'goal' ? buildGoalSkin() : buildTodoSkin();
+      const name = kind === 'goal' ? 'Dashboard-Cel.ini' : 'Dashboard-Todo.ini';
+      const blob = new Blob([txt], { type: 'text/plain' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = name;
+      a.click();
+      toast('⬇️', 'Pobrano skin', name);
+    }
+
+    async function writeWidgetFile() {
+      if (!widgetDirHandle) return false;
+      try {
+        if ((await widgetDirHandle.queryPermission({ mode: 'readwrite' })) !== 'granted') return false;
+        const fh = await widgetDirHandle.getFileHandle(WIDGET_FILE, { create: true });
+        const w = await fh.createWritable();
+        await w.write(buildWidgetText());
+        await w.close();
+        return true;
+      } catch (e) { console.warn('widget write failed', e); return false; }
+    }
+
+    function updateWidgetFile() {
+      return; // archiwum: widget obsługuje Pulpit
+      if (!widgetDirHandle) return;
+      clearTimeout(widgetWriteTimer);
+      widgetWriteTimer = setTimeout(writeWidgetFile, 400);
+    }
+
+    async function restoreWidgetHandle() {
+      try {
+        const h = await idbHandle('get');
+        if (h) { widgetDirHandle = h; writeWidgetFile(); }
+      } catch (e) {}
+    }
+
+    async function enableWidgetExport() {
+      if (!window.showDirectoryPicker) {
+        toast('⚠️', 'Niedostępne tutaj', 'Otwórz apkę w Chrome/Edge na komputerze');
+        return;
+      }
+      try {
+        const dir = await window.showDirectoryPicker({ mode: 'readwrite', id: 'dashwidget' });
+        if ((await dir.requestPermission({ mode: 'readwrite' })) !== 'granted') { toast('❌', 'Brak zgody', ''); return; }
+        widgetDirHandle = dir;
+        await idbHandle('set', dir);
+        const ok = await writeWidgetFile();
+        if (ok) { SFX.coin(); vibrate(15); closeModal(); openWidgetHelp(dir.name); }
+        else toast('⚠️', 'Nie udało się zapisać', 'Spróbuj innego folderu');
+      } catch (e) { if (e.name !== 'AbortError') toast('⚠️', 'Błąd', 'Nie udało się włączyć'); }
+    }
+
+    async function disableWidgetExport() {
+      widgetDirHandle = null;
+      await idbHandle('del');
+      closeModal();
+      toast('🖥️', 'Widget wyłączony', 'Apka nie zapisuje już pliku');
+    }
+
+    function openWidgetHelp(folderName) {
+      const html = `
+        <div class="modal-title">Widget na pulpit 🖥️</div>
+        <div style="font-size:13px; color:var(--text-dim); line-height:1.7;">
+          <p style="margin-bottom:10px;">✅ Apka sama zapisuje plik z danymi <b class="mono">${WIDGET_FILE}</b>${folderName ? ' w folderze <b>' + escapeHtml(folderName) + '</b>' : ''} i odświeża go automatycznie. <b>Tego pliku nie pobierasz</b> — jest już w tym folderze.</p>
+          <p style="margin-bottom:10px; color:var(--text-mute); font-size:12px;">Poniżej pobierasz <b>dwa osobne widżety</b> (skiny Rainmetera): <b class="mono">To-Do</b> i <b class="mono">Cel</b>. Możesz ustawić je w różnych miejscach pulpitu.</p>
+          <div style="height:1px; background:var(--border); margin:12px 0;"></div>
+          <b style="color:var(--text);">Aby zobaczyć widżety na pulpicie:</b>
+          <ol style="margin:8px 0 0 18px; display:flex; flex-direction:column; gap:7px;">
+            <li>Najprościej: wybierz wyżej folder <b class="mono">C:\\DashboardWidget</b> — skiny działają bez zmian.</li>
+            <li>Zainstaluj darmowy <b>Rainmeter</b> (rainmeter.net).</li>
+            <li>W <b class="mono">Dokumenty\\Rainmeter\\Skins</b> utwórz <b>dwa osobne foldery</b>, np. <b class="mono">Kasa-Todo</b> i <b class="mono">Kasa-Cel</b>.</li>
+            <li style="color:var(--gold);"><b>WAŻNE:</b> każdy skin w OSOBNYM folderze — <b class="mono">Dashboard-Todo.ini</b> do jednego, <b class="mono">Dashboard-Cel.ini</b> do drugiego. Oba w jednym folderze = włączenie jednego wyłącza drugi!</li>
+            <li>W Rainmeterze: <b>Refresh all</b>, potem załaduj oba (będą jako dwie osobne konfiguracje).</li>
+            <li>Jeśli folder danych inny niż <b class="mono">C:\\DashboardWidget</b> — w każdym skinie ustaw <b class="mono">StatsFile</b>, potem prawy klik → <b>Refresh</b>.</li>
+          </ol>
+          <div style="height:1px; background:var(--border); margin:12px 0;"></div>
+          <b style="color:var(--text);">Autostart w Edge (żeby był zawsze aktualny):</b>
+          <ol style="margin:8px 0 0 18px; display:flex; flex-direction:column; gap:7px;">
+            <li>W Edge zainstaluj tę stronę jako apkę (ikona instalacji w pasku adresu).</li>
+            <li>Wejdź na <b class="mono">edge://apps</b> → prawy klik na apce → <b>„Uruchamiaj przy logowaniu"</b>.</li>
+          </ol>
+          <p style="margin-top:12px; font-size:11px; color:var(--text-mute);">Działa na Windows z Chrome/Edge, gdy apka (okno/PWA) jest otwarta.</p>
+        </div>
+        <div class="modal-grid-2" style="margin-top:16px;">
+          <button class="btn btn-primary" id="whTodo">⬇️ Skin: To-Do</button>
+          <button class="btn btn-primary" id="whGoal">⬇️ Skin: Cel</button>
+        </div>
+        <div class="modal-grid-2" style="margin-top:10px;">
+          <button class="btn btn-ghost" id="whDisable">Wyłącz widget</button>
+          <button class="btn btn-ghost" id="whClose">Zamknij</button>
+        </div>
+      `;
+      openModal(html);
+      $('#whTodo').onclick = () => downloadSkin('todo');
+      $('#whGoal').onclick = () => downloadSkin('goal');
+      $('#whDisable').onclick = disableWidgetExport;
+      $('#whClose').onclick = closeModal;
+    }
+
+    function escapeHtml(s) { return String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c])); }
+    function escapeAttr(s) { return escapeHtml(s); }
+
+    // ============================================================
+    // TAB SWITCH
+    // ============================================================
+    $$('.tab').forEach(t => t.onclick = () => {
+      $$('.tab').forEach(x => x.classList.remove('active'));
+      $$('.view').forEach(x => x.classList.remove('active'));
+      t.classList.add('active');
+      $('#view-' + t.dataset.view).classList.add('active');
+      SFX.tick(); vibrate(5);
+    });
+
+    // ============================================================
+    // BUTTONS
+    // ============================================================
+    $('#fab').onclick = () => {
+      const activeTab = document.querySelector('.tab.active').dataset.view;
+      if (activeTab === 'shop') openShopItemModal();
+      else if (activeTab === 'money') openEarningModal();
+      else openTaskModal();
+    };
+    $('#addShopItemBtn').onclick = openShopItemModal;
+    $('#addEarningBtn').onclick = openEarningModal;
+    $('#addChartBtn').onclick = openChartModal;
+    $('#settingsBtn').onclick = openSettings;
+
+    // ============================================================
+    // AUTH
+    // ============================================================
+    let authMode = 'login';
+    $('#toggleAuth').onclick = () => {
+      authMode = authMode === 'login' ? 'signup' : 'login';
+      $('#loginBtn').textContent = authMode === 'login' ? 'Zaloguj się' : 'Załóż konto';
+      $('#toggleAuth').innerHTML = authMode === 'login'
+        ? 'Pierwszy raz? <b>Załóż konto</b>'
+        : 'Masz już konto? <b>Zaloguj się</b>';
+      $('#loginError').textContent = '';
+    };
+    $('#loginBtn').onclick = async () => {
+      const email = $('#email').value.trim();
+      const pw = $('#password').value;
+      $('#loginError').textContent = '';
+      if (!email || !pw) { $('#loginError').textContent = 'Wypełnij oba pola'; return; }
+      $('#loginBtn').disabled = true;
+      try {
+        if (authMode === 'login') await signInWithEmailAndPassword(auth, email, pw);
+        else await createUserWithEmailAndPassword(auth, email, pw);
+      } catch (e) {
+        $('#loginError').textContent = parseAuthError(e.code);
+      } finally {
+        $('#loginBtn').disabled = false;
+      }
+    };
+    function parseAuthError(code) {
+      const m = {
+        'auth/invalid-email': 'Nieprawidłowy email',
+        'auth/wrong-password': 'Błędne hasło',
+        'auth/user-not-found': 'Nie ma takiego konta',
+        'auth/email-already-in-use': 'Email już zarejestrowany',
+        'auth/weak-password': 'Hasło zbyt słabe (min 6 znaków)',
+        'auth/invalid-credential': 'Błędne dane logowania',
+        'auth/too-many-requests': 'Za dużo prób, poczekaj chwilę',
+      };
+      return m[code] || ('Błąd: ' + code);
+    }
+    $('#password').addEventListener('keydown', e => { if (e.key === 'Enter') $('#loginBtn').click(); });
+
+    onAuthStateChanged(auth, async u => {
+      $('#loader').classList.add('hidden');
+      if (u) {
+        user = u;
+        $('#login-screen').classList.add('hidden');
+        $('#main-app').classList.remove('hidden');
+        $('#greeting').innerHTML = `Witaj, <b>${u.email.split('@')[0]}</b>`;
+        await load();
+        checkStreakReset();
+        resetDailyTasksIfNeeded();
+        render();
+        // widget obsługuje teraz Pulpit
+        // Audio bootstrap
+        document.body.addEventListener('touchstart', initAudioOnce, { once: true });
+        document.body.addEventListener('click', initAudioOnce, { once: true });
+      } else {
+        user = null;
+        $('#login-screen').classList.remove('hidden');
+        $('#main-app').classList.add('hidden');
+        if (unsub) { unsub(); unsub = null; }
+      }
+    });
+    function initAudioOnce() { try { getAudio(); if (audioCtx.state === 'suspended') audioCtx.resume(); } catch(e) {} }
+
+    // ============================================================
+    // PWA INSTALL HINT
+    // ============================================================
+    if ('serviceWorker' in navigator) {
+      // archiwum nie rejestruje service workera
+    }
+  </script>
+</body>
+</html>

@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
-import { Camera, Trash, Plus } from '@phosphor-icons/react';
+import { Camera, Trash, Plus, Desktop, DownloadSimple } from '@phosphor-icons/react';
+import { widgetSupported, widgetFolder, onWidgetChange, enableWidget, disableWidget, regrantWidget, downloadSkin, downloadText } from '../lib/widget';
 import { useStore, logout } from '../lib/store';
 import { timer, useTimer } from '../lib/timer';
 import { sfx } from '../lib/sfx';
@@ -338,9 +339,13 @@ function ProfileModal({ open, close }) {
 }
 
 function SettingsModal({ open, close }) {
-  const { state, mutate, user } = useStore();
+  const { state, mutate, user, pushToast } = useStore();
   const toggle = (k) => mutate((s) => { s.settings[k] = !s.settings[k]; });
   const notif = typeof Notification !== 'undefined' ? Notification.permission : 'unsupported';
+  const exportJson = () => {
+    downloadText(`pulpit-backup-${ymd()}.json`, JSON.stringify(state, null, 2), 'application/json');
+    pushToast('Pobrano kopię', 'Plik JSON z wszystkimi danymi');
+  };
   return (
     <Modal open={open} onClose={close} title="Ustawienia">
       <Toggle label="Dźwięki" on={state.settings.sound !== false} onClick={() => toggle('sound')} />
@@ -348,13 +353,69 @@ function SettingsModal({ open, close }) {
       {notif !== 'unsupported' && (
         <Toggle label="Powiadomienie po sesji focus" on={notif === 'granted'} onClick={() => notif === 'default' && Notification.requestPermission()} />
       )}
+      <WidgetSection />
+      <button type="button" onClick={exportJson} className="flex items-center gap-3 rounded-2xl bg-white/60 px-4 py-3 text-left text-sm hover:bg-white">
+        <DownloadSimple size={18} className="text-ink/60" />
+        <span className="flex-1">Kopia zapasowa (JSON)<span className="block text-xs text-mute">Pobierz wszystkie dane do pliku</span></span>
+      </button>
       <div className="flex flex-col gap-2 rounded-2xl bg-white/60 p-4 text-sm">
         <span className="text-mute">Zalogowano jako</span>
         <span className="truncate">{user.email}</span>
-        <a href="../" className="text-mute underline underline-offset-4 hover:text-ink">Otwórz starą wersję</a>
+        <a href="../stara/" className="text-mute underline underline-offset-4 hover:text-ink">Archiwum starej wersji (tylko podgląd)</a>
       </div>
       <Button variant="ghost" onClick={logout} className="mb-4">Wyloguj</Button>
     </Modal>
+  );
+}
+
+function WidgetSection() {
+  const { state, pushToast } = useStore();
+  const [folder, setFolder] = useState(widgetFolder);
+  const [help, setHelp] = useState(false);
+  useEffect(() => onWidgetChange(() => setFolder(widgetFolder())), []);
+  const on = async () => {
+    const r = await enableWidget(state);
+    if (r.ok) { pushToast('Widget włączony', `Zapisuję dane w folderze ${r.folder}`, 'gold'); setHelp(true); }
+    else if (r.reason === 'unsupported') pushToast('Niedostępne tutaj', 'Otwórz Pulpit w Edge lub Chrome na komputerze', 'error');
+    else if (r.reason !== 'abort') pushToast('Nie udało się', 'Spróbuj innego folderu', 'error');
+  };
+  if (!widgetSupported()) {
+    return (
+      <div className="flex items-center gap-3 rounded-2xl bg-white/60 px-4 py-3 text-sm">
+        <Desktop size={18} className="text-ink/40" />
+        <span className="flex-1 text-ink/60">Widget na pulpit (Windows)<span className="block text-xs text-mute">Dostępny w Edge/Chrome na komputerze</span></span>
+      </div>
+    );
+  }
+  return (
+    <div className="flex flex-col gap-3 rounded-2xl bg-white/60 p-4 text-sm">
+      <div className="flex items-center gap-3">
+        <Desktop size={18} className="text-ink/60" />
+        <span className="flex-1">Widget na pulpit (Windows)
+          <span className="block text-xs text-mute">{folder ? `Włączony · folder ${folder}` : 'To-do i cel miesiąca na pulpicie (Rainmeter)'}</span>
+        </span>
+        {!folder && <Button className="!h-9 !px-4" onClick={on}>Włącz</Button>}
+      </div>
+      {folder && (
+        <div className="flex flex-wrap gap-2">
+          <Button variant="ghost" className="!h-9 !px-3.5 text-xs" onClick={() => downloadSkin('todo')}>Skin: To-Do</Button>
+          <Button variant="ghost" className="!h-9 !px-3.5 text-xs" onClick={() => downloadSkin('goal')}>Skin: Cel</Button>
+          <Button variant="ghost" className="!h-9 !px-3.5 text-xs" onClick={async () => pushToast((await regrantWidget()) ? 'Zapisano plik widgetu' : 'Brak dostępu do folderu', '')}>Zapisz teraz</Button>
+          <Button variant="ghost" className="!h-9 !px-3.5 text-xs" onClick={() => setHelp(!help)}>{help ? 'Ukryj instrukcję' : 'Instrukcja'}</Button>
+          <Button variant="danger" className="!h-9 !px-3.5 text-xs" onClick={disableWidget}>Wyłącz</Button>
+        </div>
+      )}
+      {folder && help && (
+        <ol className="ml-4 list-decimal space-y-1.5 text-xs leading-relaxed text-ink/70">
+          <li>Plik <b>dashboard-widget.txt</b> zapisuje się sam w wybranym folderze. Najprościej użyć <b>C:\DashboardWidget</b>, wtedy skiny działają bez zmian.</li>
+          <li>Zainstaluj Rainmeter (rainmeter.net).</li>
+          <li>W <b>Dokumenty\Rainmeter\Skins</b> utwórz <b>dwa osobne foldery</b> (np. Kasa-Todo i Kasa-Cel) i wrzuć do każdego jeden skin.</li>
+          <li>W Rainmeterze <b>Refresh all</b> i załaduj oba.</li>
+          <li>Autostart: zainstaluj Pulpit w Edge jako apkę, potem <b>edge://apps</b> → prawy klik → „Uruchamiaj przy logowaniu”.</li>
+          <li>Gdy plik przestanie się odświeżać po restarcie, kliknij „Zapisz teraz” (przeglądarka raz zapyta o zgodę).</li>
+        </ol>
+      )}
+    </div>
   );
 }
 
