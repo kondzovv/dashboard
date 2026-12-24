@@ -5,7 +5,7 @@ import { useStore, logout } from '../lib/store';
 import { timer, useTimer } from '../lib/timer';
 import { sfx } from '../lib/sfx';
 import { Modal, Button, Field, Chips, inputCls } from './ui';
-import { popFrom } from './fx';
+import { fx } from './celebrate';
 import {
   uid, ymd, TASK_TYPES, allSources, addEarning, fmtMoney, sumMonth, MONTHS_GEN, awardCoins, focusReward, REPEATS,
 } from '../lib/logic';
@@ -146,8 +146,16 @@ function EarningModal({ open, payload, close }) {
       } else goalHit = addEarning(s, { amount, note: f.note.trim(), source: src, date: f.date }).goalHit;
     });
     if (edit) pushToast('Zapisano zmiany', `${fmtMoney(amount)} · ${f.note || f.source}`);
-    else if (goalHit) { sfx.done(state); pushToast('Cel miesiąca osiągnięty', 'Tak trzymaj — kolejny miesiąc zaliczony', 'gold'); }
-    else { sfx.coin(state); pushToast(`+${fmtMoney(amount)}`, f.note || f.source); }
+    else {
+      sfx.cash(state); fx.cash(amount);
+      if (goalHit) setTimeout(() => { sfx.done(state); fx.sunrise({ kind: 'goal', title: 'Cel miesiąca', sub: `${fmtMoney(state.moneyGoal)} — zaliczone. Tak trzymaj.`, stat: '100%' }); }, 1300);
+      else {
+        // Crossing 25/50/75% of the goal gets a small nod.
+        const before = sumMonth(state), goal = state.moneyGoal || 0;
+        const q = goal ? [0.25, 0.5, 0.75].find((p) => before < goal * p && before + amount >= goal * p && f.date.slice(0, 7) === ymd().slice(0, 7)) : null;
+        if (q) setTimeout(() => { fx.confetti(0.45); pushToast(`${q * 100}% celu miesiąca`, `Zostało ${fmtMoney(goal - before - amount)}`, 'gold'); }, 1100);
+      }
+    }
     close();
   };
   const remove = () => { mutate((s) => { s.earnings = s.earnings.filter((x) => x.id !== edit.id); }); pushToast('Usunięto wpis', fmtMoney(edit.amount)); close(); };
@@ -338,9 +346,10 @@ function TimerWatcher() {
       });
       timer.reset();
       sfx.done(state);
-      if (coins > 0) popFrom(document.querySelector('[data-focus-ring]'), `+${coins}`);
-      pushToast('Sesja focus zakończona', `${minutes} min${coins ? ` · +${coins} monet i XP` : ''} — zrób przerwę`, 'gold');
-      if (res?.leveledUp) setTimeout(() => { sfx.levelUp(state); pushToast(`Level ${res.level}`, 'Awans za skupienie', 'gold'); }, 900);
+      const ring = document.querySelector('[data-focus-ring]');
+      if (coins > 0) { fx.burst(ring); fx.coins(ring, coins * 6); }
+      fx.sunrise({ kind: 'focus', title: 'Sesja zamknięta', sub: `${minutes} min skupienia${coins ? ` · +${coins} monet i XP` : ''} — zrób przerwę`, stat: `${minutes}′` });
+      if (res?.leveledUp) { sfx.levelUp(state); fx.sunrise({ kind: 'level', title: 'Nowy level', sub: 'Awans za skupienie', big: res.level, from: res.level - 1 }); }
       if ('Notification' in window && Notification.permission === 'granted') new Notification('Sesja focus zakończona', { body: `${minutes} min` });
     }
     if (!t.running) done.current = false;

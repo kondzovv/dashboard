@@ -162,14 +162,20 @@ export function Toasts({ toasts }) {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -10, scale: 0.97 }}
             transition={spring}
-            className={`pointer-events-auto flex min-w-[240px] max-w-sm items-center gap-3 rounded-full py-2 pr-5 pl-2 shadow-[var(--shadow-pop)] ${
+            className={`pointer-events-auto relative flex min-w-[240px] max-w-sm items-center gap-3 overflow-hidden rounded-full py-2 pr-5 pl-2 shadow-[var(--shadow-pop)] ${
               t.tone === 'gold' ? 'bg-sun text-ink' : t.tone === 'error' ? 'bg-rose text-white' : 'bg-ink text-white'
             }`}
           >
-            <span className={`grid size-8 shrink-0 place-items-center rounded-full ${t.tone === 'gold' ? 'bg-ink/10' : 'bg-white/15'}`}>
+            {t.tone === 'gold' && (
+              <motion.span aria-hidden="true" className="pointer-events-none absolute inset-y-0 w-1/3 -skew-x-12 bg-[linear-gradient(90deg,transparent,rgb(255_255_255/0.7),transparent)]"
+                initial={{ left: '-40%' }} animate={{ left: '140%' }} transition={{ duration: 1.1, delay: 0.25, ease: [0.45, 0, 0.2, 1] }} />
+            )}
+            <motion.span
+              initial={t.tone === 'gold' ? { rotate: -180, scale: 0.3 } : false} animate={{ rotate: 0, scale: 1 }} transition={{ type: 'spring', stiffness: 380, damping: 14, delay: 0.08 }}
+              className={`relative grid size-8 shrink-0 place-items-center rounded-full ${t.tone === 'gold' ? 'bg-ink text-sun' : 'bg-white/15'}`}>
               {t.tone === 'gold' ? <Sparkle size={15} weight="fill" /> : t.tone === 'error' ? <Warning size={15} /> : <Check size={15} weight="bold" />}
-            </span>
-            <div className="min-w-0">
+            </motion.span>
+            <div className="relative min-w-0">
               <p className="truncate text-sm font-medium">{t.title}</p>
               {t.sub && <p className="truncate text-xs opacity-70">{t.sub}</p>}
             </div>

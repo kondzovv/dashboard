@@ -24,5 +24,11 @@ export const sfx = {
   levelUp: (s) => { if (on(s)) [523, 659, 784, 1047, 1319].forEach((f, i) => tone(f, 0.22, 'triangle', 0.14, i * 0.08)); buzz(s, [20, 30, 40]); },
   achievement: (s) => { if (on(s)) { tone(659, 0.12, 'triangle'); tone(880, 0.15, 'triangle', 0.12, 0.1); tone(1319, 0.25, 'sine', 0.1, 0.22); } buzz(s, [30, 50, 30]); },
   done: (s) => { if (on(s)) [784, 988, 1175].forEach((f, i) => tone(f, 0.3, 'sine', 0.12, i * 0.15)); buzz(s, [40, 60, 40]); },
+  // Rising pentatonic: each step in a combo sounds a little brighter.
+  combo: (s, n) => {
+    if (on(s)) { const base = 660 * Math.pow(2, Math.min(n - 1, 8) * 3 / 12); tone(base, 0.09, 'triangle', 0.12); tone(base * 1.5, 0.14, 'sine', 0.1, 0.06); if (n >= 4) tone(base * 2, 0.18, 'sine', 0.07, 0.12); }
+    buzz(s, Array.from({ length: Math.min(n, 5) }, () => 12));
+  },
+  cash: (s) => { if (on(s)) { tone(1568, 0.06, 'square', 0.04); tone(2093, 0.25, 'sine', 0.1, 0.07); tone(2637, 0.3, 'sine', 0.06, 0.14); } buzz(s, [10, 40, 10]); },
   error: (s) => { if (on(s)) { tone(220, 0.08, 'square', 0.08); tone(180, 0.12, 'square', 0.08, 0.06); } buzz(s, [10, 30, 10]); },
 };

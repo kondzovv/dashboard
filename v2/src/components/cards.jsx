@@ -7,9 +7,10 @@ import { useTimer, timer } from '../lib/timer';
 import { sfx } from '../lib/sfx';
 import { Card, CardHead, IconBtn, Empty, spring } from './ui';
 import { CountUp, popFrom } from './fx';
+import { finishTask } from './celebrate';
 import {
   fmtInt, fmtShort, fmtMoney, ymd, addDays, weekStart, sumRange, sumMonth, DAY_SHORT, todaysTasks,
-  completeTask, TASK_TYPES, focusMinutesInRange,
+  TASK_TYPES, focusMinutesInRange,
 } from '../lib/logic';
 
 // ===========================================================================
@@ -212,13 +213,7 @@ export function TodayTasksCard({ delay = 0, className = '', go }) {
   const done = list.filter((t) => t.completed).length;
   const cat = (id) => state.categories.find((c) => c.id === id);
 
-  const finish = (task, el) => {
-    const res = mutate((s) => completeTask(s, task.id));
-    if (!res) return;
-    popFrom(el, `+${res.reward}`);
-    res.reward >= 30 ? sfx.big(state) : sfx.coin(state);
-    if (res.leveledUp) { sfx.levelUp(state); pushToast(`Level ${res.level}`, 'Awans! Tak trzymaj', 'gold'); }
-  };
+  const finish = (task, el) => finishTask({ mutate, state, pushToast }, task, el);
 
   return (
     <motion.section
@@ -249,7 +244,10 @@ export function TodayTasksCard({ delay = 0, className = '', go }) {
                 <span className="size-2.5 rounded-full" style={{ background: c?.color || '#8b887f' }} />
               </button>
               <button onClick={() => open('task', t)} className="min-w-0 flex-1 text-left">
-                <p className={`truncate text-sm ${t.completed ? 'text-white/40 line-through' : ''}`}>{t.title}</p>
+                <p className={`relative w-fit max-w-full truncate text-sm transition-colors duration-500 ${t.completed ? 'text-white/40' : ''}`}>
+                  {t.title}
+                  {t.completed && <motion.span aria-hidden="true" className="absolute top-1/2 left-0 h-px w-full origin-left bg-white/50" initial={{ scaleX: 0 }} animate={{ scaleX: 1 }} transition={{ duration: 0.45, ease: [0.65, 0, 0.35, 1] }} />}
+                </p>
                 <p className="truncate text-[11px] text-white/45">{[c?.name, t.type !== 'oneoff' && TASK_TYPES[t.type], `+${t.coinReward || 0}`].filter(Boolean).join(' · ')}</p>
               </button>
               <button
@@ -257,7 +255,7 @@ export function TodayTasksCard({ delay = 0, className = '', go }) {
                 onClick={(e) => finish(t, e.currentTarget)}
                 className={`grid size-7 shrink-0 place-items-center rounded-full transition active:scale-90 ${t.completed ? 'bg-sun text-ink' : 'border border-white/25 hover:bg-white/15'}`}
               >
-                {t.completed && <Check size={14} weight="bold" />}
+                {t.completed && <motion.span initial={{ scale: 0, rotate: -60 }} animate={{ scale: 1, rotate: 0 }} transition={{ type: 'spring', stiffness: 520, damping: 14 }}><Check size={14} weight="bold" /></motion.span>}
               </button>
             </motion.div>
           );
