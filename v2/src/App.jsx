@@ -6,6 +6,7 @@ import { Toasts, Skeleton, IconBtn, spring } from './components/ui';
 import { ModalsProvider, useModals } from './components/Modals';
 import { CoinPops } from './components/fx';
 import Login from './components/Login';
+import { Logo } from './components/Logo';
 import Hero from './components/Hero';
 import Dashboard from './pages/Dashboard';
 import TasksPage from './pages/TasksPage';
@@ -67,8 +68,8 @@ function Shell() {
   return (
     <div className="mx-auto flex min-h-[100dvh] max-w-[1400px] flex-col gap-6 px-3 pt-3 pb-10 sm:px-5 md:px-8 md:pt-6">
       <header className="flex items-center gap-2 md:gap-3">
-        <button onClick={() => go('pulpit')} className="hidden h-10 shrink-0 rounded-full border border-ink/25 px-4 text-[17px] sm:block tracking-tight transition hover:bg-white/50">
-          Pulpit
+        <button onClick={() => go('pulpit')} aria-label="Pulpit — strona główna" className="hidden h-10 shrink-0 items-center rounded-full border border-ink/25 pr-4 pl-3 text-[17px] transition hover:bg-white/50 sm:flex">
+          <Logo />
         </button>
         <nav className="no-scrollbar flex min-w-0 flex-1 items-center sm:mx-auto sm:flex-none gap-1 overflow-x-auto rounded-full bg-white/55 p-1 backdrop-blur" aria-label="Sekcje">
           {PAGES.map((p) => (
