@@ -5,8 +5,9 @@ import { useStore } from '../lib/store';
 import { useModals } from './Modals';
 import { spring, Horizon } from './ui';
 import { CountUp } from './fx';
+import { CoinCard } from './wow';
 import {
-  todaysTasks, habitsTodayPct, focusMinutesInRange, sumMonth, ymd, weekStart, addDays, levelProgress, MONTHS_GEN,
+  todaysTasks, habitsTodayPct, focusMinutesInRange, sumMonth, ymd, weekStart, addDays, levelProgress, MONTHS_GEN, fmtInt,
 } from '../lib/logic';
 
 const FOCUS_WEEK_TARGET = 600; // minutes; 10 h of deep work a week reads as "100%"
@@ -31,6 +32,8 @@ export default function Hero() {
   const focusPct = Math.min(100, (focusMinutesInRange(state, ymd(ws), ymd(addDays(ws, 6))) / FOCUS_WEEK_TARGET) * 100);
   const goalPct = state.moneyGoal > 0 ? Math.min(100, (sumMonth(state) / state.moneyGoal) * 100) : 0;
   const lp = levelProgress(state);
+  const coinRef = useRef(null);
+  useCoinHit(coinRef);
 
   const segs = [
     { label: 'Zadania dziś', pct: tasksPct, onClick: () => open('task') },
@@ -42,7 +45,7 @@ export default function Hero() {
   const dateLine = `${DAYS_FULL[now.getDay()]}, ${now.getDate()} ${MONTHS_GEN[now.getMonth()]}`;
 
   return (
-    <section className="grid grid-cols-1 items-end gap-8 lg:grid-cols-[minmax(0,1fr)_auto] lg:gap-16">
+    <section className="on-sky grid grid-cols-1 items-end gap-8 lg:grid-cols-[minmax(0,1fr)_auto] lg:gap-16">
       <div className="min-w-0">
         <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={spring} className="text-sm text-sub">{dateLine}</motion.p>
         <motion.h1
@@ -56,11 +59,8 @@ export default function Hero() {
         </div>
       </div>
 
-      <dl className="grid grid-cols-3 gap-4 sm:flex sm:gap-10 lg:gap-12">
-        <BigStat target="coin" value={state.coins} label="Monety" />
-        <BigStat target="streak" value={state.streak || 0} label={state.streak === 1 ? 'Dzień serii' : 'Dni serii'} />
-        <BigStat value={state.level} label="Level" sub={`${lp.inLevel}/${lp.needed} XP`} />
-      </dl>
+      <CoinCard coinRef={coinRef} coins={state.coins} streak={state.streak || 0} level={state.level} xp={`${lp.inLevel}/${lp.needed} XP`} name={name}
+        stats={[['Zdobyte łącznie', fmtInt(state.totalCoinsEarned || 0)], ['Wydane', fmtInt(state.totalCoinsSpent || 0)], ['Zadania zrobione', fmtInt(state.tasksCompleted || 0)], ['Najlepsza seria', `${state.bestStreak || 0} dni`]]} />
     </section>
   );
 }

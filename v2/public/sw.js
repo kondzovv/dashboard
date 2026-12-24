@@ -1,7 +1,7 @@
 // Pulpit service worker.
 // - hashed build files (assets/…) never change → cache-first, instant start
 // - everything else (index.html, manifest, icons) → network-first with offline fallback
-const CACHE = 'pulpit-v6';
+const CACHE = 'pulpit-v7';
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', (e) => {
   e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k.startsWith('pulpit-') && k !== CACHE).map((k) => caches.delete(k)))));

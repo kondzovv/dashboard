@@ -1,19 +1,22 @@
 import { memo, useEffect, useRef, useState } from 'react';
 import { animate, motion, AnimatePresence } from 'motion/react';
+import { introDelay } from '../lib/intro';
 import { fmtInt } from '../lib/logic';
 
 /** Number that springs from its previous value; writes to the DOM directly (no re-renders). */
 export const CountUp = memo(function CountUp({ value, format = fmtInt }) {
   const ref = useRef(null);
-  const prev = useRef(value);
+  const intro = useRef(introDelay());
+  const prev = useRef(intro.current ? 0 : value);
   useEffect(() => {
     const from = prev.current; prev.current = value;
     if (!ref.current) return;
     if (from === value) { ref.current.textContent = format(value); return; }
-    const c = animate(from, value, { duration: 0.9, ease: [0.16, 1, 0.3, 1], onUpdate: (v) => { if (ref.current) ref.current.textContent = format(v); } });
+    const delay = intro.current; intro.current = 0;
+    const c = animate(from, value, { duration: delay ? 1.4 : 0.9, delay, ease: [0.16, 1, 0.3, 1], onUpdate: (v) => { if (ref.current) ref.current.textContent = format(v); } });
     return () => c.stop();
   }, [value, format]);
-  return <span ref={ref}>{format(value)}</span>;
+  return <span ref={ref}>{format(prev.current === value ? value : prev.current)}</span>;
 });
 
 /** Fire a floating "+30" from a DOM element. */

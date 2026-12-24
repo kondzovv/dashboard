@@ -6,6 +6,7 @@ import { Toasts, Skeleton, IconBtn, Modal, spring } from './components/ui';
 import { ModalsProvider, useModals } from './components/Modals';
 import { CoinPops } from './components/fx';
 import { Celebrations } from './components/celebrate';
+import { LiveGlass, Intro } from './components/wow';
 import Login from './components/Login';
 import { Logo } from './components/Logo';
 import Hero from './components/Hero';
@@ -43,6 +44,8 @@ export default function App() {
       <Toasts toasts={toasts} />
       <CoinPops />
       <Celebrations />
+      <LiveGlass />
+      <Intro name={state.profile?.name?.split(' ')[0] || ''} />
     </ModalsProvider>
   );
 }
@@ -84,7 +87,7 @@ function Shell() {
   return (
     <div className="mx-auto flex min-h-[100dvh] max-w-[1440px] flex-col gap-6 px-4 pt-[max(1rem,env(safe-area-inset-top))] pb-[calc(6.5rem+env(safe-area-inset-bottom))] sm:px-6 sm:pb-12 md:gap-8 md:px-8 md:pt-6">
       <header className="flex h-10 items-center gap-2 md:gap-3">
-        <button onClick={() => go('pulpit')} aria-label="Pulpit — strona główna" className="flex h-10 shrink-0 items-center rounded-[10px] pr-2 text-[17px] transition-opacity duration-150 hover:opacity-70">
+        <button onClick={() => go('pulpit')} aria-label="Pulpit — strona główna" className="on-sky flex h-10 shrink-0 items-center rounded-[10px] pr-2 text-[17px] transition-opacity duration-150 hover:opacity-70">
           <Logo />
         </button>
         <nav className="lg no-scrollbar mx-auto hidden min-w-0 items-center gap-0.5 overflow-x-auto rounded-xl border border-line bg-raised/70 p-1 sm:flex" aria-label="Sekcje">
