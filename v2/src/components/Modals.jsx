@@ -80,12 +80,12 @@ function TaskModal({ open, payload, close }) {
         <div className="flex flex-wrap gap-1.5">
           {state.categories.map((c) => (
             <button key={c.id} type="button" onClick={() => setF({ ...f, categoryId: c.id, addingCat: false })}
-              className={`flex h-8 items-center gap-2 rounded-full px-3 text-[13px] transition ${f.categoryId === c.id && !f.addingCat ? 'bg-ink text-white' : 'bg-white/70 hover:bg-white'}`}>
+              className={`flex h-8 items-center gap-2 rounded-lg px-3 text-[13px] transition-colors duration-150 ${f.categoryId === c.id && !f.addingCat ? 'bg-ink text-white' : 'border border-line bg-card hover:bg-raised'}`}>
               <span className="size-2 rounded-full" style={{ background: c.color }} />{c.name}
             </button>
           ))}
           <button type="button" onClick={() => setF({ ...f, addingCat: !f.addingCat })}
-            className={`flex h-8 items-center gap-1 rounded-full px-3 text-[13px] ${f.addingCat ? 'bg-sun' : 'border border-dashed border-ink/25 hover:bg-white/60'}`}>
+            className={`flex h-8 items-center gap-1 rounded-lg px-3 text-[13px] ${f.addingCat ? 'bg-sun' : 'border border-dashed border-ink/25 hover:bg-raised'}`}>
             <Plus size={12} /> Nowa
           </button>
         </div>
@@ -104,7 +104,7 @@ function TaskModal({ open, payload, close }) {
       <Field group label="Nagroda (monety)">
         <div className="flex items-center gap-2">
           <Chips options={['5', '10', '20', '30', '50', '100']} value={String(f.reward)} onChange={(v) => setF({ ...f, reward: +v })} />
-          <input aria-label="Własna nagroda" className={`${inputCls} !h-8 !w-20 !rounded-full !px-3 text-[13px]`} inputMode="numeric" value={f.reward} onChange={(e) => setF({ ...f, reward: e.target.value.replace(/\D/g, '') })} />
+          <input aria-label="Własna nagroda" className={`${inputCls} !h-8 !w-20 !rounded-lg !px-3 text-[13px]`} inputMode="numeric" value={f.reward} onChange={(e) => setF({ ...f, reward: e.target.value.replace(/\D/g, '') })} />
         </div>
       </Field>
       <Field group label="Powtarzanie">
@@ -148,7 +148,7 @@ function EarningModal({ open, payload, close }) {
     if (edit) pushToast('Zapisano zmiany', `${fmtMoney(amount)} · ${f.note || f.source}`);
     else {
       sfx.cash(state); fx.cash(amount);
-      if (goalHit) setTimeout(() => { sfx.done(state); fx.sunrise({ kind: 'goal', title: 'Cel miesiąca', sub: `${fmtMoney(state.moneyGoal)} — zaliczone. Tak trzymaj.`, stat: '100%' }); }, 1300);
+      if (goalHit) setTimeout(() => { sfx.done(state); fx.sunrise({ kind: 'goal', title: 'Cel miesiąca', sub: `${fmtMoney(state.moneyGoal)} zarobione w tym miesiącu`, stat: '100%' }); }, 1300);
       else {
         // Crossing 25/50/75% of the goal gets a small nod.
         const before = sumMonth(state), goal = state.moneyGoal || 0;
@@ -163,7 +163,7 @@ function EarningModal({ open, payload, close }) {
     <Modal open={open} onClose={close} title={edit ? 'Edytuj zarobek' : 'Dodaj zarobek'}
       footer={<>{edit && <Button variant="danger" onClick={remove} className="mr-auto"><Trash size={14} /> Usuń</Button>}<Button onClick={save}>{edit ? 'Zapisz' : 'Dodaj'}</Button></>}>
       <Field label="Kwota (zł)" error={f.err}>
-        <input autoFocus={!edit} className={`${inputCls} !h-14 text-2xl font-light num`} inputMode="decimal" placeholder="0" value={f.amount} onChange={(e) => setF({ ...f, amount: e.target.value.replace(/[^\d.,]/g, '') })} />
+        <input autoFocus={!edit} className={`${inputCls} !h-14 text-2xl font-normal num`} inputMode="decimal" placeholder="0" value={f.amount} onChange={(e) => setF({ ...f, amount: e.target.value.replace(/[^\d.,]/g, '') })} />
       </Field>
       <Field label="Za co" hint="Opcjonalnie">
         <input className={inputCls} placeholder="np. Projekt logo" value={f.note} onChange={set('note')} />
@@ -172,7 +172,7 @@ function EarningModal({ open, payload, close }) {
         <div className="flex flex-wrap gap-1.5">
           <Chips options={allSources(state)} value={f.adding ? null : f.source} onChange={(v) => setF({ ...f, source: v, adding: false })} />
           <button type="button" onClick={() => setF({ ...f, adding: !f.adding })}
-            className={`flex h-8 items-center gap-1 rounded-full px-3 text-[13px] ${f.adding ? 'bg-sun' : 'border border-dashed border-ink/25 hover:bg-white/60'}`}>
+            className={`flex h-8 items-center gap-1 rounded-lg px-3 text-[13px] ${f.adding ? 'bg-sun' : 'border border-dashed border-ink/25 hover:bg-raised'}`}>
             <Plus size={12} /> Nowe
           </button>
         </div>
@@ -306,7 +306,7 @@ function GoalModal({ open, close }) {
       footer={<>{state.moneyGoal > 0 && <Button variant="ghost" onClick={() => save(0)}>Usuń cel</Button>}<Button onClick={() => save(+f.v || 0)}>Zapisz</Button></>}>
       <p className="text-sm text-mute">Ile chcesz zarobić do końca {MONTHS_GEN[now.getMonth()]}? Teraz masz {fmtMoney(sumMonth(state))}.</p>
       <Field label="Kwota (zł)">
-        <input autoFocus className={`${inputCls} !h-14 text-2xl font-light num`} inputMode="numeric" value={f.v} onChange={(e) => setF({ v: e.target.value.replace(/\D/g, '') })} />
+        <input autoFocus className={`${inputCls} !h-14 text-2xl font-normal num`} inputMode="numeric" value={f.v} onChange={(e) => setF({ v: e.target.value.replace(/\D/g, '') })} />
       </Field>
       <Chips options={['500', '1000', '2000', '3000', '5000', '8000']} value={f.v} onChange={(v) => setF({ v })} />
     </Modal>
@@ -320,7 +320,7 @@ function FocusModal({ open, close }) {
   const save = () => { const n = Math.min(240, Math.max(1, +f.v || 25)); timer.setDuration(n); close(); };
   return (
     <Modal open={open} onClose={close} title="Długość sesji focus" footer={<Button onClick={save}>Ustaw</Button>}>
-      {t.running && <p className="rounded-2xl bg-sun-soft px-4 py-3 text-sm">Zmiana długości zatrzyma trwającą sesję.</p>}
+      {t.running && <p className="rounded-[10px] bg-sun-soft px-4 py-3 text-sm">Zmiana długości zatrzyma trwającą sesję</p>}
       <Chips options={['15', '25', '45', '50', '60', '90']} value={f.v} onChange={(v) => setF({ v })} />
       <Field label="Własna (minuty)">
         <input className={inputCls} inputMode="numeric" value={f.v} onChange={(e) => setF({ v: e.target.value.replace(/\D/g, '') })} />
@@ -380,7 +380,7 @@ function ShopModal({ open, payload, close }) {
       <Field group label="Cena (monety)">
         <div className="flex items-center gap-2">
           <Chips options={['50', '100', '250', '500', '1000']} value={f.price} onChange={set('price')} />
-          <input aria-label="Własna cena" className={`${inputCls} !h-8 !w-20 !rounded-full !px-3 text-[13px]`} inputMode="numeric" value={f.price} onChange={(e) => setF({ ...f, price: e.target.value.replace(/\D/g, '') })} />
+          <input aria-label="Własna cena" className={`${inputCls} !h-8 !w-20 !rounded-lg !px-3 text-[13px]`} inputMode="numeric" value={f.price} onChange={(e) => setF({ ...f, price: e.target.value.replace(/\D/g, '') })} />
         </div>
       </Field>
     </Modal>
@@ -412,7 +412,7 @@ function ProfileModal({ open, close }) {
   return (
     <Modal open={open} onClose={close} title="Profil" footer={<Button onClick={save}>Zapisz</Button>}>
       <div className="flex items-center gap-4">
-        <div className="size-20 shrink-0 overflow-hidden rounded-3xl bg-sun-soft">
+        <div className="size-20 shrink-0 overflow-hidden rounded-xl bg-raised">
           {f.photo && <img src={f.photo} alt="" className="size-full object-cover" />}
         </div>
         <div className="flex flex-col gap-2">

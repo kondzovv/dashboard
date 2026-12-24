@@ -13,7 +13,7 @@ export function Logo({ className = '' }) {
   return (
     <span className={`inline-flex items-center gap-2 ${className}`}>
       <LogoMark size={20} />
-      <span className="tracking-tight">Pulpit</span>
+      <span className="font-medium">Pulpit</span>
     </span>
   );
 }

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { motion } from 'motion/react';
 import { login, register } from '../lib/store';
-import { Button, Field, inputCls, spring } from './ui';
+import { Button, Field, inputCls, spring, Horizon } from './ui';
 import { Logo, LogoMark } from './Logo';
 
 const ERR = {
@@ -33,26 +33,24 @@ export default function Login() {
   return (
     <div className="grid min-h-[100dvh] grid-cols-1 lg:grid-cols-[1.1fr_1fr]">
       <div className="hidden flex-col justify-between p-12 lg:flex">
-        <span className="flex w-fit items-center rounded-full border border-ink/25 py-1.5 pr-4 pl-3 text-lg"><Logo /></span>
+        <span className="flex w-fit items-center text-lg"><Logo /></span>
         <div className="max-w-md">
-          <p className="text-5xl leading-[1.05] font-light tracking-tighter">Zadania, kasa i focus. Jeden ekran, jeden dzień.</p>
-          <p className="mt-5 text-mute">Twoje zadania, kasa i focus — zsynchronizowane między telefonem a komputerem.</p>
+          <p className="font-display text-[3.5rem] leading-[1.02]">Zadania, kasa i focus na jednym biurku</p>
+          <p className="mt-5 text-sub">Za każde zadanie i sesję skupienia wpadają monety. Telefon i komputer widzą to samo.</p>
         </div>
         <div className="flex gap-2">
-          <span className="h-10 w-28 rounded-full bg-ink" />
-          <span className="h-10 w-20 rounded-full bg-sun" />
-          <span className="stripes h-10 w-40 rounded-full border border-ink/10" />
+          <Horizon size={40} className="text-ink" />
         </div>
       </div>
       <div className="flex items-center justify-center p-5">
         <motion.form
           onSubmit={submit}
           initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={spring}
-          className="glass flex w-full max-w-sm flex-col gap-4 rounded-[2rem] p-7"
+          className="flex w-full max-w-sm flex-col gap-4 rounded-[20px] border border-line bg-card p-7 shadow-[var(--shadow-pop)]"
         >
           <LogoMark size={40} className="mb-1" />
           <div>
-            <h1 className="text-2xl font-medium tracking-tight">{mode === 'login' ? 'Zaloguj się' : 'Załóż konto'}</h1>
+            <h1 className="text-2xl font-medium">{mode === 'login' ? 'Zaloguj się' : 'Załóż konto'}</h1>
             <p className="mt-1 text-sm text-mute">Synchronizacja przez Firebase.</p>
           </div>
           <Field label="Email">

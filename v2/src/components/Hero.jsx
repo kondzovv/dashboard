@@ -1,13 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
 import { useCoinHit } from './celebrate';
 import { motion } from 'motion/react';
-import { Coins, Fire, Lightning, Check } from '@phosphor-icons/react';
 import { useStore } from '../lib/store';
 import { useModals } from './Modals';
-import { spring } from './ui';
+import { spring, Horizon } from './ui';
 import { CountUp } from './fx';
 import {
-  todaysTasks, habitsTodayPct, focusMinutesInRange, sumMonth, ymd, weekStart, addDays, levelProgress,
+  todaysTasks, habitsTodayPct, focusMinutesInRange, sumMonth, ymd, weekStart, addDays, levelProgress, MONTHS_GEN,
 } from '../lib/logic';
 
 const FOCUS_WEEK_TARGET = 600; // minutes; 10 h of deep work a week reads as "100%"
@@ -34,57 +33,58 @@ export default function Hero() {
   const lp = levelProgress(state);
 
   const segs = [
-    { label: 'Zadania dziś', pct: tasksPct, cls: 'bg-ink text-white', onClick: () => open('task') },
-    { label: 'Nawyki', pct: habitsPct, cls: 'bg-sun text-ink', onClick: () => open('habit') },
-    { label: 'Focus w tygodniu', pct: focusPct, cls: 'stripes bg-white/40 text-ink border border-ink/10', onClick: () => open('focus') },
-    { label: state.moneyGoal > 0 ? 'Cel kasy' : 'Cel kasy — ustaw', pct: goalPct, cls: 'border border-ink/35 text-ink', onClick: () => open('goal') },
+    { label: 'Zadania dziś', pct: tasksPct, onClick: () => open('task') },
+    { label: 'Nawyki', pct: habitsPct, onClick: () => open('habit') },
+    { label: 'Focus w tygodniu', pct: focusPct, onClick: () => open('focus') },
+    { label: state.moneyGoal > 0 ? 'Cel miesiąca' : 'Ustaw cel miesiąca', pct: goalPct, onClick: () => open('goal') },
   ];
-  // Wider segment = further along, but every segment keeps room for its label.
-  const cols = segs.map((s) => `${Math.max(14, s.pct) + 10}fr`).join(' ');
+  const now = new Date();
+  const dateLine = `${DAYS_FULL[now.getDay()]}, ${now.getDate()} ${MONTHS_GEN[now.getMonth()]}`;
 
   return (
-    <section className="grid grid-cols-1 items-end gap-6 lg:grid-cols-[1fr_auto] lg:gap-12">
+    <section className="grid grid-cols-1 items-end gap-8 lg:grid-cols-[minmax(0,1fr)_auto] lg:gap-16">
       <div className="min-w-0">
+        <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={spring} className="text-sm text-sub">{dateLine}</motion.p>
         <motion.h1
-          initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={spring}
-          className="text-4xl leading-none font-light tracking-tighter md:text-[3.25rem]"
+          initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={spring}
+          className="font-display mt-2 text-[2.75rem] leading-[1.02] md:text-[4rem]"
         >
           {greeting()}, {name}
         </motion.h1>
-        <div className="mt-6 hidden gap-2 sm:grid" style={{ gridTemplateColumns: cols, transition: 'grid-template-columns .6s cubic-bezier(.16,1,.3,1)' }}>
-          {segs.map((s, i) => (
-            <button key={s.label} onClick={s.onClick} className="group flex min-w-0 flex-col gap-2 text-left">
-              <span className="truncate text-[13px] text-ink/70 group-hover:text-ink">{s.label}</span>
-              <motion.span
-                initial={{ opacity: 0, scaleX: 0.6 }} animate={{ opacity: 1, scaleX: 1 }} transition={{ ...spring, delay: 0.05 * i }}
-                style={{ originX: 0 }}
-                className={`relative flex h-10 items-center gap-1.5 overflow-hidden rounded-full px-4 text-[13px] num transition group-active:scale-[0.98] ${s.cls}`}
-              >
-                <Glint pct={s.pct} />
-                <CountUp value={Math.round(s.pct)} format={pctFmt} />
-                {s.pct >= 100 && <motion.span initial={{ scale: 0, rotate: -90 }} animate={{ scale: 1, rotate: 0 }} transition={{ type: 'spring', stiffness: 500, damping: 15 }}><Check size={12} weight="bold" /></motion.span>}
-              </motion.span>
-            </button>
-          ))}
-        </div>
-        {/* phones: compact 2x2 */}
-        <div className="mt-5 grid grid-cols-2 gap-2 sm:hidden">
-          {segs.map((s) => (
-            <button key={s.label} onClick={s.onClick} className={`relative flex h-12 items-center justify-between overflow-hidden rounded-full px-4 text-[13px] ${s.cls}`}>
-              <Glint pct={s.pct} />
-              <span className="truncate">{s.label.replace(' — ustaw', '')}</span>
-              <span className="num flex items-center gap-1"><CountUp value={Math.round(s.pct)} format={pctFmt} />{s.pct >= 100 && <Check size={12} weight="bold" />}</span>
-            </button>
-          ))}
+        <div className="mt-8 grid max-w-[760px] grid-cols-2 gap-x-6 gap-y-5 sm:grid-cols-4">
+          {segs.map((s) => <Meter key={s.label} {...s} />)}
         </div>
       </div>
 
-      <div className="flex items-end justify-between gap-3 sm:justify-start sm:gap-6 lg:gap-10">
-        <BigStat target="coin" icon={<Coins size={14} />} value={state.coins} label="Monety" />
-        <BigStat target="streak" icon={<Fire size={14} />} value={state.streak || 0} label={state.streak === 1 ? 'Dzień serii' : 'Dni serii'} />
-        <BigStat icon={<Lightning size={14} />} value={state.level} label="Level" sub={`${lp.inLevel}/${lp.needed} XP`} />
-      </div>
+      <dl className="grid grid-cols-3 gap-4 sm:flex sm:gap-10 lg:gap-12">
+        <BigStat target="coin" value={state.coins} label="Monety" />
+        <BigStat target="streak" value={state.streak || 0} label={state.streak === 1 ? 'Dzień serii' : 'Dni serii'} />
+        <BigStat value={state.level} label="Level" sub={`${lp.inLevel}/${lp.needed} XP`} />
+      </dl>
     </section>
+  );
+}
+
+const DAYS_FULL = ['Niedziela', 'Poniedziałek', 'Wtorek', 'Środa', 'Czwartek', 'Piątek', 'Sobota'];
+
+/** One progress meter: label, figure, a thin ink track. Full = the sun on the horizon. */
+function Meter({ label, pct, onClick }) {
+  const full = pct >= 100;
+  return (
+    <button onClick={onClick} className="group flex min-w-0 flex-col gap-2 text-left">
+      <span className="flex items-baseline justify-between gap-2">
+        <span className="truncate text-[13px] text-sub transition-colors duration-150 group-hover:text-ink">{label}</span>
+        <span className="flex items-center gap-1 font-mono text-xs text-ink">
+          {full && <Horizon size={14} />}
+          <CountUp value={Math.round(pct)} format={pctFmt} />
+        </span>
+      </span>
+      <span className="relative h-1.5 overflow-hidden rounded-full bg-raised">
+        <motion.span className={`absolute inset-y-0 left-0 rounded-full ${full ? 'bg-sun-deep' : 'bg-ink'}`}
+          initial={{ width: 0 }} animate={{ width: `${Math.max(0, Math.min(100, pct))}%` }} transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }} />
+        <Glint pct={pct} />
+      </span>
+    </button>
   );
 }
 
@@ -98,23 +98,18 @@ function Glint({ pct }) {
   useEffect(() => { if (pct > prev.current + 0.5) setN((x) => x + 1); prev.current = pct; }, [pct]);
   if (!n) return null;
   return (
-    <motion.span key={n} aria-hidden="true" className="pointer-events-none absolute inset-y-0 w-1/2 -skew-x-12 bg-[linear-gradient(90deg,transparent,rgb(255_255_255/0.75),transparent)]"
+    <motion.span key={n} aria-hidden="true" className="pointer-events-none absolute inset-y-0 w-1/2 -skew-x-12 bg-[linear-gradient(90deg,transparent,rgb(243_207_82/0.9),transparent)]"
       initial={{ left: '-60%' }} animate={{ left: '130%' }} transition={{ duration: 0.9, ease: [0.45, 0, 0.2, 1] }} />
   );
 }
 
-function BigStat({ icon, value, label, sub, target }) {
+function BigStat({ value, label, sub, target }) {
   const ref = useRef(null);
   useCoinHit(target === 'coin' ? ref : NO_REF);
   return (
-    <div ref={ref} className="flex origin-bottom-left items-end gap-2.5" {...(target ? { [`data-${target}-target`]: '' } : {})}>
-      <div className="mb-1 flex flex-col items-center gap-1">
-        <span className="grid size-7 place-items-center rounded-full bg-white/80 text-ink/70">{icon}</span>
-      </div>
-      <div>
-        <div className="num text-[2.6rem] leading-[0.9] font-light sm:text-5xl md:text-6xl"><CountUp value={value} /></div>
-        <div className="mt-1 text-xs whitespace-nowrap text-ink/60">{label}{sub && <span className="hidden text-ink/40 sm:inline"> · {sub}</span>}</div>
-      </div>
+    <div ref={ref} className="flex origin-bottom-left flex-col-reverse gap-1" {...(target ? { [`data-${target}-target`]: '' } : {})}>
+      <dd className="num text-[2.5rem] leading-none sm:text-5xl md:text-[3.5rem]"><CountUp value={value} /></dd>
+      <dt className="text-[13px] whitespace-nowrap text-sub">{label}{sub && <span className="hidden font-mono text-xs text-mute sm:inline"> · {sub}</span>}</dt>
     </div>
   );
 }
