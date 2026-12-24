@@ -61,14 +61,17 @@ export function Button({ children, variant = 'dark', className = '', ...rest }) 
   );
 }
 
-export function Field({ label, hint, error, children }) {
+/** Labels a single input. For a group of buttons (chips) pass `group` — a <label>
+ *  around buttons would forward every click on the caption to the first button. */
+export function Field({ label, hint, error, children, group = false }) {
+  const Tag = group ? 'div' : 'label';
   return (
-    <label className="flex flex-col gap-2">
+    <Tag className="flex flex-col gap-2" {...(group ? { role: 'group', 'aria-label': label } : {})}>
       <span className="text-[13px] font-medium text-ink/70">{label}</span>
       {children}
       {hint && !error && <span className="text-xs text-mute">{hint}</span>}
       {error && <span className="text-xs text-rose">{error}</span>}
-    </label>
+    </Tag>
   );
 }
 

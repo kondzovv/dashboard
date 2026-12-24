@@ -1,48 +1,30 @@
 import { useMemo, useState } from 'react';
-import { motion } from 'motion/react';
-import { Plus, Trash, Wallet, Target } from '@phosphor-icons/react';
+import { motion, AnimatePresence } from 'motion/react';
+import { Plus, Trash, Wallet, X } from '@phosphor-icons/react';
 import { useStore } from '../lib/store';
 import { useModals } from '../components/Modals';
-import { Card, Button, Chips, Empty, spring } from '../components/ui';
+import { Card, Button, Chips, Empty, inputCls, spring } from '../components/ui';
 import { CountUp } from '../components/fx';
 import { GoalCard } from '../components/cards';
-import { fmtMoney, fmtShort, fmtInt, sumMonth, monthKey, ymd, MONTHS, MONTHS_GEN, MONTHS_LOC } from '../lib/logic';
-
-const RANGES = [{ value: 'year', label: '12 miesięcy' }, { value: 'month', label: 'Ten miesiąc' }];
+import MoneyChart from '../components/MoneyChart';
+import { MONEY_RANGES, computeMoney, autoChartTitle, rangeLabel } from '../lib/money';
+import { fmtMoney, fmtShort, fmtInt, sumMonth, monthKey, MONTHS, MONTHS_LOC, SOURCE_PRESETS, allSources } from '../lib/logic';
 
 export default function MoneyPage() {
   const { state, mutate } = useStore();
   const { open } = useModals();
-  const [range, setRange] = useState('year');
-  const [hover, setHover] = useState(null);
+  const [range, setRange] = useState('thisMonth');
   const now = new Date();
   const thisM = sumMonth(state);
   const lastKey = monthKey(new Date(now.getFullYear(), now.getMonth() - 1, 1));
   const lastM = sumMonth(state, lastKey);
   const trend = lastM > 0 ? ((thisM - lastM) / lastM) * 100 : null;
   const total = state.earnings.reduce((a, e) => a + (e.amount || 0), 0);
-
-  const buckets = useMemo(() => {
-    if (range === 'year') {
-      return Array.from({ length: 12 }, (_, i) => {
-        const d = new Date(now.getFullYear(), now.getMonth() - 11 + i, 1);
-        const k = monthKey(d);
-        return { k, label: MONTHS[d.getMonth()].slice(0, 3), full: `${MONTHS[d.getMonth()]} ${d.getFullYear()}`, v: sumMonth(state, k), cur: i === 11 };
-      });
-    }
-    const dim = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
-    return Array.from({ length: dim }, (_, i) => {
-      const d = new Date(now.getFullYear(), now.getMonth(), i + 1);
-      const k = ymd(d);
-      return { k, label: String(i + 1), full: `${i + 1} ${MONTHS_GEN[d.getMonth()]}`, v: state.earnings.filter((e) => e.date === k).reduce((a, e) => a + e.amount, 0), cur: k === ymd(), future: d > now };
-    });
-  }, [range, state.earnings]); // eslint-disable-line react-hooks/exhaustive-deps
-  const max = Math.max(1, ...buckets.map((b) => b.v));
-  const active = hover != null ? buckets[hover] : buckets.find((b) => b.cur);
+  const main = useMemo(() => computeMoney(state, range, 'sum'), [state, range]);
 
   const bySource = useMemo(() => {
     const m = {};
-    state.earnings.filter((e) => e.date.startsWith(monthKey())).forEach((e) => { m[e.source || 'Inne'] = (m[e.source || 'Inne'] || 0) + e.amount; });
+    state.earnings.filter((e) => e.date.startsWith(monthKey())).forEach((e) => { const k = e.source || 'Inne'; m[k] = (m[k] || 0) + e.amount; });
     return Object.entries(m).sort((a, b) => b[1] - a[1]);
   }, [state.earnings]);
 
@@ -66,33 +48,35 @@ export default function MoneyPage() {
                 {trend == null ? 'Brak danych z zeszłego miesiąca' : <><span className={trend >= 0 ? 'text-mint' : 'text-rose'}>{trend >= 0 ? '+' : ''}{Math.round(trend)}%</span> vs {MONTHS[new Date(now.getFullYear(), now.getMonth() - 1, 1).getMonth()].toLowerCase()} ({fmtMoney(lastM)})</>}
               </p>
             </div>
-            <div className="flex items-center gap-2">
-              <Chips options={RANGES} value={range} onChange={(v) => { setRange(v); setHover(null); }} />
-              <Button className="!h-9 !px-4" onClick={() => open('earning')}><Plus size={14} /> Dodaj</Button>
-            </div>
+            <Button className="!h-9 !px-4" onClick={() => open('earning')}><Plus size={14} /> Dodaj</Button>
           </div>
-
-          <div className="mt-6 flex items-baseline justify-between text-xs text-mute">
-            <span>{active?.full}</span>
-            <span className="num text-sm text-ink">{fmtMoney(active?.v || 0)}</span>
+          <div className="no-scrollbar -mx-5 mt-5 overflow-x-auto px-5 sm:-mx-6 sm:px-6">
+            <Chips className="!flex-nowrap [&>button]:shrink-0 [&>button]:whitespace-nowrap" options={MONEY_RANGES.map((r) => ({ value: r.id, label: r.label }))} value={range} onChange={setRange} />
           </div>
-          <div className="mt-2 flex h-48 items-end gap-[3px] sm:gap-1.5" onMouseLeave={() => setHover(null)} role="img" aria-label="Wykres zarobków">
-            {buckets.map((b, i) => (
-              <button key={b.k} onMouseEnter={() => setHover(i)} onFocus={() => setHover(i)} onClick={() => setHover(i)} title={`${b.full}: ${fmtMoney(b.v)}`}
-                className="group relative flex h-full flex-1 flex-col items-center justify-end">
-                <span className="absolute inset-y-0 w-px bg-[repeating-linear-gradient(to_bottom,rgb(30_30_28/0.1)_0_2px,transparent_2px_6px)]" />
-                <motion.span initial={{ scaleY: 0 }} animate={{ scaleY: 1 }} transition={{ ...spring, delay: i * 0.015 }}
-                  style={b.v ? { height: `${Math.max(4, (b.v / max) * 100)}%`, originY: 1 } : undefined}
-                  className={`relative w-full max-w-[22px] rounded-full transition ${b.v ? (b.cur ? 'bg-sun' : hover === i ? 'bg-ink' : 'bg-ink/80') : 'h-1 bg-ink/10'} ${b.future ? 'opacity-30' : ''}`} />
-              </button>
-            ))}
+          <div className="mt-4 flex items-baseline justify-between">
+            <span className="text-sm">{rangeLabel(range)}</span>
+            <span className="num text-sm text-mute">razem <span className="text-ink">{fmtMoney(main.total)}</span> · {main.count} wpis.</span>
           </div>
-          <div className="mt-2 flex gap-[3px] sm:gap-1.5">
-            {buckets.map((b, i) => (
-              <span key={b.k} className={`flex-1 text-center text-[10px] num ${b.cur ? 'text-ink' : 'text-mute'} ${range === 'month' && i % 5 !== 0 && !b.cur ? 'invisible' : ''}`}>{b.label}</span>
-            ))}
-          </div>
+          <div className="mt-3"><MoneyChart key={range} data={main} height={200} /></div>
         </Card>
+
+        <section>
+          <div className="mb-3 flex items-end justify-between px-1">
+            <h2 className="text-[1.05rem] font-medium tracking-tight">Twoje wykresy</h2>
+            <button onClick={() => open('chart')} className="flex h-8 items-center gap-1.5 rounded-full bg-white/70 px-3 text-[13px] hover:bg-white"><Plus size={12} /> Dodaj wykres</button>
+          </div>
+          {state.moneyCharts.length === 0 ? (
+            <button onClick={() => open('chart')} className="flex h-28 w-full items-center justify-center gap-2 rounded-[var(--radius-card)] border border-dashed border-ink/20 text-sm text-ink/60 transition hover:bg-white/50">
+              <Plus size={14} /> Dodaj mini-wykres: dowolny zakres, suma, źródła lub liczba wpisów
+            </button>
+          ) : (
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+              <AnimatePresence initial={false}>
+                {state.moneyCharts.map((c) => <MiniChart key={c.id} cfg={c} />)}
+              </AnimatePresence>
+            </div>
+          )}
+        </section>
 
         <Card className="p-5 sm:p-6" delay={0.06}>
           <h2 className="text-[1.05rem] font-medium tracking-tight">Historia</h2>
@@ -104,15 +88,17 @@ export default function MoneyPage() {
                 <span>{MONTHS[+k.slice(5) - 1]} {k.slice(0, 4)}</span><span className="num">{fmtMoney(list.reduce((a, e) => a + e.amount, 0))}</span>
               </div>
               {list.map((e) => (
-                <div key={e.id} className="group flex items-center gap-3 border-b border-line py-2.5 last:border-0">
-                  <span className="w-12 shrink-0 text-xs text-mute num">{e.date.slice(8)}.{e.date.slice(5, 7)}</span>
-                  <span className="min-w-0 flex-1">
-                    <span className="block truncate text-sm">{e.note || e.source}</span>
-                    {e.note && <span className="block text-[11px] text-mute">{e.source}</span>}
-                  </span>
-                  <span className="num text-sm">+{fmtMoney(e.amount)}</span>
+                <div key={e.id} className="group flex items-center gap-1 border-b border-line last:border-0">
+                  <button onClick={() => open('earning', e)} className="flex min-w-0 flex-1 items-center gap-3 rounded-xl py-2.5 text-left transition hover:bg-white/50">
+                    <span className="w-12 shrink-0 text-xs text-mute num">{e.date.slice(8)}.{e.date.slice(5, 7)}</span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate text-sm">{e.note || e.source}</span>
+                      {e.note && <span className="block text-[11px] text-mute">{e.source}</span>}
+                    </span>
+                    <span className="num text-sm">+{fmtMoney(e.amount)}</span>
+                  </button>
                   <button aria-label="Usuń" onClick={() => mutate((s) => { s.earnings = s.earnings.filter((x) => x.id !== e.id); })}
-                    className="grid size-7 place-items-center rounded-full text-ink/30 opacity-100 transition hover:bg-rose/10 hover:text-rose sm:opacity-0 sm:group-hover:opacity-100"><Trash size={14} /></button>
+                    className="grid size-7 place-items-center rounded-full text-ink/30 transition hover:bg-rose/10 hover:text-rose sm:opacity-0 sm:group-hover:opacity-100"><Trash size={14} /></button>
                 </div>
               ))}
             </div>
@@ -138,7 +124,8 @@ export default function MoneyPage() {
             </div>
           )}
         </Card>
-        <Card className="p-5" delay={0.12}>
+        <SourcesCard />
+        <Card className="p-5" delay={0.16}>
           <dl className="grid grid-cols-2 gap-4">
             {[['Łącznie', fmtShort(total) + ' zł'], ['Wpisów', fmtInt(state.earnings.length)], ['Zaliczone cele', state.goalsHitTotal || 0], ['Średnio / wpis', state.earnings.length ? fmtShort(total / state.earnings.length) + ' zł' : '—']].map(([k, v]) => (
               <div key={k}><dt className="text-[11px] text-mute">{k}</dt><dd className="num text-2xl font-light">{v}</dd></div>
@@ -147,5 +134,59 @@ export default function MoneyPage() {
         </Card>
       </aside>
     </div>
+  );
+}
+
+function MiniChart({ cfg }) {
+  const { state, mutate } = useStore();
+  const data = useMemo(() => computeMoney(state, cfg.range, cfg.metric, cfg.source), [state, cfg]);
+  return (
+    <motion.div layout initial={{ opacity: 0, scale: 0.97 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.95 }} transition={spring}
+      className="glass group rounded-[var(--radius-card)] p-5">
+      <div className="mb-3 flex items-start justify-between gap-2">
+        <div className="min-w-0">
+          <p className="truncate text-sm font-medium">{cfg.title || autoChartTitle(cfg)}</p>
+          <p className="num text-2xl font-light">{cfg.metric === 'count' ? `${data.count}` : fmtMoney(data.total)}</p>
+        </div>
+        <button aria-label="Usuń wykres" onClick={() => mutate((s) => { s.moneyCharts = s.moneyCharts.filter((c) => c.id !== cfg.id); })}
+          className="grid size-8 shrink-0 place-items-center rounded-full text-ink/35 transition hover:bg-rose/10 hover:text-rose sm:opacity-0 sm:group-hover:opacity-100"><X size={14} /></button>
+      </div>
+      <MoneyChart data={data} height={110} compact />
+    </motion.div>
+  );
+}
+
+function SourcesCard() {
+  const { state, mutate } = useStore();
+  const [name, setName] = useState('');
+  const custom = state.moneySources || [];
+  const used = (n) => state.earnings.filter((e) => e.source === n).length;
+  const add = () => {
+    const n = name.trim();
+    if (!n || allSources(state).includes(n)) return;
+    mutate((s) => { s.moneySources.push({ name: n, emoji: '' }); });
+    setName('');
+  };
+  return (
+    <Card className="p-5" delay={0.12}>
+      <h2 className="text-[1.05rem] font-medium tracking-tight">Twoje źródła</h2>
+      <p className="mt-1 text-xs text-mute">Wbudowane: {SOURCE_PRESETS.join(', ')}.</p>
+      <div className="mt-3 flex flex-col gap-1.5">
+        {custom.map((s) => (
+          <div key={s.name} className="flex items-center gap-2 text-sm">
+            <span className="size-2 rounded-full bg-sun" />
+            <span className="flex-1 truncate">{s.name}</span>
+            <span className="text-[11px] text-mute num">{used(s.name)} wpis.</span>
+            <button aria-label={`Usuń źródło ${s.name}`} onClick={() => mutate((st) => { st.moneySources = st.moneySources.filter((x) => x.name !== s.name); })}
+              className="grid size-6 place-items-center rounded-full text-ink/35 hover:bg-rose/10 hover:text-rose"><X size={12} /></button>
+          </div>
+        ))}
+      </div>
+      <div className="mt-3 flex gap-2">
+        <input className={`${inputCls} !h-9`} placeholder="Nowe źródło, np. YouTube" value={name} onChange={(e) => setName(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && add()} />
+        <Button className="!h-9 !px-3" onClick={add} aria-label="Dodaj źródło"><Plus size={14} /></Button>
+      </div>
+      {custom.length > 0 && <p className="mt-2 text-[11px] text-mute">Usunięcie źródła nie zmienia starych wpisów.</p>}
+    </Card>
   );
 }
