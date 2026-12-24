@@ -1,12 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { CaretDown, Plus, Check, CaretLeft, CaretRight, Lock, ShoppingBag } from '@phosphor-icons/react';
+import { CaretDown, Plus, Check, CaretLeft, CaretRight, Lock, ShoppingBag, Repeat } from '@phosphor-icons/react';
 import { useStore } from '../lib/store';
 import { useModals } from './Modals';
 import { sfx } from '../lib/sfx';
 import { Card, spring } from './ui';
 import { popFrom } from './fx';
-import { ymd, addDays, weekStart, habitStreak, ACHIEVEMENTS, fmtInt, MONTHS, MONTHS_GEN, DAY_SHORT } from '../lib/logic';
+import { ymd, addDays, weekStart, habitStreak, ACHIEVEMENTS, fmtInt, MONTHS, MONTHS_GEN, DAY_SHORT, eventsInRange, layoutDay, completeTask } from '../lib/logic';
 
 // ===========================================================================
 export function buyItem(state, mutate, pushToast, item, el) {
@@ -138,12 +138,13 @@ export function SideAccordion({ delay, go }) {
 const H0 = 0;   // grid covers the whole day; the view auto-scrolls to "now"
 const H1 = 24;  // grid ends at midnight
 const toMin = (hhmm) => { const [h, m] = hhmm.split(':').map(Number); return h * 60 + m; };
+const addMin = (hhmm, n) => { const t = Math.min(23 * 60 + 59, toMin(hhmm) + n); return `${String(Math.floor(t / 60)).padStart(2, "0")}:${String(t % 60).padStart(2, "0")}`; };
 const rangeLabel = (a, b) => a.getMonth() === b.getMonth()
   ? `${a.getDate()}–${b.getDate()} ${MONTHS_GEN[a.getMonth()].slice(0, 3)}`
   : `${a.getDate()} ${MONTHS_GEN[a.getMonth()].slice(0, 3)} – ${b.getDate()} ${MONTHS_GEN[b.getMonth()].slice(0, 3)}`;
 
 export function WeekCalendar({ delay, big = false, className = '' }) {
-  const { state } = useStore();
+  const { state, mutate, pushToast } = useStore();
   const { open } = useModals();
   const [offset, setOffset] = useState(0);
   const [now, setNow] = useState(() => new Date());
@@ -156,15 +157,36 @@ export function WeekCalendar({ delay, big = false, className = '' }) {
   const todayStr = ymd(now);
   const mid = days[3];
 
-  const events = useMemo(() => {
-    const from = ymd(days[0]), to = ymd(days[6]);
-    return state.events.filter((e) => e.date >= from && e.date <= to);
-  }, [state.events, offset]); // eslint-disable-line react-hooks/exhaustive-deps
+  const from = ymd(days[0]), to = ymd(days[6]);
+  const events = useMemo(() => eventsInRange(state, from, to), [state.events, from, to]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Tasks with a due date: timed ones sit in the grid, the rest as chips under the day header.
+  const due = useMemo(() => state.tasks.filter((t) => t.dueDate && t.dueDate >= from && t.dueDate <= to), [state.tasks, from, to]);
+  const byDay = useMemo(() => {
+    const m = {};
+    days.forEach((d) => {
+      const ds = ymd(d);
+      const items = [
+        ...events.filter((e) => e.date === ds).map((e) => ({ ...e, kind: 'event' })),
+        ...due.filter((t) => t.dueDate === ds && t.dueTime).map((t) => ({ ...t, kind: 'task', key: 'task-' + t.id, start: t.dueTime, end: addMin(t.dueTime, 30) })),
+      ];
+      m[ds] = layoutDay(items);
+    });
+    return m;
+  }, [events, due]); // eslint-disable-line react-hooks/exhaustive-deps
   // The next upcoming event gets the dark "focus" treatment, like the reference design.
-  const nextId = useMemo(() => {
+  const nextKey = useMemo(() => {
     const n = ymd(now) + ' ' + now.toTimeString().slice(0, 5);
-    return [...state.events].filter((e) => `${e.date} ${e.end}` > n).sort((a, b) => `${a.date} ${a.start}`.localeCompare(`${b.date} ${b.start}`))[0]?.id;
-  }, [state.events, now]);
+    return eventsInRange(state, ymd(now), ymd(addDays(now, 14))).find((e) => `${e.date} ${e.end}` > n)?.key;
+  }, [state.events, now]); // eslint-disable-line react-hooks/exhaustive-deps
+  const toggleTask = (t, el) => {
+    if (t.completed) { open('task', t); return; }
+    const res = mutate((s) => completeTask(s, t.id));
+    if (!res) return;
+    popFrom(el, `+${res.reward}`); sfx.coin(state);
+    if (res.leveledUp) { sfx.levelUp(state); pushToast(`Level ${res.level}`, 'Awans! Tak trzymaj', 'gold'); }
+  };
+  const allDay = days.map((d) => due.filter((t) => t.dueDate === ymd(d) && !t.dueTime));
+  const hasAllDay = allDay.some((l) => l.length);
 
   useEffect(() => {
     // Start the viewport an hour before "now" (or 8:00 on other weeks).
@@ -215,6 +237,22 @@ export function WeekCalendar({ delay, big = false, className = '' }) {
               );
             })}
           </div>
+          {hasAllDay && (
+            <div className="grid grid-cols-[44px_repeat(7,1fr)] gap-y-1 border-t border-dashed border-ink/10 py-1.5">
+              <span className="self-center pr-2 text-right text-[10px] text-mute">termin</span>
+              {allDay.map((list, i) => (
+                <div key={i} className="flex min-w-0 flex-col gap-1 px-[3px]">
+                  {list.map((t) => (
+                    <button key={t.id} onClick={(e) => toggleTask(t, e.currentTarget)} title={t.completed ? 'Zrobione — kliknij, by edytować' : 'Kliknij, by odhaczyć'}
+                      className={`flex h-6 min-w-0 items-center gap-1 rounded-lg px-1.5 text-left text-[10px] transition ${t.completed ? 'bg-ink/5 text-mute line-through' : 'bg-sun-soft hover:bg-sun'}`}>
+                      <span className={`grid size-3 shrink-0 place-items-center rounded-full border ${t.completed ? 'border-transparent bg-ink text-white' : 'border-ink/40'}`}>{t.completed && <Check size={8} weight="bold" />}</span>
+                      <span className="truncate">{t.title}</span>
+                    </button>
+                  ))}
+                </div>
+              ))}
+            </div>
+          )}
           <div ref={scroller} className="thin-scroll relative overflow-y-auto" style={{ height: big ? 'min(640px, 62dvh)' : 4.6 * rowH }}>
             <div className="relative grid grid-cols-[44px_repeat(7,1fr)]" style={{ height: (H1 - H0) * rowH }}>
               {/* hour labels + lines */}
@@ -235,17 +273,27 @@ export function WeekCalendar({ delay, big = false, className = '' }) {
                         <span className="-ml-1 size-2 rounded-full bg-rose" /><span className="h-px flex-1 bg-rose" />
                       </div>
                     )}
-                    {events.filter((e) => e.date === ds).map((ev) => {
+                    {byDay[ds].map((ev) => {
                       const s = Math.max(H0 * 60, toMin(ev.start)), e2 = Math.max(s + 20, toMin(ev.end));
-                      const dark = ev.id === nextId;
+                      const pos = { top: ((s - H0 * 60) / 60) * rowH + 1, height: ((e2 - s) / 60) * rowH - 2, left: `calc(${(ev.col / ev.cols) * 100}% + 3px)`, width: `calc(${100 / ev.cols}% - 6px)` };
+                      if (ev.kind === 'task') {
+                        return (
+                          <button key={ev.key} onClick={(e) => { e.stopPropagation(); toggleTask(ev, e.currentTarget); }} style={pos}
+                            className={`absolute z-[1] flex items-start gap-1 overflow-hidden rounded-xl border border-dashed px-1.5 py-1 text-left text-[10px] transition ${ev.completed ? 'border-ink/15 bg-white/50 text-mute line-through' : 'border-sun-deep bg-sun-soft hover:bg-sun'}`}>
+                            <span className={`mt-px grid size-3 shrink-0 place-items-center rounded-full border ${ev.completed ? 'border-transparent bg-ink text-white' : 'border-ink/40'}`}>{ev.completed && <Check size={8} weight="bold" />}</span>
+                            <span className="truncate font-medium">{ev.title}</span>
+                          </button>
+                        );
+                      }
+                      const dark = ev.key === nextKey;
                       return (
                         <motion.button
-                          key={ev.id} layout initial={{ opacity: 0, scale: 0.94 }} animate={{ opacity: 1, scale: 1 }} transition={spring}
-                          onClick={(e) => { e.stopPropagation(); open('event', ev); }}
-                          className={`absolute inset-x-[3px] z-[1] overflow-hidden rounded-xl px-2 py-1.5 text-left shadow-[0_8px_20px_-12px_rgb(0_0_0/0.4)] transition hover:-translate-y-px ${dark ? 'bg-ink text-white' : 'bg-white text-ink'}`}
-                          style={{ top: ((s - H0 * 60) / 60) * rowH + 1, height: ((e2 - s) / 60) * rowH - 2 }}
+                          key={ev.key} layout initial={{ opacity: 0, scale: 0.94 }} animate={{ opacity: 1, scale: 1 }} transition={spring}
+                          onClick={(e) => { e.stopPropagation(); open('event', { ...state.events.find((x) => x.id === ev.id), occDate: ev.date }); }}
+                          className={`absolute z-[1] overflow-hidden rounded-xl px-2 py-1.5 text-left shadow-[0_8px_20px_-12px_rgb(0_0_0/0.4)] transition hover:-translate-y-px ${dark ? 'bg-ink text-white' : 'bg-white text-ink'}`}
+                          style={pos}
                         >
-                          <p className="truncate text-[11px] leading-tight font-medium">{ev.title}</p>
+                          <p className="flex items-center gap-1 truncate text-[11px] leading-tight font-medium">{ev.repeat && ev.repeat !== 'none' && <Repeat size={10} className="shrink-0 opacity-60" />}<span className="truncate">{ev.title}</span></p>
                           <p className={`truncate text-[10px] num ${dark ? 'text-white/55' : 'text-mute'}`}>{ev.start}–{ev.end}</p>
                           {ev.note && <p className={`truncate text-[10px] ${dark ? 'text-white/55' : 'text-mute'}`}>{ev.note}</p>}
                         </motion.button>
@@ -258,7 +306,7 @@ export function WeekCalendar({ delay, big = false, className = '' }) {
           </div>
         </div>
       </div>
-      {events.length === 0 && <p className="mt-2 text-center text-xs text-mute">Pusty tydzień — kliknij w siatkę, żeby dodać wydarzenie</p>}
+      {events.length === 0 && due.length === 0 && <p className="mt-2 text-center text-xs text-mute">Pusty tydzień — kliknij w siatkę, żeby dodać wydarzenie</p>}
     </Card>
   );
 }

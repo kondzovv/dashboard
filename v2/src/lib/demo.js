@@ -39,6 +39,8 @@ export function demoState() {
       { id: 't2', title: 'Powtórka z analizy', categoryId: 'c2', coinReward: 20, type: 'daily', completed: true, lastCompletedAt: doneToday },
       { id: 't3', title: 'Wysłać fakturę za logo', categoryId: 'c3', coinReward: 50, type: 'oneoff', completed: false },
       { id: 't4', title: 'Rozdział 4 — Clean Code', categoryId: 'c2', coinReward: 20, type: 'oneoff', completed: false },
+      { id: 't7', title: 'Oddać projekt', categoryId: 'c2', coinReward: 50, type: 'oneoff', completed: false, dueDate: w(4), dueTime: null },
+      { id: 't8', title: 'Telefon do dentysty', categoryId: 'c1', coinReward: 10, type: 'oneoff', completed: false, dueDate: w(3), dueTime: '12:00' },
       { id: 't5', title: 'Odkurzyć pokój', categoryId: 'c4', coinReward: 10, type: 'weekly', completed: false },
       { id: 't6', title: 'Rozciąganie 15 min', categoryId: 'c1', coinReward: 10, type: 'daily', completed: false },
     ],
@@ -60,6 +62,8 @@ export function demoState() {
       { id: 'v3', title: 'Siłownia', date: w(2), start: '17:00', end: '18:30', note: '' },
       { id: 'v4', title: 'Korki — Ola', date: w(4), start: '16:00', end: '17:00', note: '' },
       { id: 'v5', title: 'Kolokwium', date: w(3), start: '08:15', end: '09:45', note: '' },
+      { id: 'v6', title: 'Siłownia', date: w(0), start: '18:00', end: '19:30', note: '', repeat: 'weekdays', skip: [] },
+      { id: 'v7', title: 'Konsultacje', date: w(3), start: '09:00', end: '10:00', note: 'online' },
     ],
     habits: [
       { id: 'h1', name: '2 litry wody', log: { [d(0)]: true, [d(-1)]: true, [d(-2)]: true, [d(-3)]: true, [d(-5)]: true } },

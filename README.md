@@ -24,6 +24,8 @@ Twoja prywatna gra produktywności. PWA z synchronizacją w chmurze, dostępna t
 
 Główny adres `https://TWOJ_USERNAME.github.io/dashboard/` przekierowuje do `app/`. Stara wersja jest w `stara/` jako archiwum **tylko do odczytu** (nie zapisuje, żeby nie nadpisać danych). Widget Rainmeter i kopia JSON są w Ustawieniach Pulpitu — ten sam plik `dashboard-widget.txt` i te same skiny co wcześniej.
 
+Co jest w Pulpicie: zadania (z terminem w kalendarzu), Kasa (8 zakresów, własne wykresy, edycja wpisów, źródła), focus (1 moneta + 1 XP za każde 5 min ukończonej sesji), kalendarz tygodnia (powtarzanie: codziennie / Pn–Pt / co tydzień), nawyki, nagrody, Statystyki. Działa offline (cache Firestore), na telefonie ma dolny pasek nawigacji.
+
 - Pulpit: profil ze zdjęciem, Kasa (słupki tygodnia), Focus (timer Pomodoro z pierścieniem), cel miesiąca z tempem, ciemna lista zadań na dziś, nawyki / sklep / osiągnięcia, kalendarz tygodnia z wydarzeniami
 - Strony: Zadania, Kasa (12 miesięcy / dni miesiąca, źródła, historia), Kalendarz, Nagrody
 - Nowe dane (`profile`, `focusSessions`, `events`, `habits`) stara wersja zachowuje przy zapisie
