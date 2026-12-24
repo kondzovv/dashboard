@@ -1,5 +1,5 @@
 // Network-first shell cache for installability + offline fallback.
-const CACHE = 'pulpit-v2';
+const CACHE = 'pulpit-v3';
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', (e) => {
   e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k.startsWith('pulpit-') && k !== CACHE).map((k) => caches.delete(k)))));
