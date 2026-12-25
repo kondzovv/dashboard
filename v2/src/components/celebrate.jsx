@@ -9,6 +9,7 @@
 //   fx.confetti()           brand confetti fountain from the bottom edge
 //
 // finishTask() wires a task completion to all of the above.
+import { popFrom } from './fx';
 import { useEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence, animate } from 'motion/react';
 import { completeTask, todaysTasks, fmtInt } from '../lib/logic';
@@ -47,7 +48,15 @@ function bumpCombo() {
 }
 
 /** Complete a task with the full reward choreography. Returns the result or null. */
+const ymd0 = () => new Date().toISOString().slice(0, 10);
+function popBoost(el) { setTimeout(() => popFrom(el, 'Bonus ×2'), 350); }
+
 export function finishTask({ mutate, state, pushToast }, task, el) {
+  {
+    const t = ymd0();
+    const done = state.tasks.filter((x) => x.id === task.id || (x.completed && (x.lastCompletedAt || '').slice(0, 10) === t));
+    setConfettiColors(done.map((x) => state.categories.find((c) => c.id === x.categoryId)?.color));
+  }
   const res = mutate((s) => {
     const streakBefore = s.streak || 0;
     const r = completeTask(s, task.id);
@@ -67,6 +76,8 @@ export function finishTask({ mutate, state, pushToast }, task, el) {
   if (res.streakUp) setTimeout(() => { fx.ping('[data-streak-target]'); pushToast(`Seria: ${res.streakUp} ${res.streakUp === 1 ? 'dzień' : 'dni'}`, 'Kolejny dzień z rzędu', 'gold'); }, 700);
   if (res.allDone) setTimeout(() => { sfx.done(state); fx.sunrise({ kind: 'day', title: 'Dzień zamknięty', sub: `Wszystkie dzisiejsze zadania zrobione · +${fmtInt(res.dayCoins)} monet dziś`, stat: `+${fmtInt(res.dayCoins)}` }); }, 650);
   if (res.leveledUp) setTimeout(() => sfx.levelUp(state), 650);
+  if (res.box) setTimeout(() => { sfx.box(state); pushToast('Nowe pudełko', 'Za każde 5 zadań · otwórz je w nagłówku', 'gold'); window.dispatchEvent(new Event('box-new')); }, res.allDone ? 2600 : 900);
+  if (res.boosted) popBoost(el);
   return res;
 }
 
@@ -261,6 +272,10 @@ function Sunrise({ kind, title, sub, big, from, stat, onDone, confetti }) {
 }
 
 // --- confetti: brand shapes erupting from the horizon (bottom edge) ------------
+// The palette follows the categories of the tasks you closed today, so every
+// celebration is coloured by the day you actually had.
+let palette = [];
+export function setConfettiColors(colors) { palette = [...new Set(colors.filter(Boolean))].slice(0, 6); }
 function useConfetti(ref) {
   const parts = useRef([]);
   const raf = useRef(0);
@@ -280,7 +295,7 @@ function useConfetti(ref) {
           vx: (Math.random() - 0.5) * 7 - side * 1.5, vy: -(11 + Math.random() * 9) * Math.min(1.25, innerHeight / 800 + 0.35),
           r: Math.random() * Math.PI, vr: (Math.random() - 0.5) * 0.3,
           s: 6 + Math.random() * 7, kind: ['sun', 'bar', 'bar', 'dot', 'sun'][i % 5],
-          c: [SUN, SUN_DEEP, INK, SUN, '#fff'][i % 5], life: 0, wob: Math.random() * 10,
+          c: (palette.length ? [...palette, SUN, '#fff'] : [SUN, SUN_DEEP, INK, SUN, '#fff'])[i % (palette.length ? palette.length + 2 : 5)], life: 0, wob: Math.random() * 10,
         });
       }
       if (raf.current) return;

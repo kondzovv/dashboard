@@ -9,6 +9,7 @@ import { sfx } from './lib/sfx';
 import { Celebrations } from './components/celebrate';
 import { LiveGlass, Intro } from './components/wow';
 import { FocusIsland, LevelUp, Wrapped, PullToRefresh } from './components/wow2';
+import { FocusNight, BoxOpener, BoxButton } from './components/wow3';
 import Login from './components/Login';
 import { Logo } from './components/Logo';
 import Hero from './components/Hero';
@@ -51,6 +52,8 @@ export default function App() {
       <LevelUp />
       <Wrapped />
       <PullToRefresh />
+      <FocusNight />
+      <BoxOpener />
       <Intro name={state.profile?.name?.split(' ')[0] || ''} />
     </ModalsProvider>
   );
@@ -88,6 +91,8 @@ function Shell() {
   }, []);
   const go = (id) => { if (id !== page) sfx.nav(state); location.hash = id; setPage(id); setMore(false); window.scrollTo({ top: 0, behavior: 'smooth' }); };
   const unlocked = ACHIEVEMENTS.filter((a) => state.achievements[a.id]).length;
+  const skyPick = state.settings?.sky && (state.skies || []).includes(state.settings.sky) ? state.settings.sky : null;
+  useEffect(() => { window.dispatchEvent(new CustomEvent('sky-pref', { detail: { pick: skyPick, closed: state.dayClosed } })); }, [skyPick, state.dayClosed]);
   const inMore = PAGES.find((p) => p.id === page)?.more;
 
   return (
@@ -110,6 +115,7 @@ function Shell() {
             <GearSix size={16} /> Ustawienia
           </button>
           <IconBtn label="Ustawienia" onClick={() => open('settings')} className="sm:!hidden"><GearSix size={16} /></IconBtn>
+          <BoxButton />
           <button onClick={() => go('nagrody')} aria-label={`Osiągnięcia: ${unlocked} z ${ACHIEVEMENTS.length}`} title="Osiągnięcia"
             className="lg flex h-9 items-center gap-2 rounded-[10px] border border-line bg-card px-2.5 text-sub transition-colors duration-150 hover:bg-raised hover:text-ink">
             <Trophy size={16} />

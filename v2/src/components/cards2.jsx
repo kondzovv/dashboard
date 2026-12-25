@@ -38,8 +38,10 @@ export function toggleHabit(mutate, state, id, date = ymd(), el = null) {
     return { on: true, name: h.name, streak: habitStreak(h), all: s.habits.length > 1 && s.habits.every((x) => x.log?.[date]) };
   });
   if (!res?.on) { sfx.habit(state, false); return; }
+  window.dispatchEvent(new CustomEvent('habit-water', { detail: id }));
   fx.burst(el);
-  sfx.combo(state, Math.min(6, res.streak));
+  sfx.habit(state, true);
+  if (res.streak > 1) sfx.combo(state, Math.min(6, res.streak));
   if (date !== ymd()) return;
   if (HABIT_MILESTONES.includes(res.streak)) {
     setTimeout(() => { sfx.done(state); fx.sunrise({ kind: 'habit', title: `${res.streak} dni z rzędu`, sub: res.name, big: res.streak, from: res.streak - 1 }); }, 450);

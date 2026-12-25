@@ -30,6 +30,14 @@ export const DEFAULT_STATE = {
   focusSessions: [], // {id, date 'YYYY-MM-DD', minutes, endedAt}
   events: [],        // {id, title, date 'YYYY-MM-DD', start 'HH:MM', end 'HH:MM', note}
   habits: [],        // {id, name, log: {'YYYY-MM-DD': true}, createdAt}
+  // --- wow pack ---
+  boxes: 0,          // unopened reward boxes (one per 5 tasks)
+  boxesOpened: 0,
+  boostUntil: 0,     // ms timestamp; coins ×2 until then
+  cardSkins: [],     // special card skins won from boxes
+  skies: [],         // extra wallpapers won from boxes
+  flags: {},         // one-off feats, e.g. {early: true}
+  dayClosed: null,   // 'YYYY-MM-DD' of the last evening ritual
 };
 
 export const clone = (o) => JSON.parse(JSON.stringify(o));
@@ -113,17 +121,22 @@ export function completeTask(s, id) {
   task.lastCompletedAt = new Date().toISOString();
   s.tasksCompleted++;
   s.categoryStats[task.categoryId] = (s.categoryStats[task.categoryId] || 0) + 1;
-  return { reward, ...awardCoins(s, reward) };
+  if (new Date().getHours() < 7) s.flags = { ...(s.flags || {}), early: true };
+  const box = s.tasksCompleted % 5 === 0;
+  if (box) s.boxes = (s.boxes || 0) + 1;
+  const r = awardCoins(s, reward);
+  return { ...r, reward: r.gained, box };
 }
 
 /** Coins + equal XP, daily history, streak and level. Shared by tasks and focus. */
 export function awardCoins(s, n) {
+  if (s.boostUntil && s.boostUntil > Date.now()) n *= 2;
   s.coins += n; s.totalCoinsEarned += n; s.xp += n;
   const t = todayUTC();
   let h = s.history.find((x) => x.date === t);
   if (!h) { h = { date: t, coins: 0 }; s.history.push(h); }
   h.coins += n;
-  if (s.history.length > 30) s.history = s.history.slice(-30);
+  if (s.history.length > 400) s.history = s.history.slice(-400);
   if (s.lastActiveDate !== t) {
     const y = new Date(); y.setDate(y.getDate() - 1);
     s.streak = s.lastActiveDate === y.toISOString().slice(0, 10) ? (s.streak || 0) + 1 : 1;
@@ -132,7 +145,7 @@ export function awardCoins(s, n) {
   }
   const prev = s.level;
   s.level = levelFromXp(s.xp);
-  return { leveledUp: s.level > prev, level: s.level };
+  return { leveledUp: s.level > prev, level: s.level, gained: n, boosted: !!(s.boostUntil && s.boostUntil > Date.now()) };
 }
 
 /** 1 coin per 5 full minutes of a finished focus session. */

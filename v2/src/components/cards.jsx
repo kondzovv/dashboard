@@ -1,6 +1,6 @@
 import { memo } from 'react';
 import { motion } from 'motion/react';
-import { ArrowUpRight, Camera, Play, Pause, ArrowCounterClockwise, Plus, Check, Target, ListChecks, SlidersHorizontal } from '@phosphor-icons/react';
+import { ArrowUpRight, Camera, Play, Pause, ArrowCounterClockwise, Plus, Check, Target, ListChecks, SlidersHorizontal, Moon } from '@phosphor-icons/react';
 import { useStore } from '../lib/store';
 import { useModals } from './Modals';
 import { useTimer, timer } from '../lib/timer';
@@ -9,9 +9,10 @@ import { Card, CardHead, IconBtn, Empty, Horizon, spring } from './ui';
 import { CountUp, popFrom } from './fx';
 import { finishTask } from './celebrate';
 import { introDelay } from '../lib/intro';
+import { CoinJar, CloseDay } from './wow3';
 import {
   fmtInt, fmtShort, fmtMoney, ymd, addDays, weekStart, sumRange, sumMonth, DAY_SHORT, todaysTasks,
-  TASK_TYPES, focusMinutesInRange, levelProgress,
+  TASK_TYPES, focusMinutesInRange, levelProgress, MONTHS,
 } from '../lib/logic';
 
 // ===========================================================================
@@ -134,7 +135,10 @@ export function FocusCard({ delay }) {
   return (
     <Card delay={delay} className="flex h-full min-h-[300px] flex-col p-5">
       <CardHead title="Focus">
-        <IconBtn label="Długość sesji" onClick={() => open('focus')}><SlidersHorizontal size={16} /></IconBtn>
+        <div className="flex gap-2">
+          <IconBtn label="Tryb nocny" onClick={() => window.dispatchEvent(new Event('focus-night'))}><Moon size={16} /></IconBtn>
+          <IconBtn label="Długość sesji" onClick={() => open('focus')}><SlidersHorizontal size={16} /></IconBtn>
+        </div>
       </CardHead>
       <div className="relative mx-auto my-3 aspect-square w-full max-w-[184px]">
         <FocusRing pct={pct} />
@@ -169,10 +173,11 @@ export function GoalCard({ delay }) {
   const pacePct = goal ? Math.min(100, (pace / goal) * 100) : 0;
   const done = goal > 0 && earned >= goal;
   return (
-    <Card delay={delay} className="p-5">
+    <Card delay={delay} className="flex items-stretch gap-3 p-5">
+      <div className="min-w-0 flex-1">
       <div className="flex items-start justify-between">
         <h2 className="text-[1.05rem] font-medium tracking-tight">Cel miesiąca</h2>
-        {goal > 0 && <span className="num flex items-center gap-2 text-[2rem] leading-none">{done && <Horizon size={22} />}{Math.round((earned / goal) * 100)}%</span>}
+        {goal > 0 && <span className="num flex items-center gap-2 text-[1.75rem] leading-none">{done && <Horizon size={22} />}{Math.round((earned / goal) * 100)}%</span>}
       </div>
       {goal > 0 ? (
         <button onClick={() => open('goal')} className="mt-5 block w-full text-left">
@@ -194,6 +199,8 @@ export function GoalCard({ delay }) {
           <Target size={16} /> Ustaw cel miesięczny
         </button>
       )}
+      </div>
+      {goal > 0 && <CoinJar pct={pct} full={done} monthName={MONTHS[now.getMonth()]} sound={state} />}
     </Card>
   );
 }
@@ -254,6 +261,7 @@ export function TodayTasksCard({ delay = 0, className = '', go }) {
           );
         })}
       </div>
+      <div className="mt-auto"><CloseDay /></div>
     </motion.section>
   );
 }

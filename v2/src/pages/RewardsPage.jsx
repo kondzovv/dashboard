@@ -3,6 +3,7 @@ import { Plus, ShoppingBag, Lock, Trophy, PencilSimple } from '@phosphor-icons/r
 import { useStore } from '../lib/store';
 import { useModals } from '../components/Modals';
 import { buyItem } from '../components/cards2';
+import { Wallet } from '../components/wow3';
 import { Card, Button, Empty, spring } from '../components/ui';
 import { ACHIEVEMENTS, fmtInt } from '../lib/logic';
 
@@ -13,6 +14,7 @@ export default function RewardsPage() {
   const unlocked = ACHIEVEMENTS.filter((a) => state.achievements[a.id]).length;
   return (
     <div className="flex flex-col gap-8">
+      <Wallet />
       <section>
         <div className="mb-3 flex items-end justify-between px-1">
           <div>

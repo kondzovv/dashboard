@@ -22,7 +22,7 @@ export function skyAt(d = new Date()) {
   if (h >= 17 && h < 20.5) return 'dusk';
   return 'night';
 }
-const THEME_COLOR = { dawn: '#f3efe9', day: '#e9f1fb', dusk: '#f4e4e6', night: '#0b1024' };
+const THEME_COLOR = { dawn: '#f3efe9', day: '#e9f1fb', dusk: '#f4e4e6', night: '#0b1024', lavender: '#efe9fb', ocean: '#e6f3f6', mint: '#ecf7ef', peach: '#fbeee6' };
 
 function useNow(ms = 60000) {
   const [now, setNow] = useState(() => new Date());
@@ -32,7 +32,15 @@ function useNow(ms = 60000) {
 
 export function Sky() {
   const now = useNow();
-  const sky = new URLSearchParams(location.search).get('sky') || skyAt(now);
+  const [pref, setPref] = useState({ pick: null, closed: null });
+  useEffect(() => {
+    const f = (e) => setPref(e.detail);
+    window.addEventListener('sky-pref', f);
+    return () => window.removeEventListener('sky-pref', f);
+  }, []);
+  const auto = skyAt(now);
+  const closedTonight = pref.closed === `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}` && now.getHours() >= 15;
+  const sky = new URLSearchParams(location.search).get('sky') || (closedTonight ? 'night' : auto !== 'night' && pref.pick ? pref.pick : auto);
   useEffect(() => {
     document.documentElement.dataset.sky = sky;
     document.querySelector('meta[name="theme-color"]')?.setAttribute('content', THEME_COLOR[sky]);
@@ -58,7 +66,7 @@ export function Sky() {
           <div className="sky-moon absolute" style={{ left: '58%', top: '13%' }} />
         </>
       ) : (
-        <div className={`sky-sun absolute ${sky}`} style={sun} />
+        <div className={`sky-sun absolute ${['dawn', 'day', 'dusk'].includes(sky) ? sky : 'day'}`} style={sun} />
       )}
     </div>
   );
@@ -189,7 +197,7 @@ export const nextTier = (level) => TIERS.find((t) => t.from > level);
 // ---------------------------------------------------------------------------
 // Coin card: a gold card with brushed metal, a holographic sheen that moves
 // with the tilt, and stats on the back. Tap flips it.
-export function CoinCard({ coins, streak, level, xp, name, stats, coinRef, state }) {
+export function CoinCard({ coins, streak, level, xp, name, stats, coinRef, state, skin }) {
   const [flip, setFlip] = useState(false);
   const tier = tierFor(level);
   const { rx, ry, handlers } = useTilt(12);
@@ -208,10 +216,10 @@ export function CoinCard({ coins, streak, level, xp, name, stats, coinRef, state
         className="coin-card relative block aspect-[1.586] w-full text-left"
         style={{ rotateX: rx, rotateY: rotY, transformStyle: 'preserve-3d', '--sx': sx, '--sy': sy, '--holo': holo }}>
         {/* front */}
-        <div className={`coin-face coin-front tier-${tier.id} absolute inset-0 flex flex-col justify-between rounded-[22px] p-5`}>
+        <div className={`coin-face coin-front ${skin ? skin.cls : `tier-${tier.id}`} absolute inset-0 flex flex-col justify-between rounded-[22px] p-5`}>
           <div className="coin-holo" /><div className="coin-shine" />
           <div className="relative flex items-start justify-between">
-            <span className="leading-tight"><span className="flex items-center gap-2 text-[15px] font-medium"><Horizon size={22} sun="var(--coin-sun)" line="currentColor" /> Pulpit</span><span className="mt-0.5 block text-[11px] opacity-65">Karta {tier.name.toLowerCase()}</span></span>
+            <span className="leading-tight"><span className="flex items-center gap-2 text-[15px] font-medium"><Horizon size={22} sun="var(--coin-sun)" line="currentColor" /> Pulpit</span><span className="mt-0.5 block text-[11px] opacity-65">{skin ? skin.name : `Karta ${tier.name.toLowerCase()}`}</span></span>
             <span className="text-right text-xs leading-tight">Level <b className="text-base font-medium">{level}</b><br /><span className="opacity-70 num">{xp}</span></span>
           </div>
           <div className="relative flex items-end justify-between gap-3">

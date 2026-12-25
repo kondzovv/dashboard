@@ -31,7 +31,7 @@ export function demoState() {
   return normalize({
     coins: 1240, totalCoinsEarned: 4870, totalCoinsSpent: 3630, xp: 4870, level: 10, streak: 12, bestStreak: 23,
     lastActiveDate: todayUTC(), tasksCompleted: 187,
-    history: Array.from({ length: 20 }, (_, i) => ({ date: new Date(Date.now() - (19 - i) * 864e5).toISOString().slice(0, 10), coins: [40, 65, 20, 90, 55, 0, 30, 75, 110, 45, 60, 85, 20, 95, 70, 40, 120, 60, 80, 50][i] })),
+    history: Array.from({ length: 220 }, (_, i) => ({ date: new Date(Date.now() - (219 - i) * 864e5).toISOString().slice(0, 10), coins: Math.random() < 0.22 ? 0 : [40, 65, 20, 90, 55, 0, 30, 75, 110, 45, 60, 85, 20, 95, 70, 40, 120, 60, 80, 50][i % 20] })),
     categoryStats: { c1: 58, c2: 64, c3: 41, c4: 24 },
     categories: cats,
     tasks: [
@@ -69,6 +69,13 @@ export function demoState() {
       { id: 'h1', name: '2 litry wody', log: { [d(0)]: true, [d(-1)]: true, [d(-2)]: true, [d(-3)]: true, [d(-5)]: true } },
       { id: 'h2', name: 'Bez telefonu do 9:00', log: { [d(-1)]: true, [d(-2)]: true, [d(-4)]: true } },
       { id: 'h3', name: '10 min czytania', log: { [d(0)]: true, [d(-1)]: true, [d(-2)]: true, [d(-3)]: true, [d(-4)]: true, [d(-5)]: true, [d(-6)]: true } },
+      { id: 'h4', name: 'Medytacja', log: Object.fromEntries(Array.from({ length: 34 }, (_, i) => [d(-i), true])) },
+      { id: 'h5', name: 'Spacer 30 min', log: Object.fromEntries(Array.from({ length: 16 }, (_, i) => [d(-i - 1), true])) },
+      { id: 'h6', name: 'Angielski', log: { [d(-6)]: true, [d(-7)]: true, [d(-9)]: true } },
     ],
+    boxes: 3,
+    cardSkins: ['aurora'],
+    skies: ['lavender', 'ocean'],
+    flags: { early: true },
   });
 }
