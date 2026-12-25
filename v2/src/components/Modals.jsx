@@ -495,6 +495,7 @@ function IosWidgetSection() {
           <li>Uruchom go raz (▶) i zaloguj się tym samym e-mailem i hasłem co tutaj. Dane zostają w pęku kluczy iPhone’a.</li>
           <li>Ekran blokady: przytrzymaj go → Dostosuj → Ekran blokady → Dodaj widżety → Scriptable. Stuknij widżet i wybierz skrypt „Pulpit”.</li>
           <li>Ekran początkowy: przytrzymaj puste miejsce → „+” → Scriptable → mały, średni lub duży, potem wybierz skrypt „Pulpit”.</li>
+          <li>Masz już starszą wersję? Otwórz skrypt „Pulpit” w Scriptable, zaznacz cały tekst i wklej w jego miejsce nowy. Logowanie zostaje.</li>
         </ol>
       )}
     </div>
