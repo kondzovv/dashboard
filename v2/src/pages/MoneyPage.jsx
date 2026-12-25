@@ -4,9 +4,9 @@ import { Plus, Trash, Wallet, X } from '@phosphor-icons/react';
 import { useStore } from '../lib/store';
 import { useModals } from '../components/Modals';
 import { Card, Button, Chips, Empty, inputCls, spring } from '../components/ui';
-import { CountUp } from '../components/fx';
 import { GoalCard } from '../components/cards';
 import MoneyChart from '../components/MoneyChart';
+import { FlipNumber } from '../components/wow3';
 import { MONEY_RANGES, computeMoney, autoChartTitle, rangeLabel } from '../lib/money';
 import { fmtMoney, fmtShort, fmtInt, sumMonth, monthKey, MONTHS, MONTHS_LOC, SOURCE_PRESETS, allSources } from '../lib/logic';
 
@@ -43,7 +43,7 @@ export default function MoneyPage() {
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div>
               <p className="text-sm text-mute">W {MONTHS_LOC[now.getMonth()]}</p>
-              <p className="num mt-1 text-5xl leading-none font-normal md:text-6xl"><CountUp value={thisM} /> <span className="text-2xl text-mute">zł</span></p>
+              <p className="num mt-1 text-5xl leading-none font-light tracking-tight md:text-6xl"><FlipNumber value={thisM} /> <span className="text-2xl text-mute">zł</span></p>
               <p className="mt-2 text-xs text-mute">
                 {trend == null ? 'Brak danych z zeszłego miesiąca' : <><span className={trend >= 0 ? 'text-mint' : 'text-rose'}>{trend >= 0 ? '+' : ''}{Math.round(trend)}%</span> vs {MONTHS[new Date(now.getFullYear(), now.getMonth() - 1, 1).getMonth()].toLowerCase()} ({fmtMoney(lastM)})</>}
               </p>

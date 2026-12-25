@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { motion } from 'motion/react';
 import { Play } from '@phosphor-icons/react';
+import { YearSuns } from '../components/wow3';
 import { useStore } from '../lib/store';
 import { Card, CardHead, spring } from '../components/ui';
 import { ymd, addDays, fmtInt, fmtShort, DAY_SHORT, ACHIEVEMENTS, weekStart, habitStreak } from '../lib/logic';
@@ -91,6 +92,7 @@ export default function StatsPage() {
         </span>
         <span className="grid size-12 shrink-0 place-items-center rounded-full bg-white/15 backdrop-blur"><Play size={18} weight="fill" /></span>
       </button>
+      <YearSuns />
       <Card className="p-5 sm:p-6">
         <CardHead title="Monety — 14 dni" />
         <div className="mt-4"><DayBars days={coins} unit="monet" /></div>

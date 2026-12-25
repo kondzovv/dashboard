@@ -42,7 +42,7 @@ export default function MoneyChart({ data, height = 192, compact = false }) {
     return (
       <div>
         {readout}
-        <div className="relative" style={{ height }} onMouseLeave={() => setHover(null)} role="img" aria-label="Wykres liniowy zarobków">
+        <div className="chart-draw relative" style={{ height }} onMouseLeave={() => setHover(null)} role="img" aria-label="Wykres liniowy zarobków">
           <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="absolute inset-0 size-full overflow-visible">
             <path d={area} fill="rgb(243 207 82 / 0.28)" />
             <polyline points={pts.join(' ')} fill="none" stroke="var(--color-ink)" strokeWidth="2" vectorEffect="non-scaling-stroke" strokeLinejoin="round" strokeLinecap="round" />
@@ -72,9 +72,9 @@ export default function MoneyChart({ data, height = 192, compact = false }) {
           <button key={i} onMouseEnter={() => setHover(i)} onFocus={() => setHover(i)} onClick={() => setHover(i)} aria-label={`${b.full}: ${fmt(b.value)}`}
             className={`relative flex h-full flex-1 flex-col items-center justify-end ${bs.length <= 3 ? 'max-w-[90px]' : ''}`}>
             <span className={rail} />
-            <motion.span initial={{ scaleY: 0 }} animate={{ scaleY: 1 }} transition={{ ...spring, delay: i * 0.015 }}
+            <motion.span initial={{ scaleY: 0 }} animate={{ scaleY: 1 }} transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1], delay: (i / bs.length) * 0.6 }}
               style={b.value ? { height: `${Math.max(4, (b.value / max) * 100)}%`, originY: 1 } : undefined}
-              className={`relative w-full rounded-full transition ${compact ? 'max-w-[12px]' : 'max-w-[22px]'} ${b.value ? (b.cur ? 'bg-sun' : hover === i ? 'bg-ink' : 'bg-ink/80') : 'h-1 bg-ink/10'} ${b.future ? 'opacity-30' : ''}`} />
+              className={`relative w-full overflow-hidden rounded-full transition ${!compact && b.value === max && b.value > 0 ? 'bar-glint' : ''} ${compact ? 'max-w-[12px]' : 'max-w-[22px]'} ${b.value ? (b.cur ? 'bg-sun' : hover === i ? 'bg-ink' : 'bg-ink/80') : 'h-1 bg-ink/10'} ${b.future ? 'opacity-30' : ''}`} />
           </button>
         ))}
       </div>

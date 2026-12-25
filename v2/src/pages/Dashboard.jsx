@@ -1,5 +1,6 @@
 import { ProfileCard, MoneyCard, FocusCard, GoalCard, TodayTasksCard } from '../components/cards';
 import { SideAccordion, WeekCalendar } from '../components/cards2';
+import { HabitGarden } from '../components/wow3';
 
 // Bento layout mirroring the reference: 4 columns on desktop, the dark task list
 // spans two rows on the right. On phones the most actionable cards come first.
@@ -15,6 +16,7 @@ export default function Dashboard({ go }) {
       </div>
       <div className="order-6 md:order-none"><SideAccordion delay={0.22} go={go} /></div>
       <div className="order-5 min-w-0 md:order-none md:col-span-2"><WeekCalendar delay={0.26} /></div>
+      <div className="order-7 min-w-0 md:col-span-2 lg:col-span-4"><HabitGarden delay={0.3} /></div>
     </div>
   );
 }

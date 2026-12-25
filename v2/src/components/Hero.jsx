@@ -6,6 +6,7 @@ import { useModals } from './Modals';
 import { spring, Horizon } from './ui';
 import { CountUp } from './fx';
 import { CoinCard } from './wow';
+import { activeCardCls } from './wow3';
 import {
   todaysTasks, habitsTodayPct, focusMinutesInRange, sumMonth, ymd, weekStart, addDays, levelProgress, MONTHS_GEN, fmtInt,
 } from '../lib/logic';
@@ -59,7 +60,7 @@ export default function Hero() {
         </div>
       </div>
 
-      <CoinCard state={state} coinRef={coinRef} coins={state.coins} streak={state.streak || 0} level={state.level} xp={`${lp.inLevel}/${lp.needed} XP`} name={name}
+      <CoinCard state={state} skin={activeCardCls(state)} coinRef={coinRef} coins={state.coins} streak={state.streak || 0} level={state.level} xp={`${lp.inLevel}/${lp.needed} XP`} name={name}
         stats={[['Zdobyte łącznie', fmtInt(state.totalCoinsEarned || 0)], ['Wydane', fmtInt(state.totalCoinsSpent || 0)], ['Zadania zrobione', fmtInt(state.tasksCompleted || 0)], ['Najlepsza seria', `${state.bestStreak || 0} dni`]]} />
     </section>
   );

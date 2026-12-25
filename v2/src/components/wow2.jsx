@@ -2,7 +2,7 @@
 // and pull-to-refresh. All of them read the store; none of them write to it.
 import { useEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { Play, Pause, ArrowCounterClockwise, X, ArrowsClockwise } from '@phosphor-icons/react';
+import { Play, Pause, ArrowCounterClockwise, X, ArrowsClockwise, Moon } from '@phosphor-icons/react';
 import { useStore } from '../lib/store';
 import { useTimer, timer } from '../lib/timer';
 import { sfx } from '../lib/sfx';
@@ -64,6 +64,7 @@ export function FocusIsland() {
                 <div className="mt-3 flex items-end justify-between gap-3">
                   <span className="num text-[3.2rem] leading-none font-light tracking-tight">{mm}:{ss}</span>
                   <div className="flex gap-2 pb-1">
+                    <button aria-label="Tryb nocny" onClick={(e) => { e.stopPropagation(); setOpen(false); window.dispatchEvent(new Event('focus-night')); }} className="grid size-11 place-items-center rounded-full bg-white/12 transition-colors hover:bg-white/20"><Moon size={18} /></button>
                     <button aria-label="Od nowa" onClick={(e) => { e.stopPropagation(); timer.reset(); }} className="grid size-11 place-items-center rounded-full bg-white/12 transition-colors hover:bg-white/20"><ArrowCounterClockwise size={18} /></button>
                     <button aria-label={t.running ? 'Pauza' : 'Start'} onClick={toggle} className="grid size-11 place-items-center rounded-full bg-sun text-ink transition-transform active:scale-95">
                       {t.running ? <Pause size={18} weight="fill" /> : <Play size={18} weight="fill" />}

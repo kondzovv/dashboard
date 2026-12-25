@@ -6,6 +6,7 @@ import { timer, useTimer } from '../lib/timer';
 import { sfx } from '../lib/sfx';
 import { Modal, Button, Field, Chips, inputCls } from './ui';
 import { scriptableScript } from '../lib/iosWidget';
+import { BOX_SKIES } from './wow3';
 import { fx } from './celebrate';
 import {
   uid, ymd, TASK_TYPES, allSources, addEarning, fmtMoney, sumMonth, MONTHS_GEN, awardCoins, focusReward, REPEATS,
@@ -444,6 +445,13 @@ function SettingsModal({ open, close }) {
       <Field label="Wygląd" group>
         <Chips value={theme} onChange={setTheme} options={[{ value: 'glass', label: 'Szkło' }, { value: 'paper', label: 'Papier' }]} />
       </Field>
+      {theme === 'glass' && (
+        <Field label="Niebo" group>
+          <Chips value={state.settings.sky || 'auto'} onChange={(v) => mutate((s) => { s.settings.sky = v === 'auto' ? null : v; })}
+            options={[{ value: 'auto', label: 'Wg pory dnia' }, ...BOX_SKIES.map((k) => ({ value: k.id, label: k.name, disabled: !(state.skies || []).includes(k.id) }))].filter((o) => !o.disabled)} />
+          {(state.skies || []).length < BOX_SKIES.length && <p className="mt-2 text-xs text-mute">Kolejne nieba wypadają z pudełek z nagrodami</p>}
+        </Field>
+      )}
       <Toggle label="Dźwięki" on={state.settings.sound !== false} onClick={() => toggle('sound')} />
       <Toggle label="Wibracje" on={state.settings.vibrate !== false} onClick={() => toggle('vibrate')} />
       {notif !== 'unsupported' && (
